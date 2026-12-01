@@ -195,4 +195,21 @@ public class PointsViewTests
         Assert.Equal(Today, today.Day);
         Assert.Empty(today.Entries);
     }
+
+    [Fact]
+    public void HistoryAndDayResultsIncludeDaysBeforeTheSnapshot()
+    {
+        var snapshot = Closed(Today.AddDays(-1), 2, 50, 0, seq: 10);
+        var old = Behaviour(Today.AddDays(-3), 5, seq: 4);
+        var recent = Behaviour(Today.AddDays(-1), 2, seq: 5);
+
+        var view = View([old, recent], [snapshot]);
+
+        Assert.Equal([Today, Today.AddDays(-1), Today.AddDays(-3)], view.History.Select(day => day.Day));
+        var oldDay = view.History[2];
+        Assert.Equal(5, oldDay.ToPlus);
+        Assert.Equal([old], oldDay.Entries);
+        Assert.Equal([Today.AddDays(-3), Today.AddDays(-1)], view.DayResults.Select(day => day.Day));
+        Assert.Equal(50, view.Plus);
+    }
 }

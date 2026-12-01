@@ -5,7 +5,7 @@ namespace PSPad.App.State.Points;
 
 public sealed class PointsView
 {
-    PointsView(int plus, int minus, int today, IReadOnlyList<HabitCount> habits, IReadOnlyList<TaskCount> tasks, IReadOnlyList<HistoryDay> history)
+    PointsView(int plus, int minus, int today, IReadOnlyList<HabitCount> habits, IReadOnlyList<TaskCount> tasks, IReadOnlyList<HistoryDay> history, IReadOnlyList<DayResult> dayResults)
     {
         Plus = plus;
         Minus = minus;
@@ -13,6 +13,7 @@ public sealed class PointsView
         Habits = habits;
         Tasks = tasks;
         History = history;
+        DayResults = dayResults;
     }
 
     public int Plus { get; }
@@ -27,6 +28,8 @@ public sealed class PointsView
 
     public IReadOnlyList<HistoryDay> History { get; }
 
+    public IReadOnlyList<DayResult> DayResults { get; }
+
     public static PointsView From(
         IReadOnlyList<Habit> habits,
         PointsBoard? board,
@@ -36,6 +39,7 @@ public sealed class PointsView
         DateOnly today)
     {
         var balance = PointsLedger.Compute(entries, UsableSnapshot(entries, days), today);
+        var dayResults = PointsLedger.Compute(entries, null, today).Days;
         var live = entries.Where(entry => !entry.Deleted).ToList();
         var week = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
 
@@ -66,13 +70,13 @@ public sealed class PointsView
         {
             new(today, balance.Today, Math.Max(balance.Today, 0), Math.Max(-balance.Today, 0), Newest(live.Where(entry => entry.Day == today))),
         };
-        history.AddRange(balance.Days
+        history.AddRange(dayResults
             .Where(day => day.Day < today)
             .OrderByDescending(day => day.Day)
             .Select(day => new HistoryDay(
                 day.Day, day.Result, Math.Max(day.Result, 0), Math.Max(-day.Result, 0), Newest(live.Where(entry => entry.Day == day.Day)))));
 
-        return new PointsView(balance.Plus, balance.Minus, balance.Today, habitCounts, taskCounts, history);
+        return new PointsView(balance.Plus, balance.Minus, balance.Today, habitCounts, taskCounts, history, dayResults);
     }
 
     static PointsDay? UsableSnapshot(IReadOnlyList<PointEntry> entries, IReadOnlyList<PointsDay> days)
