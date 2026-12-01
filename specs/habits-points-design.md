@@ -54,7 +54,8 @@ Owner only. `Points` outside −1000…1000 or 0 is rejected ("A habit is worth
 (deterministic, like `MoneyPreferences`), created by its first command.
 `_tasks: Dictionary<Guid, int>` — task id → value. Commands:
 `LinkTaskPoints(TaskId, Points)` (adds or changes the value; the task must
-be live and owned by the caller, as for goals), `UnlinkTaskPoints(TaskId)`.
+be live and on a list the caller owns or is a member of; a person without
+access is rejected with "That task no longer exists."), `UnlinkTaskPoints(TaskId)`.
 A value outside −1000…1000 or 0 is rejected. Unlinking or deleting a task
 keeps every entry it earned.
 
