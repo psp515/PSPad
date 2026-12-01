@@ -24,7 +24,7 @@ public sealed class CompleteOccurrenceHandler(
             task!.ApplyAll(events);
             work.Stage(task, events);
             var board = await boards.LoadAsync(PointIds.Board(command.UserId), ct);
-            var entryId = PointIds.TaskEntry(command.TaskId, command.Day);
+            var entryId = PointIds.TaskEntry(command.UserId, command.TaskId, command.Day);
             var recorded = await entries.LoadAsync(entryId, ct) is not null;
             var pointEvents = TaskPoints.For(board, command.UserId, command.TaskId, command.Day, command.Day, recorded, events, at);
             if (pointEvents.Count > 0)

@@ -39,7 +39,7 @@ public class TaskPointsTests
         Assert.Equal(PointEntryKind.Task, entry.Kind);
         Assert.Equal(20, entry.Points);
         Assert.Equal(Today, entry.Day);
-        Assert.Equal(PointIds.TaskEntry(task.Id, null), entry.AggregateId);
+        Assert.Equal(PointIds.TaskEntry(task.UserId, task.Id, null), entry.AggregateId);
     }
 
     [Fact]
@@ -51,7 +51,7 @@ public class TaskPointsTests
         var entry = Assert.IsType<PointEntryRecorded>(Assert.Single(
             TaskPoints.For(board, task.UserId, task.Id, Today, Today, false, Ticked(task, true), Now)));
 
-        Assert.Equal(PointIds.TaskEntry(task.Id, Today), entry.AggregateId);
+        Assert.Equal(PointIds.TaskEntry(task.UserId, task.Id, Today), entry.AggregateId);
     }
 
     [Fact]

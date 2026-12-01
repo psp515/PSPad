@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using PSPad.Abstractions;
+using PSPad.Module.Tasks.Lists;
 using PSPad.Module.Tasks.Tasks;
 
 namespace PSPad.Module.Tasks.Points;
@@ -14,12 +15,12 @@ public sealed class PointsBoard : Aggregate
 
     public int? ValueOf(Guid taskId) => _tasks.FirstOrDefault(link => link.TaskId == taskId)?.Points;
 
-    public static IReadOnlyList<DomainEvent> Decide(PointsBoard? board, ICommand command, DateTimeOffset at, TodoTask? task)
+    public static IReadOnlyList<DomainEvent> Decide(PointsBoard? board, ICommand command, DateTimeOffset at, TodoTask? task, ListAccess? access = null)
     {
         switch (command)
         {
             case LinkTaskPoints link:
-                var linked = task is { Deleted: false } && task.Id == link.TaskId && task.UserId == link.UserId
+                var linked = task is { Deleted: false } && task.Id == link.TaskId && task.UserId == (access?.OwnerId ?? link.UserId)
                     ? task
                     : throw new DomainRejectedException("That task no longer exists.");
                 var points = RequirePoints(link.Points);

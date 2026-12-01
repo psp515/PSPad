@@ -199,7 +199,7 @@ public class PointEntryTests
         var occurrence = new DateOnly(2026, 11, 30);
         var entry = new PointEntry();
         entry.ApplyAll(PointEntry.ForTask(User, taskId, occurrence, Today, 7, Now));
-        Assert.Equal(PointIds.TaskEntry(taskId, occurrence), entry.Id);
+        Assert.Equal(PointIds.TaskEntry(User, taskId, occurrence), entry.Id);
         Assert.Equal(PointEntryKind.Task, entry.Kind);
         Assert.Equal(taskId, entry.TaskId);
         Assert.Equal(7, entry.Points);

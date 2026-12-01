@@ -24,7 +24,7 @@ public sealed class CompleteTaskHandler(
             task!.ApplyAll(events);
             work.Stage(task, events);
             var board = await boards.LoadAsync(PointIds.Board(command.UserId), ct);
-            var entryId = PointIds.TaskEntry(command.TaskId, null);
+            var entryId = PointIds.TaskEntry(command.UserId, command.TaskId, null);
             var recorded = await entries.LoadAsync(entryId, ct) is not null;
             var pointEvents = TaskPoints.For(board, command.UserId, command.TaskId, null, command.On ?? DateOnly.FromDateTime(at.UtcDateTime), recorded, events, at);
             if (pointEvents.Count > 0)

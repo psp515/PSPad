@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using System.Text.Json;
 using MongoDB.Driver;
+using PSPad.Api.Tests.Sync;
 using PSPad.Contracts;
 using PSPad.Module.Tasks.Areas;
 using PSPad.Module.Tasks.Lists;
@@ -67,6 +68,71 @@ public class TaskPointsTests(MongoFixture fixture)
         var entry = Assert.Single(await EntriesFor(taskId));
         Assert.Equal(5, entry.Points);
         Assert.Equal(UtcToday, entry.Day);
+    }
+
+    [Fact]
+    public async Task TheClientsDayWinsOverTheServersClock()
+    {
+        await using var factory = new ApiFactory(fixture);
+        var client = factory.ClientFor(Guid.NewGuid().ToString());
+        var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", TestContext.Current.CancellationToken))!.UserId;
+        var taskId = await SeedTask(client, user);
+        await Send(client, new LinkTaskPoints(Guid.NewGuid(), user, taskId, 8));
+
+        await Send(client, new CompleteTask(Guid.NewGuid(), user, taskId, UtcToday.AddDays(-1)));
+
+        Assert.Equal(UtcToday.AddDays(-1), Assert.Single(await EntriesFor(taskId)).Day);
+    }
+
+    [Fact]
+    public async Task WithoutAClientDayTheServersUtcDateIsUsed()
+    {
+        await using var factory = new ApiFactory(fixture);
+        var client = factory.ClientFor(Guid.NewGuid().ToString());
+        var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", TestContext.Current.CancellationToken))!.UserId;
+        var taskId = await SeedTask(client, user);
+        await Send(client, new LinkTaskPoints(Guid.NewGuid(), user, taskId, 8));
+
+        await Send(client, new CompleteTask(Guid.NewGuid(), user, taskId));
+
+        Assert.Equal(UtcToday, Assert.Single(await EntriesFor(taskId)).Day);
+    }
+
+    [Fact]
+    public async Task EachMemberOfASharedListRecordsOnlyTheirOwnLinkedValue()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var factory = new ApiFactory(fixture);
+        var owner = factory.ClientFor(Guid.NewGuid().ToString());
+        var ownerId = await Sharing.SignInAsync(owner, ct);
+        var member = factory.ClientFor(Guid.NewGuid().ToString());
+        var memberId = await Sharing.SignInAsync(member, ct);
+        var bystander = factory.ClientFor(Guid.NewGuid().ToString());
+        var bystanderId = await Sharing.SignInAsync(bystander, ct);
+        var token = Sharing.FreshToken();
+        var listId = await Sharing.SharedListAsync(owner, ownerId, ct, token: token);
+        (await Sharing.JoinAsync(member, ct, token)).EnsureSuccessStatusCode();
+        (await Sharing.JoinAsync(bystander, ct, token)).EnsureSuccessStatusCode();
+        var taskId = Guid.NewGuid();
+        await Send(owner, new CreateTask(Guid.NewGuid(), ownerId, taskId, listId, "Vacuum"));
+        await Send(owner, new LinkTaskPoints(Guid.NewGuid(), ownerId, taskId, 20));
+        await Send(member, new LinkTaskPoints(Guid.NewGuid(), memberId, taskId, 7));
+
+        await Send(member, new CompleteTask(Guid.NewGuid(), memberId, taskId, UtcToday));
+        var first = Assert.Single(await EntriesFor(taskId));
+        Assert.Equal(memberId, first.UserId);
+        Assert.Equal(7, first.Points);
+
+        await Send(member, new ReopenTask(Guid.NewGuid(), memberId, taskId));
+        await Send(owner, new CompleteTask(Guid.NewGuid(), ownerId, taskId, UtcToday));
+        var entries = await EntriesFor(taskId);
+        Assert.Equal(2, entries.Count);
+        Assert.Equal(20, Assert.Single(entries, entry => entry.UserId == ownerId).Points);
+        Assert.Equal(7, Assert.Single(entries, entry => entry.UserId == memberId).Points);
+
+        await Send(owner, new ReopenTask(Guid.NewGuid(), ownerId, taskId));
+        await Send(bystander, new CompleteTask(Guid.NewGuid(), bystanderId, taskId, UtcToday));
+        Assert.DoesNotContain(await EntriesFor(taskId), entry => entry.UserId == bystanderId);
     }
 
     async Task<List<PointEntry>> EntriesFor(Guid taskId) =>

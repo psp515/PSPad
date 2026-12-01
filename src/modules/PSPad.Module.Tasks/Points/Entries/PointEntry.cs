@@ -27,7 +27,7 @@ public sealed class PointEntry : Aggregate
     public bool CountsTowardDay => Kind is PointEntryKind.Habit or PointEntryKind.Task or PointEntryKind.Behaviour;
 
     public static IReadOnlyList<DomainEvent> ForTask(Guid userId, Guid taskId, DateOnly? occurrence, DateOnly day, int points, DateTimeOffset at) =>
-        [new PointEntryRecorded(PointIds.TaskEntry(taskId, occurrence), userId, at, PointEntryKind.Task, points, day, null, taskId, "")];
+        [new PointEntryRecorded(PointIds.TaskEntry(userId, taskId, occurrence), userId, at, PointEntryKind.Task, points, day, null, taskId, "")];
 
     public static IReadOnlyList<DomainEvent> Decide(PointEntry? entry, ICommand command, DateTimeOffset at, Habit? habit = null)
     {

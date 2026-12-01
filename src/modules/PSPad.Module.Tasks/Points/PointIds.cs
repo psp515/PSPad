@@ -8,8 +8,20 @@ public static class PointIds
 
     public static Guid Board(Guid userId) => From(userId, BoardSalt, 0);
 
-    public static Guid TaskEntry(Guid taskId, DateOnly? occurrence) =>
-        From(taskId, EntrySalt, occurrence is { } day ? (ulong)day.DayNumber + 1 : 0);
+    public static Guid TaskEntry(Guid userId, Guid taskId, DateOnly? occurrence) =>
+        From(Combine(userId, taskId), EntrySalt, occurrence is { } day ? (ulong)day.DayNumber + 1 : 0);
+
+    static Guid Combine(Guid first, Guid second)
+    {
+        var bytes = first.ToByteArray();
+        var other = second.ToByteArray();
+        for (var index = 0; index < bytes.Length; index++)
+        {
+            bytes[index] ^= (byte)(other[index] + index);
+        }
+
+        return new Guid(bytes);
+    }
 
     public static Guid Day(Guid userId, DateOnly day) => From(userId, DaySalt, (ulong)day.DayNumber + 1);
 

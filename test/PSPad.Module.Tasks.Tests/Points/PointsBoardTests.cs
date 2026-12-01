@@ -133,9 +133,10 @@ public class PointsBoardTests
         var day = new DateOnly(2026, 12, 1);
         Assert.Equal(PointIds.Board(User), PointIds.Board(User));
         Assert.NotEqual(PointIds.Board(User), PointIds.Board(Stranger));
-        Assert.Equal(PointIds.TaskEntry(task, day), PointIds.TaskEntry(task, day));
-        Assert.NotEqual(PointIds.TaskEntry(task, day), PointIds.TaskEntry(task, day.AddDays(1)));
-        Assert.NotEqual(PointIds.TaskEntry(task, null), PointIds.TaskEntry(task, day));
+        Assert.Equal(PointIds.TaskEntry(User, task, day), PointIds.TaskEntry(User, task, day));
+        Assert.NotEqual(PointIds.TaskEntry(User, task, day), PointIds.TaskEntry(User, task, day.AddDays(1)));
+        Assert.NotEqual(PointIds.TaskEntry(User, task, null), PointIds.TaskEntry(User, task, day));
+        Assert.NotEqual(PointIds.TaskEntry(User, task, day), PointIds.TaskEntry(Stranger, task, day));
         Assert.Equal(PointIds.Day(User, day), PointIds.Day(User, day));
         Assert.NotEqual(PointIds.Day(User, day), PointIds.Day(User, day.AddDays(1)));
         Assert.NotEqual(PointIds.Day(User, day), PointIds.Day(Stranger, day));

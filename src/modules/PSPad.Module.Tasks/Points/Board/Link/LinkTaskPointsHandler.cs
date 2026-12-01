@@ -1,4 +1,5 @@
 using PSPad.Abstractions;
+using PSPad.Module.Tasks.Lists;
 using PSPad.Module.Tasks.Tasks;
 
 namespace PSPad.Module.Tasks.Points;
@@ -6,6 +7,7 @@ namespace PSPad.Module.Tasks.Points;
 public sealed class LinkTaskPointsHandler(
     IDocumentStore<PointsBoard> boards,
     IDocumentStore<TodoTask> tasks,
+    IDocumentStore<TaskList> lists,
     IUnitOfWork work,
     IClock clock) : ICommandHandler<LinkTaskPoints>
 {
@@ -16,7 +18,8 @@ public sealed class LinkTaskPointsHandler(
 
         try
         {
-            var events = PointsBoard.Decide(existing, command, clock.UtcNow, task);
+            var access = await lists.AccessAsync(task?.ListId, command.UserId, ct);
+            var events = PointsBoard.Decide(existing, command, clock.UtcNow, task, access);
             var board = existing ?? new PointsBoard();
             board.ApplyAll(events);
             work.Stage(board, events);

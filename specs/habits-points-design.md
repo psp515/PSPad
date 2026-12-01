@@ -87,7 +87,7 @@ pools are computed, never stored as a balance to guard (§3).
 completer's board. When the board links the task and the command completes
 it, they stage a new `PointEntry` of kind `Task` in the same unit of work:
 
-- id `PointEntry.IdForTask(taskId, occurrence)` — deterministic, for a
+- id `PointIds.TaskEntry(userId, taskId, occurrence)` — deterministic, for a
   recurring task from the occurrence day, for a one-time task from the task
   id alone — so a replay on the server, or ticking, unticking and ticking
   again, never records twice. The entry is not staged when that id exists.
