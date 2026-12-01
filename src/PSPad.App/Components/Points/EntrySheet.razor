@@ -1,5 +1,6 @@
 @using PSPad.App.State
 @using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
 @using PSPad.Module.Tasks.Points
 @inject IStringLocalizer<PointsStrings> T
 @inject IStringLocalizer<SharedStrings> Shared
@@ -20,7 +21,11 @@
                              Immediate="true" Min="@(_kind == PointEntryKind.Behaviour ? -PointsLimits.MostPoints : 1)" Max="@PointsLimits.MostPoints" />
             <MudTextField T="string" Label="@T["Note"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_note"
                           MaxLength="@PointsLimits.NoteLength" />
-            @if (_kind != PointEntryKind.Behaviour)
+            @if (_kind == PointEntryKind.Behaviour)
+            {
+                <MudText Typo="Typo.body2" Class="pspad-preview-today">@T["PreviewToday", PointsText.Signed(TodayResult), PointsText.Signed(TodayResult + _points)]</MudText>
+            }
+            else
             {
                 <div class="d-flex gap-4">
                     <MudText Typo="Typo.body2" Class="pspad-preview-plus">@T["PreviewPlus", Plus, AfterPlus]</MudText>
@@ -48,6 +53,8 @@
     [Parameter] public int Plus { get; set; }
 
     [Parameter] public int Minus { get; set; }
+
+    [Parameter] public int TodayResult { get; set; }
 
     protected override void OnInitialized() => _kind = Kind;
 

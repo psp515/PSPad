@@ -18,7 +18,6 @@
 @inject IBreakpoints Breakpoints
 @inject IStringLocalizer<PointsStrings> T
 @implements IAsyncDisposable
-@implements IDisposable
 
 <PageHeading Title="@T["Points"]" Icon="@Icons.Material.Outlined.EmojiEvents" BackHref="/">
     <Actions>
@@ -177,6 +176,7 @@ else
             { sheet => sheet.Kind, kind },
             { sheet => sheet.Plus, _view!.Plus },
             { sheet => sheet.Minus, _view.Minus },
+            { sheet => sheet.TodayResult, _view.Today },
         };
         await Dialogs.ShowAsync<EntrySheet>(T["NewEntry"], parameters, new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
     }
@@ -204,8 +204,15 @@ else
         await Dialogs.ShowAsync<LinkTaskDialog>(T["LinkTask"], parameters, new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
     }
 
-    async Task UnlinkAsync(Guid taskId) =>
-        await Sender.SendAsync(new UnlinkTaskPoints(Guid.NewGuid(), State.UserId, taskId));
+    async Task UnlinkAsync(Guid taskId)
+    {
+        var result = await Sender.SendAsync(new UnlinkTaskPoints(Guid.NewGuid(), State.UserId, taskId));
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+        }
+    }
 
     async Task TickAsync(Habit habit)
     {
@@ -231,7 +238,9 @@ else
         }
     }
 
-    public void Dispose() => Sender.Sent -= OnCommandSent;
-
-    public ValueTask DisposeAsync() => Breakpoints.DisposeAsync();
+    public ValueTask DisposeAsync()
+    {
+        Sender.Sent -= OnCommandSent;
+        return Breakpoints.DisposeAsync();
+    }
 }

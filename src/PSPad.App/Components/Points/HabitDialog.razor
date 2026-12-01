@@ -55,11 +55,7 @@
         var user = State.UserId;
         var commands = Habit is null
             ? new ICommand[] { new CreateHabit(Guid.NewGuid(), user, Guid.NewGuid(), _name, _points, _show) }
-            : [
-                new RenameHabit(Guid.NewGuid(), user, Habit.Id, _name),
-                new SetHabitPoints(Guid.NewGuid(), user, Habit.Id, _points),
-                new ShowHabitOnMyDay(Guid.NewGuid(), user, Habit.Id, _show),
-            ];
+            : Changes(user, Habit);
 
         foreach (var command in commands)
         {
@@ -72,6 +68,27 @@
         }
 
         Dialog.Close(DialogResult.Ok(true));
+    }
+
+    ICommand[] Changes(Guid user, Habit habit)
+    {
+        var commands = new List<ICommand>();
+        if (_name.Trim() != habit.Name)
+        {
+            commands.Add(new RenameHabit(Guid.NewGuid(), user, habit.Id, _name));
+        }
+
+        if (_points != habit.Points)
+        {
+            commands.Add(new SetHabitPoints(Guid.NewGuid(), user, habit.Id, _points));
+        }
+
+        if (_show != habit.ShowOnMyDay)
+        {
+            commands.Add(new ShowHabitOnMyDay(Guid.NewGuid(), user, habit.Id, _show));
+        }
+
+        return [.. commands];
     }
 
     async Task DeleteAsync()
@@ -88,7 +105,14 @@
             return;
         }
 
-        await Sender.SendAsync(new DeleteHabit(Guid.NewGuid(), State.UserId, Habit!.Id));
+        var result = await Sender.SendAsync(new DeleteHabit(Guid.NewGuid(), State.UserId, Habit!.Id));
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+            return;
+        }
+
         Dialog.Close(DialogResult.Ok(true));
     }
 }

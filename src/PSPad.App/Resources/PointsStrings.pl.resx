@@ -195,4 +195,7 @@
   <data name="EntryFailed" xml:space="preserve">
     <value>Nie udało się zapisać.</value>
   </data>
+  <data name="PreviewToday" xml:space="preserve">
+    <value>Dziś {0} → {1}</value>
+  </data>
 </root>
