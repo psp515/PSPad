@@ -76,8 +76,8 @@ the person's local day), `At` (instant), `HabitId?`, `TaskId?`, `Note`
 `DeletePointEntry(EntryId)` removes any kind but `Task` ("Points from a task
 stay."). `Day` comes from the client (the day shown, in the stored zone) so
 an entry made offline at 23:58 and synced at 00:10 keeps its day; a `Day`
-more than 1 day ahead of the server's today in the person's zone or more than
-31 days back is rejected. Spending or paying off more than the plus pool
+more than 1 day after or 31 days before the command's UTC date is rejected
+("Points can be recorded from 31 days back to tomorrow."). Spending or paying off more than the plus pool
 holds is allowed on the client's view and not re-checked on the server: the
 pools are computed, never stored as a balance to guard (§3).
 
@@ -130,15 +130,18 @@ for each user with at least one `PointEntry`, closes every day from the day
 after their latest `PointsDay` up to yesterday in their stored zone, oldest
 first. A missed run catches up on the next.
 
-Changes to a closed day: a `PointEntry` created or deleted with `Day` ≤ the
-latest `PointsDay` of its owner (late offline sync, a deletion in History)
-marks the owner dirty from that day (`pointsdirty` collection, one document
-per user, the earliest dirty day). The scheduler first deletes the
-`PointsDay`s from that day on and closes them again, then clears the mark.
+Changes to a closed day: the scheduler keeps one `pointsprogress` document
+per user (`userId`, `seq`: the highest `PointEntry` seq it has seen). Each run
+it reads the user's entries with a higher seq; when the earliest `Day` among
+them is on or before the latest `PointsDay` (a late offline sync, a deletion
+in History), it closes that day and every later closed day again, oldest
+first. `ClosePointsDay` on an existing `PointsDay` replaces its values, so the
+client receives the corrected snapshot through ordinary sync; nothing is
+deleted.
 
 The client never waits for a snapshot: it starts from the latest `PointsDay`
 it holds and adds later entries; when it holds an entry with `Day` ≤ that
-snapshot that the snapshot may not include (seq after the snapshot's), it
+snapshot whose seq is after the snapshot's, or not yet synced (seq 0), it
 computes from the first entry instead. Correct in every case, fast in the
 usual one.
 
@@ -179,7 +182,7 @@ usual one.
 - Mongo class maps for the four aggregates; `MongoIndexes`: `pointentries`
   `{userId:1, day:1}`, `pointsdays` `{userId:1, day:1}` unique.
 - `SyncReader` reads the four collections, owned by the user.
-- Account deletion removes all four and `pointsdirty`.
+- Account deletion removes all four and `pointsprogress` (every document carries `userId`).
 - `ClosePointsDay` is refused from clients (server-only).
 
 ## 6. Testing
