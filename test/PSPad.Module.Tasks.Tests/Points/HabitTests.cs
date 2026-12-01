@@ -47,9 +47,20 @@ public class HabitTests
             Habit.Decide(null, new CreateHabit(Guid.NewGuid(), User, Guid.NewGuid(), name, 2, false), Now));
 
     [Fact]
-    public void ANameOverAHundredCharactersIsRejected() =>
-        Assert.Throws<DomainRejectedException>(() =>
-            Habit.Decide(null, new CreateHabit(Guid.NewGuid(), User, Guid.NewGuid(), new string('a', 101), 2, false), Now));
+    public void ANameOver64CharactersIsRejected()
+    {
+        var rejection = Assert.Throws<DomainRejectedException>(() =>
+            Habit.Decide(null, new CreateHabit(Guid.NewGuid(), User, Guid.NewGuid(), new string('a', 65), 2, false), Now));
+        Assert.Equal("A habit's name can be at most 64 characters.", rejection.Message);
+    }
+
+    [Fact]
+    public void AName64CharactersLongIsAccepted()
+    {
+        var habit = new Habit();
+        habit.ApplyAll(Habit.Decide(null, new CreateHabit(Guid.NewGuid(), User, Guid.NewGuid(), new string('a', 64), 2, false), Now));
+        Assert.Equal(64, habit.Name.Length);
+    }
 
     [Fact]
     public void RenamingTrimsAndSettingTheSameValueChangesNothing()

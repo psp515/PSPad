@@ -49,7 +49,7 @@ public sealed class Habit : Aggregate
         }
     }
 
-    public static int RequirePoints(int points) =>
+    static int RequirePoints(int points) =>
         points is 0 or > PointsLimits.MostPoints or < -PointsLimits.MostPoints
             ? throw new DomainRejectedException("A habit is worth −1000 to 1000 points, never 0.")
             : points;
@@ -57,9 +57,9 @@ public sealed class Habit : Aggregate
     static string RequireName(string name)
     {
         var trimmed = name.Trim();
-        return trimmed.Length is 0 or > PointsLimits.NameLength
-            ? throw new DomainRejectedException("A habit's name is 1 to 100 characters.")
-            : trimmed;
+        return trimmed.Length is 0
+            ? throw new DomainRejectedException("A habit needs a name.")
+            : ContentLimits.Within(trimmed, ContentLimits.Name, "A habit's name");
     }
 
     static Habit Require(Habit? habit, Guid userId) =>

@@ -41,7 +41,7 @@ points in the same command (ADR-0094). The module stays WASM-safe.
 
 ### 2.1 Habit
 
-`Habit : Aggregate` — `Name` (1–100 chars, trimmed), `Points` (int),
+`Habit : Aggregate` — `Name` (trimmed, 1–64 chars, `ContentLimits.Name`), `Points` (int),
 `ShowOnMyDay` (bool), `Deleted`. Commands, one folder each under
 `Points/Habits/`: `CreateHabit(HabitId, Name, Points, ShowOnMyDay)`,
 `RenameHabit`, `SetHabitPoints`, `ShowHabitOnMyDay(bool)`, `DeleteHabit`.
