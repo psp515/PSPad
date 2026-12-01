@@ -162,4 +162,54 @@ public class PointsDayCloserTests(MongoFixture fixture)
 
         Assert.Empty(await Days(user));
     }
+
+    [Fact]
+    public async Task ADayThatFinishesAfterTheLastTickIsClosedByTheNextOne()
+    {
+        await using var factory = new ApiFactory(fixture);
+        var (client, user) = await SignIn(factory);
+        await Record(client, user, 10, Today);
+        await Close(factory, Noon(Today));
+        Assert.Empty(await Days(user));
+
+        await Close(factory, Noon(Today.AddDays(1)));
+
+        Assert.Equal(Today, Assert.Single(await Days(user)).Day);
+    }
+
+    [Fact]
+    public async Task AUserWithEntriesAndNoSnapshotIsClosedFromTheirEarliestEntry()
+    {
+        await using var factory = new ApiFactory(fixture);
+        var (client, user) = await SignIn(factory);
+        await Record(client, user, 3, Today.AddDays(-5));
+        await Record(client, user, 4, Today.AddDays(-1));
+
+        await Close(factory, Noon(Today));
+
+        Assert.Equal(5, (await Days(user)).Count);
+        Assert.Equal(Today.AddDays(-5), (await Days(user))[0].Day);
+    }
+
+    [Fact]
+    public async Task AUserWhoseCloseFailsDoesNotStopAnotherUser()
+    {
+        await using var factory = new ApiFactory(fixture);
+        var (brokenClient, broken) = await SignIn(factory);
+        var (client, user) = await SignIn(factory);
+        await Record(brokenClient, broken, 1, Today.AddDays(-2));
+        await Close(factory, Noon(Today.AddDays(-1)));
+        var days = Persistence.TestContext.For(fixture).Collection<MongoDB.Bson.BsonDocument>("pointsdays");
+        var existing = await days.Find(Builders<MongoDB.Bson.BsonDocument>.Filter.Eq("userId", broken)).FirstAsync(Ct);
+        var clash = existing.DeepClone().AsBsonDocument;
+        clash["_id"] = new MongoDB.Bson.BsonBinaryData(Guid.NewGuid(), MongoDB.Bson.GuidRepresentation.Standard);
+        clash["day"] = new MongoDB.Bson.BsonDateTime(existing["day"].ToUniversalTime().AddDays(1));
+        await days.InsertOneAsync(clash, cancellationToken: Ct);
+        await Record(brokenClient, broken, 2, Today.AddDays(-2));
+        await Record(client, user, 7, Today.AddDays(-1));
+
+        await Close(factory, Noon(Today));
+
+        Assert.Equal(Today.AddDays(-1), Assert.Single(await Days(user)).Day);
+    }
 }

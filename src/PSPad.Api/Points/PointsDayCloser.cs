@@ -8,7 +8,7 @@ using PSPad.Module.Tasks.Today;
 
 namespace PSPad.Api.Points;
 
-public sealed class PointsDayCloser(MongoContext context, CommandDispatcher dispatcher)
+public sealed class PointsDayCloser(MongoContext context, CommandDispatcher dispatcher, ILogger<PointsDayCloser> logger)
 {
     public const string ProgressCollection = "pointsprogress";
 
@@ -21,7 +21,14 @@ public sealed class PointsDayCloser(MongoContext context, CommandDispatcher disp
         foreach (var userId in userIds)
         {
             ct.ThrowIfCancellationRequested();
-            await CloseForAsync(userId, now, ct);
+            try
+            {
+                await CloseForAsync(userId, now, ct);
+            }
+            catch (Exception exception) when (!ct.IsCancellationRequested)
+            {
+                logger.LogError(exception, "Closing points days failed for user {UserId}; the next run retries", userId);
+            }
         }
     }
 
@@ -30,39 +37,46 @@ public sealed class PointsDayCloser(MongoContext context, CommandDispatcher disp
         var progress = context.Collection<PointsProgress>(ProgressCollection);
         var seen = (await progress.Find(row => row.Id == userId).FirstOrDefaultAsync(ct))?.Seq ?? 0;
 
-        var changed = await context.Collection<PointEntry>()
-            .Find(entry => entry.UserId == userId && entry.Seq > seen)
+        var rows = await context.Collection<PointEntry>()
+            .Find(entry => entry.UserId == userId)
             .Project(entry => new { entry.Day, entry.Seq })
             .ToListAsync(ct);
-
-        if (changed.Count > 0)
+        if (rows.Count == 0)
         {
-            await CloseFromAsync(userId, changed.Min(entry => entry.Day), await YesterdayAsync(userId, now, ct), ct);
-            await progress.ReplaceOneAsync(
-                row => row.Id == userId,
-                new PointsProgress { Id = userId, UserId = userId, Seq = changed.Max(entry => entry.Seq) },
-                new ReplaceOptions { IsUpsert = true },
-                ct);
+            return;
         }
-    }
 
-    async Task CloseFromAsync(Guid userId, DateOnly earliestChanged, DateOnly yesterday, CancellationToken ct)
-    {
+        var changed = rows.Where(entry => entry.Seq > seen).ToList();
         var latest = await context.Collection<PointsDay>()
-            .Find(day => day.UserId == userId && !day.Deleted)
+            .Find(day => day.UserId == userId)
             .SortByDescending(day => day.Day)
             .Limit(1)
             .Project(day => (DateOnly?)day.Day)
             .FirstOrDefaultAsync(ct);
 
-        var start = latest is { } last && last.AddDays(1) < earliestChanged ? last.AddDays(1) : earliestChanged;
+        var start = latest?.AddDays(1) ?? rows.Min(entry => entry.Day);
+        if (changed.Count > 0)
+        {
+            start = start < changed.Min(entry => entry.Day) ? start : changed.Min(entry => entry.Day);
+        }
+
+        var yesterday = await YesterdayAsync(userId, now, ct);
         for (var day = start; day <= yesterday; day = day.AddDays(1))
         {
             var result = await dispatcher.RunAsync(new ClosePointsDay(Guid.NewGuid(), userId, day), ct);
             if (!result.Accepted)
             {
-                throw new InvalidOperationException($"Closing {day} for {userId} was rejected: {result.Rejection}");
+                throw new InvalidOperationException($"Closing {day} was rejected: {result.Rejection}");
             }
+        }
+
+        if (changed.Count > 0)
+        {
+            await progress.ReplaceOneAsync(
+                row => row.Id == userId,
+                new PointsProgress { Id = userId, UserId = userId, Seq = changed.Max(entry => entry.Seq) },
+                new ReplaceOptions { IsUpsert = true },
+                ct);
         }
     }
 
