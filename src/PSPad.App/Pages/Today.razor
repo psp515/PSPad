@@ -1,11 +1,14 @@
 @page "/"
 @attribute [Authorize]
-@implements IDisposable
+@implements IAsyncDisposable
 @using Microsoft.AspNetCore.Components.Routing
 @using PSPad.Abstractions
 @using PSPad.App.Components
 @using PSPad.App.State
+@using PSPad.App.Components.Points
 @using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
+@using PSPad.App.State.Viewport
 @using PSPad.Module.Presentation.UserViews
 @using PSPad.Module.Tasks.Goals
 @using PSPad.Module.Tasks.Lists
@@ -23,8 +26,22 @@
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IStringLocalizer<TasksStrings> TaskText
 @inject ISnackbar Snackbar
+@inject PointsQuery PointsQ
+@inject IDialogService Dialogs
+@inject IBreakpoints Breakpoints
+@inject IStringLocalizer<PointsStrings> PointsT
 
 <PageHeading Title="@Shared["MyDay"]" />
+
+<div class="d-flex align-center justify-space-between mb-2 pspad-day-points">
+    <MudIconButton Icon="@Icons.Material.Outlined.EmojiEvents" Color="Color.Primary" Href="/points"
+                   aria-label="@PointsT["Points"].Value" />
+    @if (_points is not null)
+    {
+        <MudChip T="string" Size="Size.Small" Color="@(_points.Today >= 0 ? Color.Success : Color.Error)" Variant="Variant.Outlined"
+                 Class="pspad-today-chip">@PointsT["TodayChip", PointsText.Signed(_points.Today)]</MudChip>
+    }
+</div>
 
 <div class="pspad-day-bar mb-4">
     <WeekStrip Day="@_day" Today="@State.Today" DayChanged="@GoToAsync" Busy="@_busy" />
@@ -123,10 +140,29 @@ else
     </div>
 }
 
-<MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" OnClick="@AddTask"
-        UserAttributes="@FabAttributes" />
+<MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" UserAttributes="@ActivatorAttributes">
+    @if (HasShownHabits)
+    {
+        <MudTooltip Text="@PointsT["TickHabit"]">
+            <MudFabMenuItem OnClick="@OpenHabits" StartIcon="@Icons.Material.Filled.Checklist" Color="Color.Primary"
+                            Size="Size.Small" UserAttributes="@TickHabitAttributes" />
+        </MudTooltip>
+    }
+    <MudTooltip Text="@TaskText["AddTask"]">
+        <MudFabMenuItem OnClick="@AddTask" StartIcon="@Icons.Material.Filled.Add" Color="Color.Primary"
+                        Size="Size.Small" UserAttributes="@FabAttributes" />
+    </MudTooltip>
+</MudFabMenu>
+
+<HabitDrawer @bind-Open="_habitsOpen" />
 
 @code {
+    Dictionary<string, object> ActivatorAttributes => new() { ["aria-label"] = Shared["Actions"].Value };
+
+    Dictionary<string, object> TickHabitAttributes => new() { ["aria-label"] = PointsT["TickHabit"].Value };
+
+    bool HasShownHabits => _points?.Habits.Any(count => count.Habit.ShowOnMyDay) == true;
+
     Dictionary<string, object> FabAttributes => new() { ["aria-label"] = TaskText["AddTask"].Value };
 
     void AddTask() =>
@@ -134,6 +170,38 @@ else
 
     void AddTaskAt(TimeOnly time) =>
         Navigation.NavigateTo(TaskQuery.ForNewTask(Navigation.Uri, due: _day, time: time));
+
+    PointsView? _points;
+    IReadOnlyDictionary<Guid, int> _linked = new Dictionary<Guid, int>();
+    bool _habitsOpen;
+    bool _desktop;
+
+    async Task OpenHabits()
+    {
+        if (_desktop)
+        {
+            await Dialogs.ShowAsync<HabitSheet>(PointsT["TickHabit"], new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+        }
+        else
+        {
+            _habitsOpen = true;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Breakpoints.SubscribeAsync(breakpoint => _desktop = breakpoint >= Breakpoint.Md);
+        }
+    }
+
+    void OnCommandSent() => InvokeAsync(async () =>
+    {
+        _points = await PointsQ.LoadAsync();
+        _linked = _points.Tasks.ToDictionary(count => count.TaskId, count => count.Points);
+        StateHasChanged();
+    });
 
     bool _loaded;
     bool _showFinished;
@@ -200,6 +268,8 @@ else
 
         _showFinished = (await UserViewStore.LoadAsync(UserView.IdFor(State.UserId), CancellationToken.None))?.ShowFinishedOnSchedule ?? false;
         _scheduleDrawn = ScheduleEntries.For(_plan, _day, _showFinished);
+        _points = await PointsQ.LoadAsync();
+        _linked = _points.Tasks.ToDictionary(count => count.TaskId, count => count.Points);
         _loaded = true;
     }
 
@@ -215,13 +285,13 @@ else
                 var steps = DayStepsOf(task);
                 @if (steps.Count == 0)
                 {
-                    <TaskRow @key="entry.TaskId" Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)"
+                    <TaskRow @key="entry.TaskId" Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" Points="@PointsOf(task)"
                              OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" />
                 }
                 else
                 {
                     <div @key="entry.TaskId" class="pspad-day-item">
-                        <TaskRow Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" ShowDueStep="false"
+                        <TaskRow Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" Points="@PointsOf(task)" ShowDueStep="false"
                                  OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" />
                         <div class="pspad-day-steps">
                             @foreach (var step in steps)
@@ -294,6 +364,8 @@ else
 
     string ScheduleTabText => PendingScheduled > 0 ? T["ScheduleCount", PendingScheduled] : T["Schedule"];
 
+    int? PointsOf(TodoTask task) => _linked.TryGetValue(task.Id, out var points) ? points : null;
+
     string? GoalOf(TodoTask task) => Goal.Holding(_goals, task.Id)?.Name;
 
     string? NameOf(Guid listId) => _listNames.TryGetValue(listId, out var name) ? name : null;
@@ -304,6 +376,7 @@ else
     {
         _day = DayQuery.From(Navigation.Uri, State.Today);
         Navigation.LocationChanged += OnLocationChanged;
+        Sender.Sent += OnCommandSent;
     }
 
     void OnLocationChanged(object? sender, LocationChangedEventArgs args) =>
@@ -316,7 +389,12 @@ else
             }
         });
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    public ValueTask DisposeAsync()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Sender.Sent -= OnCommandSent;
+        return Breakpoints.DisposeAsync();
+    }
 
     Task GoToAsync(DateOnly day)
     {

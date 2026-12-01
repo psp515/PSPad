@@ -1,0 +1,31 @@
+@using PSPad.App.State.Points
+@inject IStringLocalizer<PointsStrings> T
+@inject IStringLocalizer<TasksStrings> TaskText
+
+<PropertyRow Class="pspad-task-points" Icon="@Icons.Material.Outlined.EmojiEvents" Label="@T["TaskPointsLabel"]"
+             Value="@(Value is { } points ? PointsText.Signed(points) : T["NotCounted"].Value)" HasValue="@(Value is not null)"
+             Disabled="@Disabled">
+    @foreach (var preset in Presets)
+    {
+        <MudMenuItem OnClick="@(() => OnChosen.InvokeAsync(preset))">@PointsText.Signed(preset)</MudMenuItem>
+    }
+    <MudMenuItem OnClick="@OnCustom">@TaskText["CustomEllipsis"]</MudMenuItem>
+    @if (Value is not null)
+    {
+        <MudMenuItem OnClick="@OnClear">@T["ClearPoints"]</MudMenuItem>
+    }
+</PropertyRow>
+
+@code {
+    static readonly int[] Presets = [-20, -10, -5, 5, 10, 20];
+
+    [Parameter] public int? Value { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public EventCallback<int> OnChosen { get; set; }
+
+    [Parameter] public EventCallback OnCustom { get; set; }
+
+    [Parameter] public EventCallback OnClear { get; set; }
+}

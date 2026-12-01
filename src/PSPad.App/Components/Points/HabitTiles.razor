@@ -1,0 +1,71 @@
+@using PSPad.App.State
+@using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
+@using PSPad.Module.Tasks.Points
+@implements IDisposable
+@inject PointsQuery Query
+@inject CommandSender Sender
+@inject AppState State
+@inject ISnackbar Snackbar
+@inject NavigationManager Navigation
+@inject IStringLocalizer<PointsStrings> T
+
+<MudStack Spacing="2" Class="pspad-habit-tiles">
+    @foreach (var count in _shown)
+    {
+        <MudButton @key="count.Habit.Id" Variant="Variant.Outlined" FullWidth="true" Class="pspad-habit-tile justify-start"
+                   OnClick="@(() => TickAsync(count.Habit))" aria-label="@T["TickHabitNamed", count.Habit.Name].Value">
+            <span class="d-flex flex-column align-start flex-grow-1">
+                <MudText Typo="Typo.body1">@count.Habit.Name</MudText>
+                <MudText Typo="Typo.caption" Class="pspad-muted">@T["TodayCount", count.Today]</MudText>
+            </span>
+            <MudText Typo="Typo.subtitle1" Color="@(count.Habit.Points > 0 ? Color.Success : Color.Error)">@PointsText.Signed(count.Habit.Points)</MudText>
+        </MudButton>
+    }
+</MudStack>
+
+@code {
+    IReadOnlyList<HabitCount> _shown = [];
+
+    [Parameter] public EventCallback OnTicked { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Sender.Sent += OnCommandSent;
+        await ReloadAsync();
+    }
+
+    void OnCommandSent() => InvokeAsync(async () =>
+    {
+        await ReloadAsync();
+        StateHasChanged();
+    });
+
+    async Task ReloadAsync() =>
+        _shown = [.. (await Query.LoadAsync()).Habits.Where(count => count.Habit.ShowOnMyDay)];
+
+    async Task TickAsync(Habit habit)
+    {
+        var result = await Sender.SendAsync(new LogHabit(Guid.NewGuid(), State.UserId, Guid.NewGuid(), habit.Id, State.Today));
+
+        if (result.Accepted)
+        {
+            Snackbar.Add(T["Saved", habit.Name, PointsText.Signed(habit.Points)].Value, Severity.Success, config =>
+            {
+                config.Action = T["History"];
+                config.OnClick = _ =>
+                {
+                    Navigation.NavigateTo("/points");
+                    return Task.CompletedTask;
+                };
+            });
+            await OnTicked.InvokeAsync();
+        }
+        else
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+        }
+    }
+
+    public void Dispose() => Sender.Sent -= OnCommandSent;
+}

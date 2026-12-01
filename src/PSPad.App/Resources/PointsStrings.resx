@@ -198,4 +198,13 @@
   <data name="PreviewToday" xml:space="preserve">
     <value>Today {0} → {1}</value>
   </data>
+  <data name="TodayChip" xml:space="preserve">
+    <value>today {0}</value>
+  </data>
+  <data name="ClearPoints" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="PointsValue" xml:space="preserve">
+    <value>Points {0}</value>
+  </data>
 </root>

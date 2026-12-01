@@ -1,6 +1,6 @@
 import { expect, Locator, Page } from '@playwright/test';
 import { goTo, navLink } from './nav';
-import { awaitNoDrawer, chooseProperty, panel, propertyRow } from './panels';
+import { awaitNoDrawer, chooseProperty, openFabAction, panel, propertyRow } from './panels';
 import { shortDate, utcToday } from './dates';
 import { escapeRegExp } from './text';
 
@@ -185,7 +185,7 @@ export function myDayLink(page: Page) {
 
 export async function openNewTaskFromFab(page: Page) {
   await awaitNoDrawer(page);
-  await page.getByRole('button', { name: 'Add task', exact: true }).click();
+  await openFabAction(page, 'Add task');
   await expect(panel(page).getByText('New task', { exact: true })).toBeVisible();
 }
 

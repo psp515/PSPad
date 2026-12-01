@@ -109,7 +109,7 @@ test('a fresh user signs in and finds their way around the shell', async ({ page
     await expect(page.getByText('Schedule empty for today.')).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Overdue' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Starred' })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Add task' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Actions', exact: true })).toBeVisible();
   });
 
   const device = await anotherDevice(page);

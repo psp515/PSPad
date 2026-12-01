@@ -20,4 +20,7 @@ public sealed class PointsQuery(
             await days.LoadAllAsync(state.UserId, ct),
             await tasks.LoadAllAsync(state.UserId, ct),
             state.Today);
+
+    public async Task<IReadOnlyDictionary<Guid, int>> LinkedAsync(CancellationToken ct = default) =>
+        (await boards.LoadAsync(PointIds.Board(state.UserId), ct))?.Tasks ?? new Dictionary<Guid, int>();
 }

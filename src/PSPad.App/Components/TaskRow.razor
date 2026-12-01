@@ -1,8 +1,10 @@
 @using PSPad.App.State
+@using PSPad.App.State.Points
 @using PSPad.Module.Tasks.Tasks
 @using PSPad.Module.Tasks.Today
 @inject IStringLocalizer<TasksStrings> T
 @inject IStringLocalizer<TodayStrings> DayText
+@inject IStringLocalizer<PointsStrings> PointsT
 
 <div class="pspad-row d-flex align-center gap-2 pr-1 @(HasMeta ? "pspad-row-has-meta" : "") @(Overdue ? "pspad-overdue overdue" : "")"
      role="article" aria-label="@Task.Name">
@@ -86,6 +88,12 @@
         }
     </div>
 
+    @if (Points is { } points)
+    {
+        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="pspad-row-points flex-shrink-0"
+                 Color="@(points > 0 ? Color.Success : Color.Error)" aria-label="@PointsT["PointsValue", PointsText.Signed(points)].Value">@PointsText.Signed(points)</MudChip>
+    }
+
     <MudIconButton Class="@(Task.Starred ? "pspad-row-star" : "pspad-row-star pspad-muted")" Size="Size.Small"
                    Color="@(Task.Starred ? Color.Primary : Color.Default)"
                    Icon="@(Task.Starred ? Icons.Material.Filled.Star : Icons.Material.Outlined.StarBorder)"
@@ -107,6 +115,8 @@
     [Parameter] public string? ListName { get; set; }
 
     [Parameter] public string? GoalName { get; set; }
+
+    [Parameter] public int? Points { get; set; }
 
     [Parameter] public EventCallback<TodoTask> OnToggle { get; set; }
 
