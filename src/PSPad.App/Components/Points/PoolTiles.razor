@@ -1,0 +1,28 @@
+@inject IStringLocalizer<PointsStrings> T
+
+<MudGrid Spacing="2" Class="pspad-pool-tiles">
+    <MudItem xs="6">
+        <MudPaper Outlined="true" Class="pa-3 d-flex flex-column gap-1">
+            <MudText Typo="Typo.caption" Class="pspad-muted">@T["PlusPool"]</MudText>
+            <MudText Typo="Typo.h4" Color="Color.Success" Class="pspad-pool-plus">@Plus</MudText>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" OnClick="@OnSpend">@T["Spend"]</MudButton>
+        </MudPaper>
+    </MudItem>
+    <MudItem xs="6">
+        <MudPaper Outlined="true" Class="pa-3 d-flex flex-column gap-1">
+            <MudText Typo="Typo.caption" Class="pspad-muted">@T["MinusPool"]</MudText>
+            <MudText Typo="Typo.h4" Color="Color.Error" Class="pspad-pool-minus">@Minus</MudText>
+            <MudButton Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small" OnClick="@OnPayOff">@T["PayOff"]</MudButton>
+        </MudPaper>
+    </MudItem>
+</MudGrid>
+
+@code {
+    [Parameter] public int Plus { get; set; }
+
+    [Parameter] public int Minus { get; set; }
+
+    [Parameter] public EventCallback OnSpend { get; set; }
+
+    [Parameter] public EventCallback OnPayOff { get; set; }
+}

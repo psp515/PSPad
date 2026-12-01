@@ -1,0 +1,23 @@
+@using PSPad.App.State.Points
+@inject IStringLocalizer<PointsStrings> T
+
+<MudPaper Outlined="true" Class="pa-2 d-flex align-center gap-2 pspad-habit-row">
+    <MudLink Class="flex-grow-1" Typo="Typo.body1" Color="Color.Default" Underline="Underline.None"
+             OnClick="@OnEdit" aria-label="@T["EditHabitNamed", Count.Habit.Name].Value">
+        <span>@Count.Habit.Name</span>
+        <MudText Typo="Typo.body2" Inline="true" Color="@(Count.Habit.Points > 0 ? Color.Success : Color.Error)">@PointsText.Signed(Count.Habit.Points)</MudText>
+        <MudText Typo="Typo.caption" Class="pspad-muted d-block">
+            @T["TodayCount", Count.Today] · @T["WeekCount", Count.Week] · @T["MonthCount", Count.Month]
+        </MudText>
+    </MudLink>
+    <MudIconButton Icon="@Icons.Material.Filled.Add" Color="Color.Primary" Variant="Variant.Filled" Size="Size.Small"
+                   OnClick="@OnTick" aria-label="@T["TickHabitNamed", Count.Habit.Name].Value" />
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public HabitCount Count { get; set; } = null!;
+
+    [Parameter] public EventCallback OnTick { get; set; }
+
+    [Parameter] public EventCallback OnEdit { get; set; }
+}

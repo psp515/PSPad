@@ -1,0 +1,237 @@
+@page "/points"
+@attribute [Authorize]
+@using PSPad.Abstractions
+@using PSPad.App.Components
+@using PSPad.App.Components.Points
+@using PSPad.App.State
+@using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
+@using PSPad.App.State.Viewport
+@using PSPad.Module.Tasks.Points
+@using PSPad.Module.Tasks.Tasks
+@inject PointsQuery Query
+@inject IDocumentStore<TodoTask> TaskStore
+@inject AppState State
+@inject CommandSender Sender
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject IBreakpoints Breakpoints
+@inject IStringLocalizer<PointsStrings> T
+@implements IAsyncDisposable
+@implements IDisposable
+
+<PageHeading Title="@T["Points"]" Icon="@Icons.Material.Outlined.EmojiEvents" BackHref="/">
+    <Actions>
+        <MudIconButton Icon="@Icons.Material.Outlined.Add" Color="Color.Primary" OnClick="@(() => OpenEntryAsync(PointEntryKind.Behaviour))"
+                       aria-label="@T["NewEntry"].Value" />
+    </Actions>
+</PageHeading>
+
+@if (_view is null)
+{
+    <RowSkeleton Count="4" />
+}
+else
+{
+    <MudStack Spacing="3" Class="pspad-points-page">
+        <MudGrid Spacing="3">
+            <MudItem xs="12" md="5">
+                <PoolTiles Plus="@_view.Plus" Minus="@_view.Minus"
+                           OnSpend="@(() => OpenEntryAsync(PointEntryKind.Spend))"
+                           OnPayOff="@(() => OpenEntryAsync(PointEntryKind.PayOff))" />
+            </MudItem>
+            <MudItem xs="12" md="7">
+                <MudStack Spacing="2">
+                    <div class="d-flex align-center gap-2">
+                        <MudText Typo="Typo.subtitle1" Color="@(_view.Today >= 0 ? Color.Success : Color.Error)" Class="pspad-today-result">
+                            @T["Today", PointsText.Signed(_view.Today)]
+                        </MudText>
+                        <MudText Typo="Typo.caption" Class="pspad-muted">@T["ClosesAtMidnight"]</MudText>
+                    </div>
+                    <DayResultChart Days="@_view.DayResults" Today="@State.Today" />
+                </MudStack>
+            </MudItem>
+        </MudGrid>
+
+        @if (_desktop)
+        {
+            <MudGrid Spacing="3">
+                <MudItem xs="4">
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@T["Habits"]</MudText>
+                    @HabitsPanel
+                </MudItem>
+                <MudItem xs="4">
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@T["Tasks"]</MudText>
+                    @TasksPanel
+                </MudItem>
+                <MudItem xs="4">
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@T["History"]</MudText>
+                    @HistoryPanel
+                </MudItem>
+            </MudGrid>
+        }
+        else
+        {
+            <MudToggleGroup T="int" Color="Color.Primary" SelectionMode="SelectionMode.SingleSelection" CheckMark="true"
+                            @bind-Value="_tab" Class="pspad-points-tabs">
+                <MudToggleItem Value="@(0)" Text="@T["Habits"]" />
+                <MudToggleItem Value="@(1)" Text="@T["Tasks"]" />
+                <MudToggleItem Value="@(2)" Text="@T["History"]" />
+            </MudToggleGroup>
+            @(_tab switch { 0 => HabitsPanel, 1 => TasksPanel, _ => HistoryPanel })
+        }
+    </MudStack>
+}
+
+@code {
+    PointsView? _view;
+    IReadOnlyList<TodoTask> _tasks = [];
+    bool _desktop;
+    int _tab;
+    int _rendered = -1;
+
+    [CascadingParameter(Name = "SyncRevision")] public int SyncRevision { get; set; }
+
+    IReadOnlyDictionary<Guid, string> Names =>
+        _view is null
+            ? new Dictionary<Guid, string>()
+            : _view.Habits.ToDictionary(count => count.Habit.Id, count => count.Habit.Name)
+                .Concat(_tasks.Select(task => KeyValuePair.Create(task.Id, task.Name)))
+                .GroupBy(pair => pair.Key)
+                .ToDictionary(group => group.Key, group => group.First().Value);
+
+    RenderFragment HabitsPanel => @<MudStack Spacing="2">
+        @foreach (var count in _view!.Habits)
+        {
+            <HabitRow @key="count.Habit.Id" Count="@count" OnTick="@(() => TickAsync(count.Habit))" OnEdit="@(() => EditHabitAsync(count.Habit))" />
+        }
+        @if (_view.Habits.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoHabits"]</MudText>
+        }
+        <MudButton StartIcon="@Icons.Material.Outlined.Add" Variant="Variant.Outlined" Color="Color.Primary"
+                   OnClick="@(() => EditHabitAsync(null))">@T["NewHabit"]</MudButton>
+    </MudStack>;
+
+    RenderFragment TasksPanel => @<MudStack Spacing="2">
+        @foreach (var count in _view!.Tasks)
+        {
+            <LinkedTaskRow @key="count.TaskId" Count="@count" OnEdit="@(() => LinkTaskAsync(count.TaskId, count.Points))"
+                           OnUnlink="@(() => UnlinkAsync(count.TaskId))" />
+        }
+        @if (_view.Tasks.Count == 0)
+        {
+            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoLinkedTasks"]</MudText>
+        }
+        <MudButton StartIcon="@Icons.Material.Outlined.Link" Variant="Variant.Outlined" Color="Color.Primary"
+                   OnClick="@(() => LinkTaskAsync(null, 1))">@T["LinkTask"]</MudButton>
+    </MudStack>;
+
+    RenderFragment HistoryPanel => @<PointsHistory Days="@_view!.History" Today="@State.Today" Names="@Names" OnDelete="@DeleteEntryAsync" />;
+
+    protected override void OnInitialized() => Sender.Sent += OnCommandSent;
+
+    void OnCommandSent() => InvokeAsync(async () =>
+    {
+        await ReloadAsync();
+        StateHasChanged();
+    });
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_rendered == SyncRevision)
+        {
+            return;
+        }
+
+        _rendered = SyncRevision;
+        await ReloadAsync();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Breakpoints.SubscribeAsync(breakpoint =>
+            {
+                var desktop = breakpoint >= Breakpoint.Md;
+                if (desktop != _desktop)
+                {
+                    _desktop = desktop;
+                    InvokeAsync(StateHasChanged);
+                }
+            });
+        }
+    }
+
+    async Task ReloadAsync()
+    {
+        _view = await Query.LoadAsync();
+        _tasks = await TaskStore.LoadAllAsync(State.UserId, CancellationToken.None);
+    }
+
+    async Task OpenEntryAsync(PointEntryKind kind)
+    {
+        var parameters = new DialogParameters<EntrySheet>
+        {
+            { sheet => sheet.Kind, kind },
+            { sheet => sheet.Plus, _view!.Plus },
+            { sheet => sheet.Minus, _view.Minus },
+        };
+        await Dialogs.ShowAsync<EntrySheet>(T["NewEntry"], parameters, new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+    }
+
+    async Task EditHabitAsync(Habit? habit)
+    {
+        var parameters = new DialogParameters<HabitDialog> { { dialog => dialog.Habit, habit } };
+        await Dialogs.ShowAsync<HabitDialog>(habit is null ? T["NewHabit"] : T["EditHabit"], parameters,
+            new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+    }
+
+    async Task LinkTaskAsync(Guid? fixedTask, int points)
+    {
+        var linked = _view!.Tasks.Select(count => count.TaskId).ToHashSet();
+        var candidates = _tasks
+            .Where(task => !task.Deleted && task.CompletedAt is null && (fixedTask == task.Id || !linked.Contains(task.Id)))
+            .OrderBy(task => task.Name)
+            .ToList();
+        var parameters = new DialogParameters<LinkTaskDialog>
+        {
+            { dialog => dialog.Candidates, candidates },
+            { dialog => dialog.Fixed, fixedTask },
+            { dialog => dialog.Points, points },
+        };
+        await Dialogs.ShowAsync<LinkTaskDialog>(T["LinkTask"], parameters, new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+    }
+
+    async Task UnlinkAsync(Guid taskId) =>
+        await Sender.SendAsync(new UnlinkTaskPoints(Guid.NewGuid(), State.UserId, taskId));
+
+    async Task TickAsync(Habit habit)
+    {
+        var result = await Sender.SendAsync(new LogHabit(Guid.NewGuid(), State.UserId, Guid.NewGuid(), habit.Id, State.Today));
+
+        if (result.Accepted)
+        {
+            Snackbar.Add(T["Saved", habit.Name, PointsText.Signed(habit.Points)].Value, Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+        }
+    }
+
+    async Task DeleteEntryAsync(PointEntry entry)
+    {
+        var result = await Sender.SendAsync(new DeletePointEntry(Guid.NewGuid(), State.UserId, entry.Id));
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+        }
+    }
+
+    public void Dispose() => Sender.Sent -= OnCommandSent;
+
+    public ValueTask DisposeAsync() => Breakpoints.DisposeAsync();
+}

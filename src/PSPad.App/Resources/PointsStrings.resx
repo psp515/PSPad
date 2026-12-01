@@ -111,4 +111,88 @@
   <data name="TaskPointsLabel" xml:space="preserve">
     <value>Points</value>
   </data>
+  <data name="EditHabit" xml:space="preserve">
+    <value>Edit habit</value>
+  </data>
+  <data name="HabitName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="HabitPoints" xml:space="preserve">
+    <value>Points per tick (− for a bad habit)</value>
+  </data>
+  <data name="DeleteHabitConfirm" xml:space="preserve">
+    <value>Delete the habit {0}? Its past entries stay.</value>
+  </data>
+  <data name="NoHabits" xml:space="preserve">
+    <value>No habits yet.</value>
+  </data>
+  <data name="NoLinkedTasks" xml:space="preserve">
+    <value>No linked tasks yet.</value>
+  </data>
+  <data name="NoEntries" xml:space="preserve">
+    <value>No entries yet.</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>{0} entries</value>
+  </data>
+  <data name="TickHabitNamed" xml:space="preserve">
+    <value>Tick {0}</value>
+  </data>
+  <data name="EditHabitNamed" xml:space="preserve">
+    <value>Edit habit {0}</value>
+  </data>
+  <data name="ChartLabel" xml:space="preserve">
+    <value>Day results</value>
+  </data>
+  <data name="PickTask" xml:space="preserve">
+    <value>Task</value>
+  </data>
+  <data name="Unlink" xml:space="preserve">
+    <value>Unlink task {0}</value>
+  </data>
+  <data name="PreviewPlus" xml:space="preserve">
+    <value>Plus {0} → {1}</value>
+  </data>
+  <data name="PreviewMinus" xml:space="preserve">
+    <value>Minus {0} → {1}</value>
+  </data>
+  <data name="BehaviourHint" xml:space="preserve">
+    <value>Behaviour counts to the day's result. The other three change only the pools.</value>
+  </data>
+  <data name="PoolsHint" xml:space="preserve">
+    <value>Changes the pools only.</value>
+  </data>
+  <data name="TodayOpen" xml:space="preserve">
+    <value>Today, open</value>
+  </data>
+  <data name="ExpandDay" xml:space="preserve">
+    <value>Show entries of {0}</value>
+  </data>
+  <data name="CollapseDay" xml:space="preserve">
+    <value>Hide entries of {0}</value>
+  </data>
+  <data name="DeleteEntryNamed" xml:space="preserve">
+    <value>Delete entry {0}</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="LinkedTaskHint" xml:space="preserve">
+    <value>Points are added when the task is done and stay.</value>
+  </data>
+  <data name="EntryKind" xml:space="preserve">
+    <value>Entry kind</value>
+  </data>
+  <data name="DayRange" xml:space="preserve">
+    <value>Chart range</value>
+  </data>
+  <data name="TaskEntry" xml:space="preserve">
+    <value>task</value>
+  </data>
+  <data name="EditTaskPoints" xml:space="preserve">
+    <value>Edit points of {0}</value>
+  </data>
+  <data name="EntryFailed" xml:space="preserve">
+    <value>Could not save.</value>
+  </data>
 </root>

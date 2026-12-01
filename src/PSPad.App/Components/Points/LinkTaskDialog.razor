@@ -1,0 +1,64 @@
+@using PSPad.App.State
+@using PSPad.App.State.Dispatch
+@using PSPad.Module.Tasks.Points
+@using PSPad.Module.Tasks.Tasks
+@inject IStringLocalizer<PointsStrings> T
+@inject IStringLocalizer<SharedStrings> Shared
+@inject CommandSender Sender
+@inject AppState State
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudSelect T="Guid" Label="@T["PickTask"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_taskId"
+                       Disabled="@(Fixed is not null)">
+                @foreach (var task in Candidates)
+                {
+                    <MudSelectItem T="Guid" Value="@task.Id">@task.Name</MudSelectItem>
+                }
+            </MudSelect>
+            <MudNumericField T="int" Label="@T["TaskPointsLabel"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_points"
+                             Immediate="true" Min="@(-PointsLimits.MostPoints)" Max="@PointsLimits.MostPoints" />
+            <MudText Typo="Typo.caption" Class="pspad-muted">@T["LinkedTaskHint"]</MudText>
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => Dialog.Cancel())">@Shared["Cancel"]</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(!Valid)" OnClick="@SaveAsync">@Shared["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    Guid _taskId;
+    int _points = 1;
+
+    [CascadingParameter] IMudDialogInstance Dialog { get; set; } = null!;
+
+    [Parameter] public IReadOnlyList<TodoTask> Candidates { get; set; } = [];
+
+    [Parameter] public Guid? Fixed { get; set; }
+
+    [Parameter] public int Points { get; set; } = 1;
+
+    bool Valid => _taskId != Guid.Empty && _points != 0 && Math.Abs(_points) <= PointsLimits.MostPoints;
+
+    protected override void OnInitialized()
+    {
+        _taskId = Fixed ?? Guid.Empty;
+        _points = Points;
+    }
+
+    async Task SaveAsync()
+    {
+        var result = await Sender.SendAsync(new LinkTaskPoints(Guid.NewGuid(), State.UserId, _taskId, _points));
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+            return;
+        }
+
+        Dialog.Close(DialogResult.Ok(true));
+    }
+}

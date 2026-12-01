@@ -111,4 +111,88 @@
   <data name="TaskPointsLabel" xml:space="preserve">
     <value>Punkty</value>
   </data>
+  <data name="EditHabit" xml:space="preserve">
+    <value>Edytuj nawyk</value>
+  </data>
+  <data name="HabitName" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="HabitPoints" xml:space="preserve">
+    <value>Punkty za odhaczenie (− dla złego nawyku)</value>
+  </data>
+  <data name="DeleteHabitConfirm" xml:space="preserve">
+    <value>Usunąć nawyk {0}? Dotychczasowe wpisy zostają.</value>
+  </data>
+  <data name="NoHabits" xml:space="preserve">
+    <value>Brak nawyków.</value>
+  </data>
+  <data name="NoLinkedTasks" xml:space="preserve">
+    <value>Brak podpiętych zadań.</value>
+  </data>
+  <data name="NoEntries" xml:space="preserve">
+    <value>Brak wpisów.</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Wpisów: {0}</value>
+  </data>
+  <data name="TickHabitNamed" xml:space="preserve">
+    <value>Odhacz {0}</value>
+  </data>
+  <data name="EditHabitNamed" xml:space="preserve">
+    <value>Edytuj nawyk {0}</value>
+  </data>
+  <data name="ChartLabel" xml:space="preserve">
+    <value>Wyniki dni</value>
+  </data>
+  <data name="PickTask" xml:space="preserve">
+    <value>Zadanie</value>
+  </data>
+  <data name="Unlink" xml:space="preserve">
+    <value>Odepnij zadanie {0}</value>
+  </data>
+  <data name="PreviewPlus" xml:space="preserve">
+    <value>Plusy {0} → {1}</value>
+  </data>
+  <data name="PreviewMinus" xml:space="preserve">
+    <value>Minusy {0} → {1}</value>
+  </data>
+  <data name="BehaviourHint" xml:space="preserve">
+    <value>Zachowanie liczy się do wyniku dnia. Pozostałe trzy zmieniają tylko pule.</value>
+  </data>
+  <data name="PoolsHint" xml:space="preserve">
+    <value>Zmienia tylko pule.</value>
+  </data>
+  <data name="TodayOpen" xml:space="preserve">
+    <value>Dziś, otwarty</value>
+  </data>
+  <data name="ExpandDay" xml:space="preserve">
+    <value>Pokaż wpisy dnia {0}</value>
+  </data>
+  <data name="CollapseDay" xml:space="preserve">
+    <value>Ukryj wpisy dnia {0}</value>
+  </data>
+  <data name="DeleteEntryNamed" xml:space="preserve">
+    <value>Usuń wpis {0}</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="LinkedTaskHint" xml:space="preserve">
+    <value>Punkty naliczają się po wykonaniu zadania i zostają.</value>
+  </data>
+  <data name="EntryKind" xml:space="preserve">
+    <value>Rodzaj wpisu</value>
+  </data>
+  <data name="DayRange" xml:space="preserve">
+    <value>Zakres wykresu</value>
+  </data>
+  <data name="TaskEntry" xml:space="preserve">
+    <value>zadanie</value>
+  </data>
+  <data name="EditTaskPoints" xml:space="preserve">
+    <value>Edytuj punkty zadania {0}</value>
+  </data>
+  <data name="EntryFailed" xml:space="preserve">
+    <value>Nie udało się zapisać.</value>
+  </data>
 </root>

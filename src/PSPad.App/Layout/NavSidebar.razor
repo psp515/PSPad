@@ -9,6 +9,7 @@
 @inject IStringLocalizer<ShellStrings> T
 @inject IStringLocalizer<SharedStrings> S
 @inject IStringLocalizer<ListsStrings> ListText
+@inject IStringLocalizer<PointsStrings> T2
 @inject IStringLocalizer<InvestmentsStrings> InvestmentStrings
 @inject InvestmentQuery InvestmentData
 @inject SyncCoordinator Coordinator
@@ -27,6 +28,9 @@
         </MudNavLink>
         <MudNavLink Href="/goals" Icon="@Icons.Material.Outlined.Flag">
             @S["Goals"]
+        </MudNavLink>
+        <MudNavLink Href="/points" Icon="@Icons.Material.Outlined.EmojiEvents">
+            @T2["Points"]
         </MudNavLink>
         <MudNavLink Href="/statistics" Icon="@Icons.Material.Outlined.History">
             @S["Statistics"]

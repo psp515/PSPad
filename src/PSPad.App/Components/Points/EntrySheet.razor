@@ -1,0 +1,85 @@
+@using PSPad.App.State
+@using PSPad.App.State.Dispatch
+@using PSPad.Module.Tasks.Points
+@inject IStringLocalizer<PointsStrings> T
+@inject IStringLocalizer<SharedStrings> Shared
+@inject CommandSender Sender
+@inject AppState State
+@inject ISnackbar Snackbar
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudRadioGroup T="PointEntryKind" @bind-Value="_kind" aria-label="@T["EntryKind"].Value">
+                <MudRadio T="PointEntryKind" Value="@PointEntryKind.Behaviour">@T["KindBehaviour"]</MudRadio>
+                <MudRadio T="PointEntryKind" Value="@PointEntryKind.Spend">@T["KindSpend"]</MudRadio>
+                <MudRadio T="PointEntryKind" Value="@PointEntryKind.PayOff">@T["KindPayOff"]</MudRadio>
+                <MudRadio T="PointEntryKind" Value="@PointEntryKind.Reduce">@T["KindReduce"]</MudRadio>
+            </MudRadioGroup>
+            <MudNumericField T="int" Label="@T["HowMany"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_points"
+                             Immediate="true" Min="@(_kind == PointEntryKind.Behaviour ? -PointsLimits.MostPoints : 1)" Max="@PointsLimits.MostPoints" />
+            <MudTextField T="string" Label="@T["Note"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_note"
+                          MaxLength="@PointsLimits.NoteLength" />
+            @if (_kind != PointEntryKind.Behaviour)
+            {
+                <div class="d-flex gap-4">
+                    <MudText Typo="Typo.body2" Class="pspad-preview-plus">@T["PreviewPlus", Plus, AfterPlus]</MudText>
+                    <MudText Typo="Typo.body2" Class="pspad-preview-minus">@T["PreviewMinus", Minus, AfterMinus]</MudText>
+                </div>
+            }
+            <MudText Typo="Typo.caption" Class="pspad-muted">@(_kind == PointEntryKind.Behaviour ? T["BehaviourHint"] : T["PoolsHint"])</MudText>
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => Dialog.Cancel())">@Shared["Cancel"]</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(!Valid)" OnClick="@SaveAsync">@Shared["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    PointEntryKind _kind;
+    int _points;
+    string _note = "";
+
+    [CascadingParameter] IMudDialogInstance Dialog { get; set; } = null!;
+
+    [Parameter] public PointEntryKind Kind { get; set; } = PointEntryKind.Behaviour;
+
+    [Parameter] public int Plus { get; set; }
+
+    [Parameter] public int Minus { get; set; }
+
+    protected override void OnInitialized() => _kind = Kind;
+
+    bool Valid => _kind == PointEntryKind.Behaviour
+        ? _points != 0 && Math.Abs(_points) <= PointsLimits.MostPoints
+        : _points is > 0 and <= PointsLimits.MostPoints;
+
+    int AfterPlus => _kind is PointEntryKind.Spend or PointEntryKind.PayOff ? Plus - Math.Max(_points, 0) : Plus;
+
+    int AfterMinus => _kind is PointEntryKind.PayOff or PointEntryKind.Reduce ? Math.Max(Minus - Math.Max(_points, 0), 0) : Minus;
+
+    async Task SaveAsync()
+    {
+        var entryId = Guid.NewGuid();
+        var user = State.UserId;
+        var day = State.Today;
+        var note = _note ?? "";
+        ICommand command = _kind switch
+        {
+            PointEntryKind.Spend => new SpendPoints(Guid.NewGuid(), user, entryId, _points, day, note),
+            PointEntryKind.PayOff => new PayOffMinus(Guid.NewGuid(), user, entryId, _points, day, note),
+            PointEntryKind.Reduce => new ReduceMinus(Guid.NewGuid(), user, entryId, _points, day, note),
+            _ => new RecordBehaviour(Guid.NewGuid(), user, entryId, _points, day, note),
+        };
+        var result = await Sender.SendAsync(command);
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+            return;
+        }
+
+        Dialog.Close(DialogResult.Ok(true));
+    }
+}
