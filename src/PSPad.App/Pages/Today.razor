@@ -338,7 +338,7 @@ else
         }
         else if (task.CompletedAt is null)
         {
-            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, task.Id));
+            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, task.Id, State.Today));
         }
         else
         {

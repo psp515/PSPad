@@ -1,11 +1,14 @@
 using PSPad.Abstractions;
 using PSPad.Module.Tasks.Lists;
+using PSPad.Module.Tasks.Points;
 
 namespace PSPad.Module.Tasks.Tasks;
 
 public sealed class CompleteOccurrenceHandler(
     IDocumentStore<TodoTask> store,
     IDocumentStore<TaskList> lists,
+    IDocumentStore<PointsBoard> boards,
+    IDocumentStore<PointEntry> entries,
     IUnitOfWork work,
     IClock clock) : ICommandHandler<CompleteOccurrence>
 {
@@ -15,10 +18,22 @@ public sealed class CompleteOccurrenceHandler(
 
         try
         {
+            var at = clock.UtcNow;
             var access = await lists.AccessAsync(task?.ListId, command.UserId, ct);
-            var events = TodoTask.Decide(task, command, clock.UtcNow, access);
+            var events = TodoTask.Decide(task, command, at, access);
             task!.ApplyAll(events);
             work.Stage(task, events);
+            var board = await boards.LoadAsync(PointIds.Board(command.UserId), ct);
+            var entryId = PointIds.TaskEntry(command.TaskId, command.Day);
+            var recorded = await entries.LoadAsync(entryId, ct) is not null;
+            var pointEvents = TaskPoints.For(board, command.UserId, command.TaskId, command.Day, command.Day, recorded, events, at);
+            if (pointEvents.Count > 0)
+            {
+                var entry = new PointEntry();
+                entry.ApplyAll(pointEvents);
+                work.Stage(entry, pointEvents);
+            }
+
             await work.CommitAsync(command.CommandId, command.UserId, ct);
             return CommandResult.Ok();
         }

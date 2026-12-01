@@ -646,7 +646,7 @@
         }
         else if (completed)
         {
-            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, _task.Id));
+            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, _task.Id, State.Today));
         }
         else
         {
