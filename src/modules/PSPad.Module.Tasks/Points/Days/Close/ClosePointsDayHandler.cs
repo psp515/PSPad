@@ -13,7 +13,7 @@ public sealed class ClosePointsDayHandler(IDocumentStore<PointsDay> days, IDocum
             .Where(candidate => !candidate.Deleted && candidate.Day < command.Day)
             .MaxBy(candidate => candidate.Day);
         var dayEntries = (await entries.LoadAllAsync(command.UserId, ct))
-            .Where(entry => entry.Day == command.Day)
+            .Where(entry => entry.Day <= command.Day && (previous is null || entry.Day > previous.Day))
             .ToList();
 
         var events = PointsDay.Decide(existing, command, clock.UtcNow, previous, dayEntries);

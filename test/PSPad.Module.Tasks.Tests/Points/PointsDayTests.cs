@@ -67,4 +67,24 @@ public class PointsDayTests
         Assert.Equal(8, existing.Plus);
         Assert.Equal(Day, existing.Day);
     }
+
+    [Fact]
+    public void AGapSincePreviousSnapshotIsCoveredByTheEntriesPassedIn()
+    {
+        var previous = Closed(Day.AddDays(-3), 1, 5, 2);
+        PointEntry[] entries =
+        [
+            Entry(PointEntryKind.Behaviour, 10, Day.AddDays(-2)),
+            Entry(PointEntryKind.Behaviour, -4, Day.AddDays(-1)),
+            Entry(PointEntryKind.Behaviour, 3),
+            Entry(PointEntryKind.Behaviour, 99, Day.AddDays(1)),
+        ];
+        var closed = Assert.IsType<PointsDayClosed>(Assert.Single(PointsDay.Decide(null, Close(), Now, previous, entries)));
+        var full = PointsLedger.Compute(entries.Where(entry => entry.Day <= Day), previous, Day.AddDays(1));
+        Assert.Equal(3, closed.Result);
+        Assert.Equal(full.Plus, closed.Plus);
+        Assert.Equal(full.Minus, closed.Minus);
+        Assert.Equal(18, closed.Plus);
+        Assert.Equal(6, closed.Minus);
+    }
 }
