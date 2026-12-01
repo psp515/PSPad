@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Points" xml:space="preserve">
+    <value>Punkty</value>
+  </data>
+  <data name="PlusPool" xml:space="preserve">
+    <value>Plusy · do wydania</value>
+  </data>
+  <data name="MinusPool" xml:space="preserve">
+    <value>Minusy · trzymaj blisko 0</value>
+  </data>
+  <data name="Spend" xml:space="preserve">
+    <value>Wydaj</value>
+  </data>
+  <data name="PayOff" xml:space="preserve">
+    <value>Spłać</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Dziś {0}</value>
+  </data>
+  <data name="ClosesAtMidnight" xml:space="preserve">
+    <value>zamknie się o północy</value>
+  </data>
+  <data name="Habits" xml:space="preserve">
+    <value>Nawyki</value>
+  </data>
+  <data name="Tasks" xml:space="preserve">
+    <value>Zadania</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Historia</value>
+  </data>
+  <data name="NewHabit" xml:space="preserve">
+    <value>Nowy nawyk</value>
+  </data>
+  <data name="LinkTask" xml:space="preserve">
+    <value>Podepnij zadanie</value>
+  </data>
+  <data name="NewEntry" xml:space="preserve">
+    <value>Nowy wpis</value>
+  </data>
+  <data name="TickHabit" xml:space="preserve">
+    <value>Odhacz nawyk</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Zapisano: {0} {1}</value>
+  </data>
+  <data name="ToPlus" xml:space="preserve">
+    <value>do plusów</value>
+  </data>
+  <data name="ToMinus" xml:space="preserve">
+    <value>do minusów</value>
+  </data>
+  <data name="KindBehaviour" xml:space="preserve">
+    <value>Zachowanie ±</value>
+  </data>
+  <data name="KindSpend" xml:space="preserve">
+    <value>Wydaj plusy</value>
+  </data>
+  <data name="KindPayOff" xml:space="preserve">
+    <value>Spłać minusy plusami</value>
+  </data>
+  <data name="KindReduce" xml:space="preserve">
+    <value>Zmniejsz minusy</value>
+  </data>
+  <data name="HowMany" xml:space="preserve">
+    <value>Ile punktów</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Opis (opcjonalnie)</value>
+  </data>
+  <data name="ShowOnMyDay" xml:space="preserve">
+    <value>Pokaż na Moim dniu</value>
+  </data>
+  <data name="NotCounted" xml:space="preserve">
+    <value>Nie liczy się</value>
+  </data>
+  <data name="TodayCount" xml:space="preserve">
+    <value>dziś {0}×</value>
+  </data>
+  <data name="WeekCount" xml:space="preserve">
+    <value>tydzień {0}×</value>
+  </data>
+  <data name="MonthCount" xml:space="preserve">
+    <value>miesiąc {0}×</value>
+  </data>
+  <data name="Days14" xml:space="preserve">
+    <value>14 dni</value>
+  </data>
+  <data name="Days30" xml:space="preserve">
+    <value>30 dni</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>Rok</value>
+  </data>
+  <data name="DeleteEntry" xml:space="preserve">
+    <value>Usuń wpis</value>
+  </data>
+  <data name="TaskPointsLabel" xml:space="preserve">
+    <value>Punkty</value>
+  </data>
+</root>
