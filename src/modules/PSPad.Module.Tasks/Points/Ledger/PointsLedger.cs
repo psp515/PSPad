@@ -18,26 +18,35 @@ public static class PointsLedger
         var plus = from?.Plus ?? 0;
         var minus = from?.Minus ?? 0;
 
-        foreach (var day in days.Where(day => day.Day < today))
-        {
-            plus += Math.Max(day.Result, 0);
-            minus += Math.Max(-day.Result, 0);
-        }
+        var resultByDay = days.ToDictionary(day => day.Day, day => day.Result);
+        var movesByDay = live
+            .Where(entry => !entry.CountsTowardDay)
+            .GroupBy(entry => entry.Day)
+            .ToDictionary(group => group.Key, group => group.OrderBy(entry => entry.Seq == 0 ? 1 : 0).ThenBy(entry => entry.Seq).ToList());
 
-        foreach (var move in live.Where(entry => !entry.CountsTowardDay).OrderBy(entry => entry.Day).ThenBy(entry => entry.Seq))
+        foreach (var day in resultByDay.Keys.Concat(movesByDay.Keys).Distinct().Order())
         {
-            switch (move.Kind)
+            if (day < today && resultByDay.TryGetValue(day, out var result))
             {
-                case PointEntryKind.Spend:
-                    plus -= move.Points;
-                    break;
-                case PointEntryKind.PayOff:
-                    plus -= move.Points;
-                    minus = Math.Max(minus - move.Points, 0);
-                    break;
-                case PointEntryKind.Reduce:
-                    minus = Math.Max(minus - move.Points, 0);
-                    break;
+                plus += Math.Max(result, 0);
+                minus += Math.Max(-result, 0);
+            }
+
+            foreach (var move in movesByDay.GetValueOrDefault(day) ?? [])
+            {
+                switch (move.Kind)
+                {
+                    case PointEntryKind.Spend:
+                        plus -= move.Points;
+                        break;
+                    case PointEntryKind.PayOff:
+                        plus -= move.Points;
+                        minus = Math.Max(minus - move.Points, 0);
+                        break;
+                    case PointEntryKind.Reduce:
+                        minus = Math.Max(minus - move.Points, 0);
+                        break;
+                }
             }
         }
 

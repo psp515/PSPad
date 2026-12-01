@@ -122,11 +122,43 @@ public class PointsLedgerTests
     }
 
     [Fact]
-    public void ClosedDaysFillThePoolsBeforePoolMovesApply()
+    public void AReduceBeforeLaterMinusDaysFloorsAtZeroOnItsOwnDay()
     {
-        var early = Entry(PointEntryKind.Reduce, 5, Yesterday.AddDays(-2));
-        var late = Behaviour(-3, Yesterday);
-        Assert.Equal(0, Compute(late, early).Minus);
+        var balance = Compute(Entry(PointEntryKind.Reduce, 5, Yesterday.AddDays(-2)), Behaviour(-3, Yesterday));
+        Assert.Equal(3, balance.Minus);
+    }
+
+    [Fact]
+    public void AFullRecomputeEqualsTheChainOfDailySnapshots()
+    {
+        var first = Yesterday.AddDays(-4);
+        PointEntry[] entries =
+        [
+            Behaviour(-4, first),
+            Entry(PointEntryKind.Reduce, 9, first.AddDays(1)),
+            Behaviour(-3, first.AddDays(2)),
+            Entry(PointEntryKind.Spend, 2, first.AddDays(2)),
+            Behaviour(6, first.AddDays(3)),
+            Entry(PointEntryKind.PayOff, 1, Yesterday),
+            Behaviour(-2, Yesterday),
+            Entry(PointEntryKind.Reduce, 1, Today),
+            Behaviour(5, Today),
+        ];
+
+        PointsDay? previous = null;
+        for (var day = first; day < Today; day = day.AddDays(1))
+        {
+            var dayEntries = entries.Where(entry => entry.Day == day).ToList();
+            var events = PointsDay.Decide(null, new ClosePointsDay(Guid.NewGuid(), User, day), Now, previous, dayEntries);
+            var closed = new PointsDay();
+            closed.ApplyAll(events);
+            previous = closed;
+        }
+
+        var chained = PointsLedger.Compute(entries.Where(entry => entry.Day == Today), previous, Today);
+        var full = PointsLedger.Compute(entries, null, Today);
+        Assert.Equal(chained.Plus, full.Plus);
+        Assert.Equal(chained.Minus, full.Minus);
     }
 
     [Fact]
