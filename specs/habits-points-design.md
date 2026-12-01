@@ -1,0 +1,209 @@
+# Habits and Points — design
+
+Issue #264. Decision of record: `adr/0094`. Mockups: artifact "PSPad Punkty i
+nawyki", row "Telefon v2".
+
+A person scores their own behaviour. Habits they tick any number of times a
+day, tasks they link with a value, and hand-written entries add up to a
+**day result**. When the day ends, a positive result goes into the **plus
+pool**, a negative one into the **minus pool**. Plus points can be spent on
+rewards; the minus pool is something to keep near zero, by paying it off with
+plus points or reducing it by hand.
+
+## 1. Scope
+
+In:
+
+- **Habit**: a name, a point value (−1000…1000, not 0) and "Show on My Day".
+  Ticked any number of times a day; each tick is one entry.
+- **Linked tasks**: any task the person owns, linked with a value on their
+  one **points board**, as a goal links tasks (ADR-0065). Completing it (or a
+  recurring occurrence) records its value once.
+- **Entries**, one document each, of six kinds (§2.3).
+- **Day result and two pools**, closed per day in the person's stored time
+  zone; a **daily snapshot** written by a background service (§3).
+- **Points page** (phone and desktop), **habit sheet** from My Day's add
+  menu, a trophy button in My Day's header (§4).
+- Everything works offline except the snapshot, which only the server writes.
+
+Out:
+
+- Sharing. Habits, the board and entries are private to their owner; nothing
+  here joins the sharing model (ADR-0054).
+- Streaks, schedules and penalties for a skipped habit.
+- Any link to the Money module: points are not money.
+- Statistics charts beyond the Points page's own day-result chart.
+
+## 2. Domain (`PSPad.Module.Tasks`, namespace `PSPad.Module.Tasks.Points`)
+
+The aggregates live in the Tasks module so completing a task can record
+points in the same command (ADR-0094). The module stays WASM-safe.
+
+### 2.1 Habit
+
+`Habit : Aggregate` — `Name` (1–100 chars, trimmed), `Points` (int),
+`ShowOnMyDay` (bool), `Deleted`. Commands, one folder each under
+`Points/Habits/`: `CreateHabit(HabitId, Name, Points, ShowOnMyDay)`,
+`RenameHabit`, `SetHabitPoints`, `ShowHabitOnMyDay(bool)`, `DeleteHabit`.
+Owner only. `Points` outside −1000…1000 or 0 is rejected ("A habit is worth
+−1000 to 1000 points, never 0."). Changing `Points` never touches past entries.
+
+### 2.2 PointsBoard
+
+`PointsBoard : Aggregate`, one per person, id `PointsBoard.IdFor(userId)`
+(deterministic, like `MoneyPreferences`), created by its first command.
+`_tasks: Dictionary<Guid, int>` — task id → value. Commands:
+`LinkTaskPoints(TaskId, Points)` (adds or changes the value; the task must
+be live and owned by the caller, as for goals), `UnlinkTaskPoints(TaskId)`.
+A value outside −1000…1000 or 0 is rejected. Unlinking or deleting a task
+keeps every entry it earned.
+
+### 2.3 PointEntry
+
+`PointEntry : Aggregate` — `Kind`, `Points` (signed int), `Day` (DateOnly,
+the person's local day), `At` (instant), `HabitId?`, `TaskId?`, `Note`
+(0–200 chars), `Deleted`.
+
+| Kind | Created by | Counts toward the day result | Pool effect | Deletable |
+|------|-----------|------------------------------|-------------|-----------|
+| `Habit` | `LogHabit(EntryId, HabitId, Day)` | yes, ± the habit's value then | — | yes |
+| `Task` | completing a linked task (§2.4) | yes | — | no |
+| `Behaviour` | `RecordBehaviour(EntryId, Points, Day, Note)` | yes | — | yes |
+| `Spend` | `SpendPoints(EntryId, Points>0, Day, Note)` | no | plus − Points | yes |
+| `PayOff` | `PayOffMinus(EntryId, Points>0, Day, Note)` | no | plus − Points, minus − Points | yes |
+| `Reduce` | `ReduceMinus(EntryId, Points>0, Day, Note)` | no | minus − Points | yes |
+
+`DeletePointEntry(EntryId)` removes any kind but `Task` ("Points from a task
+stay."). `Day` comes from the client (the day shown, in the stored zone) so
+an entry made offline at 23:58 and synced at 00:10 keeps its day; a `Day`
+more than 1 day ahead of the server's today in the person's zone or more than
+31 days back is rejected. Spending or paying off more than the plus pool
+holds is allowed on the client's view and not re-checked on the server: the
+pools are computed, never stored as a balance to guard (§3).
+
+### 2.4 Points from tasks
+
+`CompleteTaskHandler` and `CompleteOccurrenceHandler` (both shared) load the
+completer's board. When the board links the task and the command completes
+it, they stage a new `PointEntry` of kind `Task` in the same unit of work:
+
+- id `PointEntry.IdForTask(taskId, occurrence)` — deterministic, for a
+  recurring task from the occurrence day, for a one-time task from the task
+  id alone — so a replay on the server, or ticking, unticking and ticking
+  again, never records twice. The entry is not staged when that id exists.
+- `Day`: the occurrence day for a recurring task; for a one-time task the
+  completion instant's day in the person's zone as the client has it
+  (`CompleteTask` gains an optional `On` date the client sets; absent, the
+  server's `at` in UTC).
+- `Points`: the board's value at that moment. Unticking keeps the entry.
+
+A task on a shared list completed by a member records points only on that
+member's board, and only if they linked it.
+
+### 2.5 The day result and the pools — `PointsLedger` (pure)
+
+`PointsLedger.Compute(entries, snapshot?, today)`:
+
+- Day result of day *d* = sum of `Points` of live entries with `Day == d`
+  and a kind that counts (`Habit`, `Task`, `Behaviour`).
+- For each closed day (*d* < today): result > 0 → plus += result; result < 0
+  → minus += −result.
+- Then every live `Spend`, `PayOff`, `Reduce` on a closed day or today moves
+  the pools as in §2.3. The minus pool never goes below 0 (a reduction past 0
+  stops at 0); the plus pool may (spending is the person's call).
+- Today's result is shown live and joins a pool only after midnight.
+
+Starting from a snapshot (§3), only entries with `Day` after the snapshot's
+day are added. Tested exhaustively in the module.
+
+## 3. Daily snapshot (server)
+
+`PointsDay : Aggregate`, one per person per closed day, id
+`PointsDay.IdFor(userId, day)` — `Day`, `Result`, `Plus`, `Minus` (the pools
+after that day). Written only by the server-only command
+`ClosePointsDay(UserId, Day)` (`IServerOnlyCommand`), whose handler computes
+from the previous `PointsDay` and the day's entries with `PointsLedger`.
+Synced to the client read-only.
+
+`PointsDayScheduler : BackgroundService` (Api, `PeriodicTimer` of 5 min):
+for each user with at least one `PointEntry`, closes every day from the day
+after their latest `PointsDay` up to yesterday in their stored zone, oldest
+first. A missed run catches up on the next.
+
+Changes to a closed day: a `PointEntry` created or deleted with `Day` ≤ the
+latest `PointsDay` of its owner (late offline sync, a deletion in History)
+marks the owner dirty from that day (`pointsdirty` collection, one document
+per user, the earliest dirty day). The scheduler first deletes the
+`PointsDay`s from that day on and closes them again, then clears the mark.
+
+The client never waits for a snapshot: it starts from the latest `PointsDay`
+it holds and adds later entries; when it holds an entry with `Day` ≤ that
+snapshot that the snapshot may not include (seq after the snapshot's), it
+computes from the first entry instead. Correct in every case, fast in the
+usual one.
+
+## 4. Client
+
+- **Collections** in the replica and sync: `habits`, `pointsboards`,
+  `pointentries`, `pointsdays` (owned by the user, like `goals`).
+- **My Day**: the `Add task` FAB becomes a `MudFabMenu` with **New task** and
+  **Tick a habit** (the second only when a habit has "Show on My Day"). Tick a
+  habit opens the **habit sheet** — a bottom `MudDrawer` on phones, a
+  `MudDialog` from 960 px — with a tile per shown habit: name, ± value, today's
+  count; a tap sends `LogHabit` and shows a snackbar "Saved: Water +2 ·
+  History". The header gets a **trophy icon button** (Points) on the left and a
+  "today +14" chip on the right.
+- **Points page** `/points`, also in the desktop sidebar under Goals:
+  - Header: back, title, an icon button **New entry** (the entry sheet).
+  - Two pool tiles: **Plus · to spend** with **Spend**, **Minus · keep near 0**
+    with **Pay off**.
+  - Day results: today's live result ("closes at midnight") and a bar chart
+    (up green for a plus day, down red for a minus day, today dashed), 14 days
+    / 30 days / year.
+  - Tabs **Habits** (each with value, today/week/month counts, a + button;
+    **New habit**), **Tasks** (linked tasks with value and counts; **Link a
+    task** picks from the person's tasks), **History** (today open with its
+    entries, each deletable but `Task`; closed days collapsed with result and
+    pool, expandable).
+  - Desktop (≥ 960 px): pools and chart in one band, then the three tabs as
+    three columns.
+- **Entry sheet**: kind (Behaviour ±, Spend, Pay off minus, Reduce minus),
+  points, note, a before → after preview of both pools.
+- **Linking from a task**: the task panel gets a **Points** property row
+  (value or "Not counted"), which sends `LinkTaskPoints` / `UnlinkTaskPoints`;
+  a linked task's row shows its value as a chip (+20).
+- Texts in English and Polish.
+
+## 5. Server
+
+- Mongo class maps for the four aggregates; `MongoIndexes`: `pointentries`
+  `{userId:1, day:1}`, `pointsdays` `{userId:1, day:1}` unique.
+- `SyncReader` reads the four collections, owned by the user.
+- Account deletion removes all four and `pointsdirty`.
+- `ClosePointsDay` is refused from clients (server-only).
+
+## 6. Testing
+
+- Module unit: each `Decide` (create, limits, owner, delete rules);
+  `PointsLedger` (positive, negative and zero days, today excluded, spend and
+  pay off and reduce, minus floor at 0, from a snapshot, a late entry before
+  the snapshot); task points (linked, unlinked, recurring occurrence, replay
+  and re-tick record once, member's board).
+- API integration: commands through `/api/commands` persist and sync; the
+  scheduler closes yesterday in the user's zone and only once; a late entry
+  re-closes from its day; `ClosePointsDay` from a client is refused; account
+  deletion removes the collections.
+- App unit: the client's pool computation from snapshot + entries; texts EN
+  and PL.
+- E2E (`test/e2e/scenarios/41-points.spec.ts`): create a habit shown on My
+  Day, tick it twice from the habit sheet, see today's result; link a task
+  with a value, complete it, see its entry; spend and pay off from the entry
+  sheet and see both pools; delete a habit entry in History.
+
+## 7. Docs
+
+- `AGENTS.md`: §1 drops habits from "Later"; §3 a row → this spec; AD-8 gains
+  Habit, PointsBoard, PointEntry, PointsDay.
+- `docs/src/data/features.ts` and the landing page: Habits becomes built.
+- `specs/backend-spec.md` (collections, the scheduler), `specs/ui-spec.md`
+  (Points page, habit sheet, My Day FAB menu and trophy).

@@ -108,6 +108,7 @@ the old one's status line to point at the new number.
 | [0091](0091-a-return-is-an-expense-entry-linked-to-its-purchase.md) | A return is an expense entry linked to its purchase, at the purchase's frozen rate | Active (narrows [0059](0059-money-is-its-own-wasm-safe-module.md) for one entry shape) | 2026-11-10 | domain, money, storage, sync |
 | [0092](0092-reminders-scan-tasks-every-minute-and-push-through-web-push.md) | Reminders scan tasks every minute and push through Web Push, keys in Mongo | Active | 2026-11-18 | architecture, modularity, notifications, storage |
 | [0093](0093-coming-up-looks-one-week-ahead-and-lead-time-is-removed.md) | Coming up looks one week ahead for every task, and the lead time is removed | Active (supersedes the lead-time part of [0053](0053-yearly-repeats-and-lead-time.md)) | 2026-11-20 | domain, today, ui, sync |
+| [0094](0094-points-live-in-tasks-and-a-daily-snapshot-closes-each-day.md) | Habits and points live in the Tasks module, and a daily snapshot closes each day | Active | 2026-12-01 | architecture, domain, modularity, offline, sync |
 
 Sourced from AGENTS.md §5 ("Architecture decisions") and the two design
 specs in `specs/` that established and then revised them.
