@@ -84,13 +84,28 @@ public class PointsBoardTests
     }
 
     [Fact]
-    public void ASomebodyElsesBoardIsRejected()
+    public void ASomebodyElsesBoardIsRejectedOnLink()
     {
         var task = TodoTaskTests.Existing();
-        var board = Linked(task, 5);
+        var board = ForeignBoard();
         var rejection = Assert.Throws<DomainRejectedException>(() =>
-            PointsBoard.Decide(board, new LinkTaskPoints(Guid.NewGuid(), Stranger, task.Id, 5), Now, task));
-        Assert.NotNull(rejection);
+            PointsBoard.Decide(board, new LinkTaskPoints(Guid.NewGuid(), User, task.Id, 5), Now, task));
+        Assert.Equal("That board is not yours.", rejection.Message);
+    }
+
+    [Fact]
+    public void ASomebodyElsesBoardIsRejectedOnUnlink()
+    {
+        var rejection = Assert.Throws<DomainRejectedException>(() =>
+            PointsBoard.Decide(ForeignBoard(), new UnlinkTaskPoints(Guid.NewGuid(), User, Guid.NewGuid()), Now, null));
+        Assert.Equal("That board is not yours.", rejection.Message);
+    }
+
+    static PointsBoard ForeignBoard()
+    {
+        var board = new PointsBoard();
+        board.Apply(new TaskPointsLinked(PointIds.Board(Stranger), Stranger, Now, Guid.NewGuid(), 5));
+        return board;
     }
 
     [Fact]
