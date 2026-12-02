@@ -2,7 +2,7 @@ import { expect, test } from '../fixtures/accounts';
 import { createArea } from '../helpers/areas';
 import { createList, openList } from '../helpers/lists';
 import { chooseProperty } from '../helpers/panels';
-import { addHabit, closeHabitSheet, enterPoints, openHabitSheet, openPointsFromMyDay, tickHabit, todayChip } from '../helpers/points';
+import { addHabit, closeHabitSheet, enterPoints, openHabitSheet, openPointsFromMyDay, plusTile, tickHabit, todayChip } from '../helpers/points';
 import { signIn } from '../helpers/sign-in';
 import { addTask, closeTask, completeTaskRow, openTask } from '../helpers/tasks';
 import { goToMyDay, setDueDate } from '../helpers/today';
@@ -50,18 +50,15 @@ test('habits are ticked from My Day, a task earns points, pools are spent and an
   await test.step('the Points page lists the task entry, then Spend and Pay off move the plus pool', async () => {
     await openPointsFromMyDay(page);
     await expect(page.getByText(`${task} · Task`)).toBeVisible();
+    await expect(plusTile(page)).toHaveText(/^Plus · to spend\s*0\s*Spend$/);
     await enterPoints(page, 'Spend', 5);
-    await expect(page.getByText('-5', { exact: true })).toBeVisible();
+    await expect(plusTile(page)).toHaveText(/^Plus · to spend\s*-5\s*Spend$/);
     await enterPoints(page, 'Pay off', 3);
-    await expect(page.getByText('-8', { exact: true })).toBeVisible();
+    await expect(plusTile(page)).toHaveText(/^Plus · to spend\s*-8\s*Spend$/);
   });
 
   await test.step('deleting one Water entry lowers today to +22', async () => {
     await page.getByRole('button', { name: `Delete entry ${water}` }).first().click();
-    const confirm = page.getByRole('dialog');
-    if (await confirm.isVisible()) {
-      await confirm.getByRole('button', { name: 'Delete', exact: true }).click();
-    }
     await expect(page.getByRole('button', { name: `Delete entry ${water}` })).toHaveCount(1);
     await page.getByRole('link', { name: 'My Day', exact: true }).first().click();
     await expect(todayChip(page, '+22')).toBeVisible();

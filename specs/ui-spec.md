@@ -450,8 +450,7 @@ malformed `day` falls back to today. Arrows, days, swipes and the picker navigat
 `?day=…&task=…`, adding one `?day=…&task=new&due=…`, closing the panel
 keeps the day).
 
-**My Day adds tasks and ticks habits.** My Day's page-level actions are a `MudFabMenu` (activator "Actions") with **Add task** and **Tick a habit**; the header carries a trophy button "Points" (to `/points`) and a "today +N" chip. **Tick a habit** opens the habit sheet (`HabitDrawer`, a bottom `MudDrawer`, on phones; `HabitSheet`, a `MudDialog`, from 960 px) with a "Tick {name}" tile per shown habit; a tap shows the snackbar "Saved: {name} {+n}" whose History action opens `/points`. The task panel carries a **Points** property row ("Not counted" or "+20"; presets, Custom…, Clear) for existing tasks, and a task row shows a "+N" chip. The Add task item behaves as the earlier plain `MudFab` did (`pspad-fab`, `aria-label` "Add task"; the Goals page pattern) (`pspad-fab`, `aria-label` "Add task"; the Goals page
-pattern). It opens the task panel's Add mode with no list and the due date
+**My Day adds tasks and ticks habits.** My Day's page-level actions are a `MudFabMenu` (activator "Actions") with **Add task** and **Tick a habit**; the header carries a trophy button "Points" (to `/points`) and a "today +N" chip. **Tick a habit** opens the habit sheet (`HabitDrawer`, a bottom `MudDrawer`, on phones; `HabitSheet`, a `MudDialog`, from 960 px) with a "Tick {name}" tile per shown habit; a tap shows the snackbar "Saved: {name} {+n}" whose History action opens `/points`. The task panel carries a **Points** property row ("Not counted" or "+20"; presets, Custom…, Clear) for existing tasks, and a task row shows a "+N" chip. The Add task item keeps the old FAB's `pspad-fab` look and `aria-label` "Add task". It opens the task panel's Add mode with no list and the due date
 prefilled: `TaskQuery.ForNewTask(uri, due: day)` gives
 `?task=new&due=yyyy-MM-dd` for the day on screen, or for today when the
 day on screen is in the past — a task is never added into the past. On a
@@ -1349,7 +1348,6 @@ icon reads unambiguously on its own.
 | Goal | Edit goal (→ goal panel), Delete goal | FAB Menu |
 | List | Add task (→ new-task panel) or Add item (→ new-item panel) for a `Reference` list, plus Edit list (→ list panel) and Delete list for the owner | FAB Menu |
 | Inbox | Capture (→ capture panel) | plain `MudFab` |
-| My Day | Add task (→ new-task panel, no list, due = the day on screen) | plain `MudFab` |
 | Settings, Statistics | none | no FAB |
 
 Below `md`, the page FAB is a Material-3 tonal container — a 24%

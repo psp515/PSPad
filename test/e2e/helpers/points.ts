@@ -41,3 +41,7 @@ export async function closeHabitSheet(page: Page) {
   await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
   await expect(page.getByRole('button', { name: /^Tick / })).toHaveCount(0);
 }
+
+export function plusTile(page: Page) {
+  return page.getByRole('group', { name: 'Plus · to spend' });
+}
