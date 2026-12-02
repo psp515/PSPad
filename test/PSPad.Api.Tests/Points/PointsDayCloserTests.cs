@@ -4,6 +4,7 @@ using MongoDB.Driver;
 using PSPad.Api.Points;
 using PSPad.Contracts;
 using PSPad.Api.Identity;
+using PSPad.Module.Identity;
 using PSPad.Module.Tasks.Points;
 using PSPad.TestInfrastructure;
 
@@ -15,7 +16,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
 {
     static CancellationToken Ct => global::Xunit.TestContext.Current.CancellationToken;
 
-    static DateOnly Today => DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    static DateOnly Today => PointsClock.Today;
 
     static DateTimeOffset Noon(DateOnly day) => new(day.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero);
 
@@ -48,7 +49,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task ClosesEachFinishedDayWithCumulatedPools()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (client, user) = await SignIn(factory);
         await Record(client, user, -4, Today.AddDays(-1));
         await Record(client, user, 10, Today);
@@ -64,7 +65,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task ASecondRunChangesNothing()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (client, user) = await SignIn(factory);
         await Record(client, user, 10, Today);
         await Close(factory, Noon(Today.AddDays(1)));
@@ -79,7 +80,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task ADayStillRunningIsNotClosed()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (client, user) = await SignIn(factory);
         await Record(client, user, 10, Today);
 
@@ -91,7 +92,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task ADaysWithoutEntriesBetweenClosedDaysAreCovered()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (client, user) = await SignIn(factory);
         await Record(client, user, -4, Today.AddDays(-4));
         await Close(factory, Noon(Today.AddDays(-3)));
@@ -110,7 +111,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task ALateEntryReclosesItsDayAndEveryLaterSnapshot()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (client, user) = await SignIn(factory);
         await Record(client, user, 6, Today.AddDays(-3));
         await Close(factory, Noon(Today.AddDays(1)));
@@ -127,7 +128,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task ADeletedEntryReclosesFromItsDay()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (client, user) = await SignIn(factory);
         var entryId = Guid.NewGuid();
         await PointsHttp.Send(client, new RecordBehaviour(Guid.NewGuid(), user, entryId, 6, Today.AddDays(-2), "x"));
@@ -142,7 +143,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task YesterdayFollowsTheUsersZone()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (client, user) = await SignIn(factory, "Pacific/Auckland");
         await Record(client, user, 5, Today);
 
@@ -154,7 +155,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task AUtcUserIsNotClosedEarlyByTheSameInstant()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (client, user) = await SignIn(factory);
         await Record(client, user, 5, Today);
 
@@ -166,7 +167,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task ADayThatFinishesAfterTheLastTickIsClosedByTheNextOne()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (client, user) = await SignIn(factory);
         await Record(client, user, 10, Today);
         await Close(factory, Noon(Today));
@@ -180,7 +181,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task AUserWithEntriesAndNoSnapshotIsClosedFromTheirEarliestEntry()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (client, user) = await SignIn(factory);
         await Record(client, user, 3, Today.AddDays(-5));
         await Record(client, user, 4, Today.AddDays(-1));
@@ -194,7 +195,7 @@ public class PointsDayCloserTests(MongoFixture fixture)
     [Fact]
     public async Task AUserWhoseCloseFailsDoesNotStopAnotherUser()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var (brokenClient, broken) = await SignIn(factory);
         var (client, user) = await SignIn(factory);
         await Record(brokenClient, broken, 1, Today.AddDays(-2));
@@ -211,5 +212,18 @@ public class PointsDayCloserTests(MongoFixture fixture)
         await Close(factory, Noon(Today));
 
         Assert.Equal(Today.AddDays(-1), Assert.Single(await Days(user)).Day);
+    }
+
+    [Fact]
+    public async Task AUserWhoseAccountIsGoneIsSkipped()
+    {
+        await using var factory = PointsClock.Factory(fixture);
+        var (client, user) = await SignIn(factory);
+        await Record(client, user, 5, Today.AddDays(-2));
+        await Persistence.TestContext.For(fixture).Collection<User>().DeleteOneAsync(candidate => candidate.Id == user, Ct);
+
+        await Close(factory, Noon(Today));
+
+        Assert.Empty(await Days(user));
     }
 }

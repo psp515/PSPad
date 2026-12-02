@@ -186,6 +186,12 @@
   <data name="DayRange" xml:space="preserve">
     <value>Chart range</value>
   </data>
+  <data name="DeletedHabit" xml:space="preserve">
+    <value>Deleted habit</value>
+  </data>
+  <data name="DeletedTask" xml:space="preserve">
+    <value>Deleted task</value>
+  </data>
   <data name="TaskEntry" xml:space="preserve">
     <value>task</value>
   </data>

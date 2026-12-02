@@ -11,6 +11,7 @@
 @using PSPad.Module.Tasks.Tasks
 @inject PointsQuery Query
 @inject IDocumentStore<TodoTask> TaskStore
+@inject IDocumentStore<Habit> HabitStore
 @inject AppState State
 @inject CommandSender Sender
 @inject IDialogService Dialogs
@@ -85,6 +86,7 @@ else
 @code {
     PointsView? _view;
     IReadOnlyList<TodoTask> _tasks = [];
+    IReadOnlyList<Habit> _habits = [];
     bool _desktop;
     int _tab;
     int _rendered = -1;
@@ -92,12 +94,10 @@ else
     [CascadingParameter(Name = "SyncRevision")] public int SyncRevision { get; set; }
 
     IReadOnlyDictionary<Guid, string> Names =>
-        _view is null
-            ? new Dictionary<Guid, string>()
-            : _view.Habits.ToDictionary(count => count.Habit.Id, count => count.Habit.Name)
-                .Concat(_tasks.Select(task => KeyValuePair.Create(task.Id, task.Name)))
-                .GroupBy(pair => pair.Key)
-                .ToDictionary(group => group.Key, group => group.First().Value);
+        _habits.Select(habit => KeyValuePair.Create(habit.Id, habit.Name))
+            .Concat(_tasks.Select(task => KeyValuePair.Create(task.Id, task.Name)))
+            .GroupBy(pair => pair.Key)
+            .ToDictionary(group => group.Key, group => group.First().Value);
 
     RenderFragment HabitsPanel => @<MudStack Spacing="2">
         @foreach (var count in _view!.Habits)
@@ -167,6 +167,7 @@ else
     {
         _view = await Query.LoadAsync();
         _tasks = await TaskStore.LoadAllAsync(State.UserId, CancellationToken.None);
+        _habits = await HabitStore.LoadAllAsync(State.UserId, CancellationToken.None);
     }
 
     async Task OpenEntryAsync(PointEntryKind kind)

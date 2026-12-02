@@ -27,7 +27,7 @@ public sealed class PointEntry : Aggregate
     public bool CountsTowardDay => Kind is PointEntryKind.Habit or PointEntryKind.Task or PointEntryKind.Behaviour;
 
     public static IReadOnlyList<DomainEvent> ForTask(Guid userId, Guid taskId, DateOnly? occurrence, DateOnly day, int points, DateTimeOffset at) =>
-        [new PointEntryRecorded(PointIds.TaskEntry(userId, taskId, occurrence), userId, at, PointEntryKind.Task, points, day, null, taskId, "")];
+        [new PointEntryRecorded(PointIds.TaskEntry(userId, taskId, occurrence), userId, at, PointEntryKind.Task, points, DayWithinWindowOr(day, at), null, taskId, "")];
 
     public static IReadOnlyList<DomainEvent> Decide(PointEntry? entry, ICommand command, DateTimeOffset at, Habit? habit = null)
     {
@@ -90,14 +90,20 @@ public sealed class PointEntry : Aggregate
             ? throw new DomainRejectedException("Spend, pay off or reduce 1 to 1000 points.")
             : points;
 
-    static string RequireNote(string note) => ContentLimits.Within(note.Trim(), PointsLimits.NoteLength, "A note");
+    static string RequireNote(string? note) => ContentLimits.Within((note ?? "").Trim(), PointsLimits.NoteLength, "A note");
 
-    static DateOnly RequireDay(DateOnly day, DateTimeOffset at)
+    static DateOnly RequireDay(DateOnly day, DateTimeOffset at) =>
+        WithinWindow(day, at)
+            ? day
+            : throw new DomainRejectedException("Points can be recorded from 31 days back to tomorrow.");
+
+    static DateOnly DayWithinWindowOr(DateOnly day, DateTimeOffset at) =>
+        WithinWindow(day, at) ? day : DateOnly.FromDateTime(at.UtcDateTime);
+
+    static bool WithinWindow(DateOnly day, DateTimeOffset at)
     {
         var today = DateOnly.FromDateTime(at.UtcDateTime);
-        return day > today.AddDays(PointsLimits.DaysAhead) || day < today.AddDays(-PointsLimits.DaysBack)
-            ? throw new DomainRejectedException("Points can be recorded from 31 days back to tomorrow.")
-            : day;
+        return day <= today.AddDays(PointsLimits.DaysAhead) && day >= today.AddDays(-PointsLimits.DaysBack);
     }
 
     protected override void When(DomainEvent @event)

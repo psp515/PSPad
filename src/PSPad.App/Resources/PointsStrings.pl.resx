@@ -186,6 +186,12 @@
   <data name="DayRange" xml:space="preserve">
     <value>Zakres wykresu</value>
   </data>
+  <data name="DeletedHabit" xml:space="preserve">
+    <value>Usunięty nawyk</value>
+  </data>
+  <data name="DeletedTask" xml:space="preserve">
+    <value>Usunięte zadanie</value>
+  </data>
   <data name="TaskEntry" xml:space="preserve">
     <value>zadanie</value>
   </data>

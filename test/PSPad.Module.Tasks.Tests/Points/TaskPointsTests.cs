@@ -92,4 +92,33 @@ public class TaskPointsTests
 
         Assert.Empty(TaskPoints.For(board, Stranger, task.Id, null, Today, false, Completed(task), Now));
     }
+
+    [Theory]
+    [InlineData(-32)]
+    [InlineData(2)]
+    [InlineData(-400)]
+    public void ADayOutsideTheWindowFallsBackToTheUtcDate(int offset)
+    {
+        var task = TodoTaskTests.Existing();
+        var board = LinkedBoard(task.UserId, task, 20);
+
+        var entry = Assert.IsType<PointEntryRecorded>(Assert.Single(
+            TaskPoints.For(board, task.UserId, task.Id, null, Today.AddDays(offset), false, Completed(task), Now)));
+
+        Assert.Equal(Today, entry.Day);
+    }
+
+    [Theory]
+    [InlineData(-31)]
+    [InlineData(1)]
+    public void ADayAtTheEdgeOfTheWindowIsKept(int offset)
+    {
+        var task = TodoTaskTests.Existing();
+        var board = LinkedBoard(task.UserId, task, 20);
+
+        var entry = Assert.IsType<PointEntryRecorded>(Assert.Single(
+            TaskPoints.For(board, task.UserId, task.Id, null, Today.AddDays(offset), false, Completed(task), Now)));
+
+        Assert.Equal(Today.AddDays(offset), entry.Day);
+    }
 }

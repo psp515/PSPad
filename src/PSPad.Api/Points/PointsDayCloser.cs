@@ -34,6 +34,12 @@ public sealed class PointsDayCloser(MongoContext context, CommandDispatcher disp
 
     async Task CloseForAsync(Guid userId, DateTimeOffset now, CancellationToken ct)
     {
+        var user = await context.Collection<User>().Find(candidate => candidate.Id == userId).FirstOrDefaultAsync(ct);
+        if (user is null)
+        {
+            return;
+        }
+
         var progress = context.Collection<PointsProgress>(ProgressCollection);
         var seen = (await progress.Find(row => row.Id == userId).FirstOrDefaultAsync(ct))?.Seq ?? 0;
 
@@ -60,7 +66,7 @@ public sealed class PointsDayCloser(MongoContext context, CommandDispatcher disp
             start = start < changed.Min(entry => entry.Day) ? start : changed.Min(entry => entry.Day);
         }
 
-        var yesterday = await YesterdayAsync(userId, now, ct);
+        var yesterday = TodayRule.TodayIn(now, ZoneOf(user.TimeZone)).AddDays(-1);
         for (var day = start; day <= yesterday; day = day.AddDays(1))
         {
             var result = await dispatcher.RunAsync(new ClosePointsDay(Guid.NewGuid(), userId, day), ct);
@@ -78,12 +84,6 @@ public sealed class PointsDayCloser(MongoContext context, CommandDispatcher disp
                 new ReplaceOptions { IsUpsert = true },
                 ct);
         }
-    }
-
-    async Task<DateOnly> YesterdayAsync(Guid userId, DateTimeOffset now, CancellationToken ct)
-    {
-        var user = await context.Collection<User>().Find(candidate => candidate.Id == userId).FirstOrDefaultAsync(ct);
-        return TodayRule.TodayIn(now, ZoneOf(user?.TimeZone)).AddDays(-1);
     }
 
     static TimeZoneInfo ZoneOf(string? id)

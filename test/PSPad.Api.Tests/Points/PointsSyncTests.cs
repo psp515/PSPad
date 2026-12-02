@@ -17,12 +17,12 @@ public class PointsSyncTests(MongoFixture fixture)
 {
     static CancellationToken Ct => global::Xunit.TestContext.Current.CancellationToken;
 
-    static DateOnly UtcToday => DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    static DateOnly UtcToday => PointsClock.Today;
 
     [Fact]
     public async Task HabitsEntriesAndTheBoardSyncToTheirOwner()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var client = factory.ClientFor(Guid.NewGuid().ToString());
         var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", Ct))!.UserId;
         var habitId = Guid.NewGuid();
@@ -44,7 +44,7 @@ public class PointsSyncTests(MongoFixture fixture)
     [Fact]
     public async Task AnotherUsersPointsDoNotSync()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var owner = factory.ClientFor(Guid.NewGuid().ToString());
         var ownerId = (await owner.GetFromJsonAsync<MeResponse>("/api/me", Ct))!.UserId;
         var other = factory.ClientFor(Guid.NewGuid().ToString());
@@ -59,7 +59,7 @@ public class PointsSyncTests(MongoFixture fixture)
     [Fact]
     public async Task ClosingADayIsRefusedFromAClient()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var client = factory.ClientFor(Guid.NewGuid().ToString());
         var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", Ct))!.UserId;
         var command = new ClosePointsDay(Guid.NewGuid(), user, UtcToday.AddDays(-1));
@@ -77,13 +77,13 @@ public class PointsSyncTests(MongoFixture fixture)
     public async Task DeletingTheAccountRemovesTheClosingProgress()
     {
         var keycloak = new FakeKeycloakAdminClient(succeeds: true);
-        await using var factory = new ApiFactory(fixture, keycloak);
+        await using var factory = PointsClock.Factory(fixture, keycloak);
         var client = factory.ClientFor(Guid.NewGuid().ToString());
         var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", Ct))!.UserId;
         await PointsHttp.Send(client, new RecordBehaviour(Guid.NewGuid(), user, Guid.NewGuid(), 5, UtcToday.AddDays(-1), "x"));
         using (var scope = factory.Services.CreateScope())
         {
-            await scope.ServiceProvider.GetRequiredService<PointsDayCloser>().RunAsync(DateTimeOffset.UtcNow, Ct);
+            await scope.ServiceProvider.GetRequiredService<PointsDayCloser>().RunAsync(PointsClock.Now, Ct);
         }
 
         var context = Persistence.TestContext.For(fixture);

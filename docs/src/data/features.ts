@@ -61,7 +61,7 @@ export const features: Feature[] = [
     how: 'Visitors tick things off and you see it on your copy. The link expires when you say: a day, a week, a month or a date.' },
   { id: 'habits', title: 'Habits and points',
     does: 'Habits and points for good and bad behaviour, a day result, and two pools.',
-    how: 'Tick a habit from My Day or give a task points that count when you finish it. Each day closes into a plus pool to spend and a minus pool to pay off. The Points page shows the pools, a day-result chart and every entry, and any entry can be deleted.' },
+    how: 'Tick a habit from My Day or give a task points that count when you finish it. Each day closes into a plus pool to spend and a minus pool to pay off. The Points page shows the pools, a day-result chart and every entry, and entries from habits and hand entries can be deleted.' },
   { id: 'statistics', title: 'Statistics',
     does: 'Charts and a heatmap of the days you finished things.',
     how: 'Built from what actually happened, so a deleted task still counts the day it was done.' },

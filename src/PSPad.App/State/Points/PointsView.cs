@@ -30,17 +30,24 @@ public sealed class PointsView
 
     public IReadOnlyList<DayResult> DayResults { get; }
 
+    const int ShownDays = 366;
+
     public static PointsView From(
         IReadOnlyList<Habit> habits,
         PointsBoard? board,
         IReadOnlyList<PointEntry> entries,
         IReadOnlyList<PointsDay> days,
         IReadOnlyList<TodoTask> tasks,
-        DateOnly today)
+        DateOnly today,
+        bool commandsPending)
     {
-        var balance = PointsLedger.Compute(entries, UsableSnapshot(entries, days), today);
-        var dayResults = PointsLedger.Compute(entries, null, today).Days;
-        var live = entries.Where(entry => !entry.Deleted).ToList();
+        var counted = entries.Where(entry => commandsPending || !IsUnconfirmedTaskEntry(entry)).ToList();
+        var balance = PointsLedger.Compute(counted, UsableSnapshot(counted, days, today), today);
+        var firstShown = today.AddDays(1 - ShownDays);
+        var shown = counted.Where(entry => entry.Day >= firstShown).ToList();
+        var dayResults = PointsLedger.Compute(shown, null, today).Days;
+        var live = shown.Where(entry => !entry.Deleted).ToList();
+        var byDay = live.ToLookup(entry => entry.Day);
         var week = today.AddDays(-(((int)today.DayOfWeek + 6) % 7));
 
         int Count(IEnumerable<PointEntry> source, Func<DateOnly, bool> within) => source.Count(entry => within(entry.Day));
@@ -66,22 +73,29 @@ public sealed class PointsView
             })
             .ToList();
 
+        var results = dayResults.ToDictionary(day => day.Day, day => day.Result);
         var history = new List<HistoryDay>
         {
-            new(today, balance.Today, Math.Max(balance.Today, 0), Math.Max(-balance.Today, 0), Newest(live.Where(entry => entry.Day == today))),
+            new(today, balance.Today, Math.Max(balance.Today, 0), Math.Max(-balance.Today, 0), Newest(byDay[today])),
         };
-        history.AddRange(dayResults
-            .Where(day => day.Day < today)
-            .OrderByDescending(day => day.Day)
-            .Select(day => new HistoryDay(
-                day.Day, day.Result, Math.Max(day.Result, 0), Math.Max(-day.Result, 0), Newest(live.Where(entry => entry.Day == day.Day)))));
+        history.AddRange(byDay
+            .Select(group => group.Key)
+            .Where(day => day < today)
+            .OrderByDescending(day => day)
+            .Select(day =>
+            {
+                var result = results.GetValueOrDefault(day);
+                return new HistoryDay(day, result, Math.Max(result, 0), Math.Max(-result, 0), Newest(byDay[day]));
+            }));
 
         return new PointsView(balance.Plus, balance.Minus, balance.Today, habitCounts, taskCounts, history, dayResults);
     }
 
-    static PointsDay? UsableSnapshot(IReadOnlyList<PointEntry> entries, IReadOnlyList<PointsDay> days)
+    static bool IsUnconfirmedTaskEntry(PointEntry entry) => entry.Kind == PointEntryKind.Task && entry.Seq == 0;
+
+    static PointsDay? UsableSnapshot(IReadOnlyList<PointEntry> entries, IReadOnlyList<PointsDay> days, DateOnly today)
     {
-        var latest = days.Where(day => !day.Deleted).MaxBy(day => day.Day);
+        var latest = days.Where(day => !day.Deleted && day.Day < today).MaxBy(day => day.Day);
         return latest is not null && entries.Any(entry => entry.Day <= latest.Day && (entry.Seq == 0 || entry.Seq > latest.Seq))
             ? null
             : latest;

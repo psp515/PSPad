@@ -80,8 +80,8 @@ else
     {
         var name = entry.Kind switch
         {
-            PointEntryKind.Habit when entry.HabitId is { } habit => Names.GetValueOrDefault(habit, ""),
-            PointEntryKind.Task when entry.TaskId is { } task => $"{Names.GetValueOrDefault(task, "")} · {T["TaskEntry"]}",
+            PointEntryKind.Habit when entry.HabitId is { } habit => Names.GetValueOrDefault(habit) ?? T["DeletedHabit"],
+            PointEntryKind.Task when entry.TaskId is { } task => $"{Names.GetValueOrDefault(task) ?? T["DeletedTask"]} · {T["TaskEntry"]}",
             PointEntryKind.Spend => T["KindSpend"],
             PointEntryKind.PayOff => T["KindPayOff"],
             PointEntryKind.Reduce => T["KindReduce"],

@@ -236,8 +236,8 @@ transactions require one. Dev, prod and tests all run the same shape.
 | `sentreminders` | the claim that a reminder went out, one per (task, occurrence, recipient, moment); pruned after 7 days | `_id`, `taskId`, `occurrence`, `userId`, `claimedAt`, `attempts`, `state` (`Sent`, `Retry`, `Failed`), `note`, `expiresAt` |
 | `vapidkeys` | the one VAPID key pair, fixed id, generated on first start | `publicKey`, `privateKey`, `createdAt` |
 | `habits` | a person's habits (`specs/habits-points-design.md`) | `name`, `points`, `showOnMyDay` |
-| `pointsboards` | one per user, id `PointsBoard.IdFor(userId)` | `_tasks` (task id → points) |
-| `pointentries` | one per entry, six kinds | `kind`, `points`, `day`, `at`, `habitId?`, `taskId?`, `note` |
+| `pointsboards` | one per user, id `PointIds.Board(userId)` | `_tasks` (task id → points) |
+| `pointentries` | one per entry, six kinds | `kind`, `points`, `day`, `habitId?`, `taskId?`, `note` |
 | `pointsdays` | one per user per closed day, written only by the server-only `ClosePointsDay` | `day`, `result`, `plus`, `minus` |
 | `pointsprogress` | the scheduler's per-user resume marker, not synced (`adr/0094`) | `_id` = `userId`, `seq` (highest `PointEntry` seq seen) |
 | `snapshot_mark_budgets` | anonymous mark changes spent per list and UTC day (`adr/0064`) | `_id` = `"{listId}:{yyyy-MM-dd}"`, `spent`, `expiresAt` (two days after the day) |
@@ -1175,7 +1175,7 @@ touches `IDocumentStore<TodoTask>` directly.
 
 ## 10. Out of scope
 
-Habits, annual plans, integrations, the print domain, the
+Annual plans, integrations, the print domain, the
 thought of the day — unchanged from AGENTS.md §3. Reference lists and task
 descriptions have shipped (`adr/0047`, `adr/0048`); a per-list typed field
 schema and other list kinds beyond `Tasks`/`Reference` remain out. Retention

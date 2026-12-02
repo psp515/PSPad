@@ -15,20 +15,28 @@ public class PointsViewTests
         IReadOnlyList<PointEntry>? entries = null,
         IReadOnlyList<PointsDay>? days = null,
         IReadOnlyList<Habit>? habits = null,
-        PointsBoard? board = null) =>
-        PointsView.From(habits ?? [], board, entries ?? [], days ?? [], [], Today);
+        PointsBoard? board = null,
+        bool commandsPending = false) =>
+        PointsView.From(habits ?? [], board, entries ?? [], days ?? [], [], Today, commandsPending);
+
+    static PointEntry ForTask(DateOnly day, int points, long seq)
+    {
+        var entry = new PointEntry { Seq = seq };
+        entry.ApplyAll(PointEntry.ForTask(User, Guid.NewGuid(), null, day, points, Now));
+        return entry;
+    }
 
     static PointEntry Behaviour(DateOnly day, int points, long seq = 1)
     {
         var entry = new PointEntry { Seq = seq };
-        entry.ApplyAll(PointEntry.Decide(null, new RecordBehaviour(Guid.NewGuid(), User, Guid.NewGuid(), points, day, ""), Now));
+        entry.ApplyAll([new PointEntryRecorded(Guid.NewGuid(), User, Now, PointEntryKind.Behaviour, points, day, null, null, "")]);
         return entry;
     }
 
     static PointEntry Spend(DateOnly day, int points, long seq = 1)
     {
         var entry = new PointEntry { Seq = seq };
-        entry.ApplyAll(PointEntry.Decide(null, new SpendPoints(Guid.NewGuid(), User, Guid.NewGuid(), points, day, ""), Now));
+        entry.ApplyAll([new PointEntryRecorded(Guid.NewGuid(), User, Now, PointEntryKind.Spend, points, day, null, null, "")]);
         return entry;
     }
 
@@ -211,5 +219,73 @@ public class PointsViewTests
         Assert.Equal([old], oldDay.Entries);
         Assert.Equal([Today.AddDays(-3), Today.AddDays(-1)], view.DayResults.Select(day => day.Day));
         Assert.Equal(50, view.Plus);
+    }
+
+    [Fact]
+    public void ADayWithOnlyPoolMovesStaysInHistory()
+    {
+        var spent = Spend(Today.AddDays(-2), 3);
+
+        var view = View([Behaviour(Today.AddDays(-4), 5), spent]);
+
+        Assert.Equal([Today, Today.AddDays(-2), Today.AddDays(-4)], view.History.Select(day => day.Day));
+        var moves = view.History[1];
+        Assert.Equal((0, 0, 0), (moves.Result, moves.ToPlus, moves.ToMinus));
+        Assert.Equal([spent], moves.Entries);
+    }
+
+    [Fact]
+    public void AnUnsyncedTaskEntryCountsWhileCommandsArePending()
+    {
+        var view = View([ForTask(Today.AddDays(-1), 4, seq: 0)], commandsPending: true);
+
+        Assert.Equal(4, view.Plus);
+        Assert.Equal(2, view.History.Count);
+    }
+
+    [Fact]
+    public void AnUnsyncedTaskEntryIsIgnoredOnceNoCommandsArePending()
+    {
+        var view = View([ForTask(Today.AddDays(-1), 4, seq: 0), ForTask(Today, 2, seq: 0)]);
+
+        Assert.Equal((0, 0), (view.Plus, view.Today));
+        Assert.Empty(Assert.Single(view.History).Entries);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void ASyncedTaskEntryAlwaysCounts(bool commandsPending)
+    {
+        var view = View([ForTask(Today.AddDays(-1), 4, seq: 7)], commandsPending: commandsPending);
+
+        Assert.Equal(4, view.Plus);
+    }
+
+    [Fact]
+    public void AnUnsyncedHandEntryCountsWithNothingPending()
+    {
+        Assert.Equal(3, View([Behaviour(Today.AddDays(-1), 3, seq: 0)]).Plus);
+    }
+
+    [Fact]
+    public void HistoryAndDayResultsCoverTheLastYearWhilePoolsCoverEverything()
+    {
+        var view = View([Behaviour(Today.AddDays(-366), 7), Spend(Today.AddDays(-400), 2), Behaviour(Today.AddDays(-365), 5)]);
+
+        Assert.Equal([Today, Today.AddDays(-365)], view.History.Select(day => day.Day));
+        Assert.Equal([Today.AddDays(-365)], view.DayResults.Select(day => day.Day));
+        Assert.Equal(10, view.Plus);
+    }
+
+    [Fact]
+    public void ASnapshotOfTodayIsNotUsed()
+    {
+        var ahead = Closed(Today, 5, 50, 0, seq: 10);
+
+        var view = View([Behaviour(Today.AddDays(-1), 3, seq: 4), Behaviour(Today, 5, seq: 9)], [ahead]);
+
+        Assert.Equal(3, view.Plus);
+        Assert.Equal(5, view.Today);
     }
 }

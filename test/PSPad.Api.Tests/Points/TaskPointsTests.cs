@@ -16,12 +16,12 @@ namespace PSPad.Api.Tests.Points;
 [Collection(MongoCollection.Name)]
 public class TaskPointsTests(MongoFixture fixture)
 {
-    static DateOnly UtcToday => DateOnly.FromDateTime(DateTime.UtcNow.Date);
+    static DateOnly UtcToday => PointsClock.Today;
 
     [Fact]
     public async Task CompletingALinkedTaskRecordsItsPointsOnceAcrossReopening()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var client = factory.ClientFor(Guid.NewGuid().ToString());
         var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", TestContext.Current.CancellationToken))!.UserId;
         var taskId = await SeedTask(client, user);
@@ -41,7 +41,7 @@ public class TaskPointsTests(MongoFixture fixture)
     [Fact]
     public async Task ACompletionWithoutALinkRecordsNothing()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var client = factory.ClientFor(Guid.NewGuid().ToString());
         var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", TestContext.Current.CancellationToken))!.UserId;
         var taskId = await SeedTask(client, user);
@@ -54,7 +54,7 @@ public class TaskPointsTests(MongoFixture fixture)
     [Fact]
     public async Task TickingALinkedRecurringTaskRecordsItsPointsOncePerDay()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var client = factory.ClientFor(Guid.NewGuid().ToString());
         var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", TestContext.Current.CancellationToken))!.UserId;
         var taskId = await SeedTask(client, user);
@@ -73,7 +73,7 @@ public class TaskPointsTests(MongoFixture fixture)
     [Fact]
     public async Task TheClientsDayWinsOverTheServersClock()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var client = factory.ClientFor(Guid.NewGuid().ToString());
         var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", TestContext.Current.CancellationToken))!.UserId;
         var taskId = await SeedTask(client, user);
@@ -87,7 +87,7 @@ public class TaskPointsTests(MongoFixture fixture)
     [Fact]
     public async Task WithoutAClientDayTheServersUtcDateIsUsed()
     {
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var client = factory.ClientFor(Guid.NewGuid().ToString());
         var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", TestContext.Current.CancellationToken))!.UserId;
         var taskId = await SeedTask(client, user);
@@ -99,10 +99,24 @@ public class TaskPointsTests(MongoFixture fixture)
     }
 
     [Fact]
+    public async Task AClientDayOutsideTheWindowFallsBackToTheUtcDate()
+    {
+        await using var factory = PointsClock.Factory(fixture);
+        var client = factory.ClientFor(Guid.NewGuid().ToString());
+        var user = (await client.GetFromJsonAsync<MeResponse>("/api/me", TestContext.Current.CancellationToken))!.UserId;
+        var taskId = await SeedTask(client, user);
+        await Send(client, new LinkTaskPoints(Guid.NewGuid(), user, taskId, 8));
+
+        await Send(client, new CompleteTask(Guid.NewGuid(), user, taskId, UtcToday.AddDays(-90)));
+
+        Assert.Equal(UtcToday, Assert.Single(await EntriesFor(taskId)).Day);
+    }
+
+    [Fact]
     public async Task EachMemberOfASharedListRecordsOnlyTheirOwnLinkedValue()
     {
         var ct = TestContext.Current.CancellationToken;
-        await using var factory = new ApiFactory(fixture);
+        await using var factory = PointsClock.Factory(fixture);
         var owner = factory.ClientFor(Guid.NewGuid().ToString());
         var ownerId = await Sharing.SignInAsync(owner, ct);
         var member = factory.ClientFor(Guid.NewGuid().ToString());

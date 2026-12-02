@@ -16,7 +16,7 @@ In:
 
 - **Habit**: a name, a point value (−1000…1000, not 0) and "Show on My Day".
   Ticked any number of times a day; each tick is one entry.
-- **Linked tasks**: any task the person owns, linked with a value on their
+- **Linked tasks**: any task on a list the person can access, linked with a value on their
   one **points board**, as a goal links tasks (ADR-0065). Completing it (or a
   recurring occurrence) records its value once.
 - **Entries**, one document each, of six kinds (§2.3).
@@ -50,7 +50,7 @@ Owner only. `Points` outside −1000…1000 or 0 is rejected ("A habit is worth
 
 ### 2.2 PointsBoard
 
-`PointsBoard : Aggregate`, one per person, id `PointsBoard.IdFor(userId)`
+`PointsBoard : Aggregate`, one per person, id `PointIds.Board(userId)`
 (deterministic, like `MoneyPreferences`), created by its first command.
 `_tasks: Dictionary<Guid, int>` — task id → value. Commands:
 `LinkTaskPoints(TaskId, Points)` (adds or changes the value; the task must
@@ -62,7 +62,7 @@ keeps every entry it earned.
 ### 2.3 PointEntry
 
 `PointEntry : Aggregate` — `Kind`, `Points` (signed int), `Day` (DateOnly,
-the person's local day), `At` (instant), `HabitId?`, `TaskId?`, `Note`
+the person's local day), `HabitId?`, `TaskId?`, `Note`
 (0–200 chars), `Deleted`.
 
 | Kind | Created by | Counts toward the day result | Pool effect | Deletable |
@@ -81,6 +81,7 @@ more than 1 day after or 31 days before the command's UTC date is rejected
 ("Points can be recorded from 31 days back to tomorrow."). Spending or paying off more than the plus pool
 holds is allowed on the client's view and not re-checked on the server: the
 pools are computed, never stored as a balance to guard (§3).
+An entry command replayed from the outbox more than 31 days later is rejected and waits in the outbox until discarded (ADR-0067).
 
 ### 2.4 Points from tasks
 
@@ -95,7 +96,9 @@ it, they stage a new `PointEntry` of kind `Task` in the same unit of work:
 - `Day`: the occurrence day for a recurring task; for a one-time task the
   completion instant's day in the person's zone as the client has it
   (`CompleteTask` gains an optional `On` date the client sets; absent, the
-  server's `at` in UTC).
+  server's `at` in UTC). A day more than 31 days before or 1 day after the
+  command's UTC date falls back to that UTC date; a completion is never
+  rejected for its day.
 - `Points`: the board's value at that moment. Unticking keeps the entry.
 
 A task on a shared list completed by a member records points only on that
@@ -120,7 +123,7 @@ day are added. Tested exhaustively in the module.
 ## 3. Daily snapshot (server)
 
 `PointsDay : Aggregate`, one per person per closed day, id
-`PointsDay.IdFor(userId, day)` — `Day`, `Result`, `Plus`, `Minus` (the pools
+`PointIds.Day(userId, day)` — `Day`, `Result`, `Plus`, `Minus` (the pools
 after that day). Written only by the server-only command
 `ClosePointsDay(UserId, Day)` (`IServerOnlyCommand`), whose handler computes
 from the previous `PointsDay` and the day's entries with `PointsLedger`.
@@ -145,8 +148,19 @@ deleted.
 The client never waits for a snapshot: it starts from the latest `PointsDay`
 it holds and adds later entries; when it holds an entry with `Day` ≤ that
 snapshot whose seq is after the snapshot's, or not yet synced (seq 0), it
-computes from the first entry instead. Correct in every case, fast in the
-usual one.
+computes from the first entry instead. A snapshot of today or later (a
+device whose clock or zone runs behind the server) is not used. Correct in
+every case, fast in the usual one.
+
+The client's History and day-result chart cover the last 366 days up to
+today; the pools still count every entry. A closed day with only pool moves
+(`Spend`, `PayOff`, `Reduce`) stays in History with result 0. A `Task` entry
+not yet synced (seq 0) counts only while the outbox holds pending commands:
+once it is empty, the server either created that entry (it arrives with a
+seq) or never will (a stale board, a task already completed on the server),
+so the local copy is ignored. A deleted entry on a day the snapshot covers
+still counts in the pools until the server re-closes that day and the
+client syncs the new snapshot.
 
 ## 4. Client
 

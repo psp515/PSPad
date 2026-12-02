@@ -205,4 +205,18 @@ public class PointEntryTests
         Assert.Equal(7, entry.Points);
         Assert.True(entry.CountsTowardDay);
     }
+
+    [Fact]
+    public void AMissingNoteIsRecordedAsEmpty()
+    {
+        var commands = new ICommand[]
+        {
+            new RecordBehaviour(Guid.NewGuid(), User, Guid.NewGuid(), 5, Today, null!),
+            new SpendPoints(Guid.NewGuid(), User, Guid.NewGuid(), 5, Today, null!),
+            new PayOffMinus(Guid.NewGuid(), User, Guid.NewGuid(), 5, Today, null!),
+            new ReduceMinus(Guid.NewGuid(), User, Guid.NewGuid(), 5, Today, null!),
+        };
+
+        Assert.All(commands, command => Assert.Equal("", Apply(command).Note));
+    }
 }
