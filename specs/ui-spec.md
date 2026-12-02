@@ -450,8 +450,7 @@ malformed `day` falls back to today. Arrows, days, swipes and the picker navigat
 `?day=…&task=…`, adding one `?day=…&task=new&due=…`, closing the panel
 keeps the day).
 
-**My Day adds tasks.** My Day carries one page-level action, **Add task**,
-as a plain `MudFab` (`pspad-fab`, `aria-label` "Add task"; the Goals page
+**My Day adds tasks and ticks habits.** My Day's page-level actions are a `MudFabMenu` (activator "Actions") with **Add task** and **Tick a habit**; the header carries a trophy button "Points" (to `/points`) and a "today +N" chip. **Tick a habit** opens the habit sheet (`HabitDrawer`, a bottom `MudDrawer`, on phones; `HabitSheet`, a `MudDialog`, from 960 px) with a "Tick {name}" tile per shown habit; a tap shows the snackbar "Saved: {name} {+n}" whose History action opens `/points`. The task panel carries a **Points** property row ("Not counted" or "+20"; presets, Custom…, Clear) for existing tasks, and a task row shows a "+N" chip. The Add task item behaves as the earlier plain `MudFab` did (`pspad-fab`, `aria-label` "Add task"; the Goals page pattern) (`pspad-fab`, `aria-label` "Add task"; the Goals page
 pattern). It opens the task panel's Add mode with no list and the due date
 prefilled: `TaskQuery.ForNewTask(uri, due: day)` gives
 `?task=new&due=yyyy-MM-dd` for the day on screen, or for today when the
@@ -1345,6 +1344,7 @@ icon reads unambiguously on its own.
 | Page | Page-level actions | Result |
 |---|---|---|
 | Area | New list, Edit area & order lists (→ area panel), Delete area | FAB Menu |
+| My Day | Add task (→ new-task panel), Tick a habit (only when a habit has "Show on My Day") | `MudFabMenu`, activator "Actions", text items |
 | Goals | Add goal (→ new-goal panel) | plain `MudFab` |
 | Goal | Edit goal (→ goal panel), Delete goal | FAB Menu |
 | List | Add task (→ new-task panel) or Add item (→ new-item panel) for a `Reference` list, plus Edit list (→ list panel) and Delete list for the owner | FAB Menu |
@@ -1635,6 +1635,7 @@ lands on the budget. `InviteLinkCard` is now the list wrapper over
 | `/goals/{goalId}` | goal screen — every task of one goal |
 | `/snapshots` | List snapshots — public snapshots the caller has opened while signed in, newest first |
 | `/public/snapshot/{token}` | a public snapshot, anonymous, outside `AppShell` |
+| `/points` | Points — pool tiles (Plus · to spend with Spend, Minus · keep near 0 with Pay off), day-result chart with a 14 days / 30 days / Year range, habits, linked tasks, History by day (phone: Habits / Tasks / History tabs); "New entry" opens `EntrySheet` (Behaviour ±, Spend, Pay off, Reduce), a habit opens `HabitDialog`, "Link a task" opens `LinkTaskDialog` (`specs/habits-points-design.md` §4) |
 | `/statistics` | Statistics — tiles, charts, Consistency heatmap and Inbox-captures bar chart, collapsed record feed |
 | `/history` | redirects to `/statistics` (its own `HistoryRedirect` page, so Statistics loads as usual), for bookmarks predating the rename (`adr/0038`) |
 | `/settings` | Settings (account + change password + sign-out; application settings: language, time zone, theme, accent, default currency, keep finished tasks on the schedule; sync status; delete account) |

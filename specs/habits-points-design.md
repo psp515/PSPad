@@ -55,7 +55,7 @@ Owner only. `Points` outside −1000…1000 or 0 is rejected ("A habit is worth
 `_tasks: Dictionary<Guid, int>` — task id → value. Commands:
 `LinkTaskPoints(TaskId, Points)` (adds or changes the value; the task must
 be live and on a list the caller owns or is a member of; a person without
-access is rejected with "That task no longer exists."), `UnlinkTaskPoints(TaskId)`.
+access to the list is rejected with the list-access message ("That list belongs to somebody else."; a missing or deleted task: "That task no longer exists.")), `UnlinkTaskPoints(TaskId)`.
 A value outside −1000…1000 or 0 is rejected. Unlinking or deleting a task
 keeps every entry it earned.
 
@@ -107,10 +107,10 @@ member's board, and only if they linked it.
 
 - Day result of day *d* = sum of `Points` of live entries with `Day == d`
   and a kind that counts (`Habit`, `Task`, `Behaviour`).
-- For each closed day (*d* < today): result > 0 → plus += result; result < 0
-  → minus += −result.
-- Then every live `Spend`, `PayOff`, `Reduce` on a closed day or today moves
-  the pools as in §2.3. The minus pool never goes below 0 (a reduction past 0
+- The ledger walks days ascending. For each closed day (*d* < today): its
+  result goes into a pool (result > 0 → plus += result; result < 0 → minus +=
+  −result), then that day's live `Spend`, `PayOff`, `Reduce` move the pools as
+  in §2.3. Moves dated today apply last. The minus pool never goes below 0 (a reduction past 0
   stops at 0); the plus pool may (spending is the person's call).
 - Today's result is shown live and joins a pool only after midnight.
 
@@ -129,7 +129,9 @@ Synced to the client read-only.
 `PointsDayScheduler : BackgroundService` (Api, `PeriodicTimer` of 5 min):
 for each user with at least one `PointEntry`, closes every day from the day
 after their latest `PointsDay` up to yesterday in their stored zone, oldest
-first. A missed run catches up on the next.
+first. Every run closes every finished day, not only when entries changed, and
+a failure for one user is isolated: the others still close. A missed run
+catches up on the next.
 
 Changes to a closed day: the scheduler keeps one `pointsprogress` document
 per user (`userId`, `seq`: the highest `PointEntry` seq it has seen). Each run
@@ -150,12 +152,12 @@ usual one.
 
 - **Collections** in the replica and sync: `habits`, `pointsboards`,
   `pointentries`, `pointsdays` (owned by the user, like `goals`).
-- **My Day**: the `Add task` FAB becomes a `MudFabMenu` with **New task** and
+- **My Day**: the `Add task` FAB becomes a `MudFabMenu` with **Add task** and
   **Tick a habit** (the second only when a habit has "Show on My Day"). Tick a
   habit opens the **habit sheet** — a bottom `MudDrawer` on phones, a
   `MudDialog` from 960 px — with a tile per shown habit: name, ± value, today's
   count; a tap sends `LogHabit` and shows a snackbar "Saved: Water +2 ·
-  History". The header gets a **trophy icon button** (Points) on the left and a
+  History"; the History action opens `/points`. The header gets a **trophy icon button** (Points) on the left and a
   "today +14" chip on the right.
 - **Points page** `/points`, also in the desktop sidebar under Goals:
   - Header: back, title, an icon button **New entry** (the entry sheet).
