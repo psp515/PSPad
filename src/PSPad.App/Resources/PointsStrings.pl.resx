@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="Points" xml:space="preserve">
-    <value>Punkty</value>
-  </data>
   <data name="PlusPool" xml:space="preserve">
     <value>Plusy · do wydania</value>
   </data>
@@ -36,9 +33,6 @@
   <data name="Habits" xml:space="preserve">
     <value>Nawyki</value>
   </data>
-  <data name="Tasks" xml:space="preserve">
-    <value>Zadania</value>
-  </data>
   <data name="History" xml:space="preserve">
     <value>Historia</value>
   </data>
@@ -50,9 +44,6 @@
   </data>
   <data name="NewEntry" xml:space="preserve">
     <value>Nowy wpis</value>
-  </data>
-  <data name="TickHabit" xml:space="preserve">
-    <value>Odhacz nawyk</value>
   </data>
   <data name="Saved" xml:space="preserve">
     <value>Zapisano: {0} {1}</value>
@@ -212,5 +203,50 @@
   </data>
   <data name="PointsValue" xml:space="preserve">
     <value>Punkty {0}</value>
+  </data>
+  <data name="AllHabits" xml:space="preserve">
+    <value>Wszystkie nawyki</value>
+  </data>
+  <data name="TasksThatCount" xml:space="preserve">
+    <value>Zadania, które się liczą</value>
+  </data>
+  <data name="OnMyDay" xml:space="preserve">
+    <value>na Mój dzień</value>
+  </data>
+  <data name="Tick" xml:space="preserve">
+    <value>Odhacz</value>
+  </data>
+  <data name="SearchTasks" xml:space="preserve">
+    <value>Szukaj zadań</value>
+  </data>
+  <data name="PointsWhenDone" xml:space="preserve">
+    <value>Punkty za wykonanie</value>
+  </data>
+  <data name="LinkWith" xml:space="preserve">
+    <value>Podepnij {0}</value>
+  </data>
+  <data name="AlreadyLinked" xml:space="preserve">
+    <value>już podpięte {0}</value>
+  </data>
+  <data name="DueToday" xml:space="preserve">
+    <value>na dziś</value>
+  </data>
+  <data name="Repeats" xml:space="preserve">
+    <value>powtarza się</value>
+  </data>
+  <data name="NoTaskMatches" xml:space="preserve">
+    <value>Żadne zadanie nie pasuje.</value>
+  </data>
+  <data name="NoTasksToLink" xml:space="preserve">
+    <value>Nie ma jeszcze zadań do podpięcia</value>
+  </data>
+  <data name="NoTasksToLinkHint" xml:space="preserve">
+    <value>Najpierw dodaj zadanie do jednej z list. Potem podepnij je tutaj, a każde wykonanie da punkty.</value>
+  </data>
+  <data name="GoToAreas" xml:space="preserve">
+    <value>Przejdź do obszarów</value>
+  </data>
+  <data name="LinkPreview" xml:space="preserve">
+    <value>{0} doda {1} do dzisiejszego wyniku przy każdym wykonaniu. Punkty zostają, gdy cofniesz odhaczenie.</value>
   </data>
 </root>

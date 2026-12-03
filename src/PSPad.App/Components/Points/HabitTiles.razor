@@ -2,70 +2,96 @@
 @using PSPad.App.State.Dispatch
 @using PSPad.App.State.Points
 @using PSPad.Module.Tasks.Points
-@implements IDisposable
-@inject PointsQuery Query
 @inject CommandSender Sender
 @inject AppState State
 @inject ISnackbar Snackbar
 @inject NavigationManager Navigation
 @inject IStringLocalizer<PointsStrings> T
 
-<MudStack Spacing="2" Class="pspad-habit-tiles">
-    @foreach (var count in _shown)
-    {
-        <MudButton @key="count.Habit.Id" Variant="Variant.Outlined" FullWidth="true" Class="pspad-habit-tile justify-start"
-                   OnClick="@(() => TickAsync(count.Habit))" aria-label="@T["TickHabitNamed", count.Habit.Name].Value">
-            <span class="d-flex flex-column align-start flex-grow-1">
-                <MudText Typo="Typo.body1">@count.Habit.Name</MudText>
-                <MudText Typo="Typo.caption" Class="pspad-muted">@T["TodayCount", count.Today]</MudText>
-            </span>
-            <MudText Typo="Typo.subtitle1" Color="@(count.Habit.Points > 0 ? Color.Success : Color.Error)">@PointsText.Signed(count.Habit.Points)</MudText>
-        </MudButton>
-    }
-</MudStack>
+@if (Pills)
+{
+    <MudPaper Outlined="true" Class="pa-3 mb-4 pspad-habit-card" role="region" aria-label="@T["Habits"].Value">
+        <div class="d-flex align-center gap-2 mb-2">
+            <MudText Typo="Typo.subtitle2" HtmlTag="h2">@T["Habits"]</MudText>
+            <MudText Typo="Typo.body2" Color="@ResultColor" Class="pspad-habit-today">@T["TodayChip", PointsText.Signed(TodayResult)]</MudText>
+            <MudSpacer />
+            <MudLink Href="/habits" Typo="Typo.body2" Underline="Underline.None">@T["AllHabits"] ›</MudLink>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var count in Shown)
+            {
+                <MudButton @key="count.Habit.Id" Variant="Variant.Outlined" Size="Size.Small" Class="pspad-habit-pill"
+                           OnClick="@(() => TickAsync(count.Habit))" aria-label="@T["TickHabitNamed", count.Habit.Name].Value">
+                    <span>@count.Habit.Name</span>
+                    <MudText Typo="Typo.body2" Inline="true" Color="@ColorOf(count.Habit)" Class="mx-1">@PointsText.Signed(count.Habit.Points)</MudText>
+                    <span class="pspad-muted">@count.Today×</span>
+                </MudButton>
+            }
+        </div>
+    </MudPaper>
+}
+else
+{
+    <MudStack Spacing="3" Class="pspad-habit-tiles">
+        <div class="d-flex align-baseline gap-2">
+            <MudText Typo="Typo.subtitle1" Color="@ResultColor" Class="pspad-habit-today">@T["Today", PointsText.Signed(TodayResult)]</MudText>
+            <MudText Typo="Typo.caption" Class="pspad-muted">@T["ClosesAtMidnight"]</MudText>
+        </div>
+        <MudGrid Spacing="2">
+            @foreach (var count in Shown)
+            {
+                <MudItem xs="6" @key="count.Habit.Id">
+                    <MudButton Variant="Variant.Outlined" FullWidth="true" Class="pspad-habit-tile"
+                               OnClick="@(() => TickAsync(count.Habit))" aria-label="@T["TickHabitNamed", count.Habit.Name].Value">
+                        <span class="d-flex flex-column align-start" style="min-width:0">
+                            <MudText Typo="Typo.body1" Class="pspad-habit-tile-name">@count.Habit.Name</MudText>
+                            <MudText Typo="Typo.caption">
+                                <MudText Typo="Typo.caption" Inline="true" Color="@ColorOf(count.Habit)"><b>@PointsText.Signed(count.Habit.Points)</b></MudText>
+                                <span class="pspad-muted"> · @T["TodayCount", count.Today]</span>
+                            </MudText>
+                        </span>
+                    </MudButton>
+                </MudItem>
+            }
+        </MudGrid>
+        <MudLink Href="/habits" Typo="Typo.body2" Underline="Underline.None">@T["AllHabits"] ›</MudLink>
+    </MudStack>
+}
 
 @code {
-    IReadOnlyList<HabitCount> _shown = [];
+    [Parameter] public IReadOnlyList<HabitCount> Habits { get; set; } = [];
+
+    [Parameter] public int TodayResult { get; set; }
+
+    [Parameter] public bool Pills { get; set; }
 
     [Parameter] public EventCallback OnTicked { get; set; }
 
-    protected override async Task OnInitializedAsync()
-    {
-        Sender.Sent += OnCommandSent;
-        await ReloadAsync();
-    }
+    IEnumerable<HabitCount> Shown => Habits.Where(count => count.Habit.ShowOnMyDay);
 
-    void OnCommandSent() => InvokeAsync(async () =>
-    {
-        await ReloadAsync();
-        StateHasChanged();
-    });
+    Color ResultColor => TodayResult >= 0 ? Color.Success : Color.Error;
 
-    async Task ReloadAsync() =>
-        _shown = [.. (await Query.LoadAsync()).Habits.Where(count => count.Habit.ShowOnMyDay)];
+    static Color ColorOf(Habit habit) => habit.Points > 0 ? Color.Success : Color.Error;
 
     async Task TickAsync(Habit habit)
     {
         var result = await Sender.SendAsync(new LogHabit(Guid.NewGuid(), State.UserId, Guid.NewGuid(), habit.Id, State.Today));
 
-        if (result.Accepted)
-        {
-            Snackbar.Add(T["Saved", habit.Name, PointsText.Signed(habit.Points)].Value, Severity.Success, config =>
-            {
-                config.Action = T["History"];
-                config.OnClick = _ =>
-                {
-                    Navigation.NavigateTo("/points");
-                    return Task.CompletedTask;
-                };
-            });
-            await OnTicked.InvokeAsync();
-        }
-        else
+        if (!result.Accepted)
         {
             Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+            return;
         }
-    }
 
-    public void Dispose() => Sender.Sent -= OnCommandSent;
+        Snackbar.Add(T["Saved", habit.Name, PointsText.Signed(habit.Points)].Value, Severity.Success, config =>
+        {
+            config.Action = T["History"];
+            config.OnClick = _ =>
+            {
+                Navigation.NavigateTo("/habits");
+                return Task.CompletedTask;
+            };
+        });
+        await OnTicked.InvokeAsync();
+    }
 }

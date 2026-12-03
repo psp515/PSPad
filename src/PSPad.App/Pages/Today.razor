@@ -1,6 +1,6 @@
 @page "/"
 @attribute [Authorize]
-@implements IAsyncDisposable
+@implements IDisposable
 @using Microsoft.AspNetCore.Components.Routing
 @using PSPad.Abstractions
 @using PSPad.App.Components
@@ -8,7 +8,6 @@
 @using PSPad.App.Components.Points
 @using PSPad.App.State.Dispatch
 @using PSPad.App.State.Points
-@using PSPad.App.State.Viewport
 @using PSPad.Module.Presentation.UserViews
 @using PSPad.Module.Tasks.Goals
 @using PSPad.Module.Tasks.Lists
@@ -27,21 +26,9 @@
 @inject IStringLocalizer<TasksStrings> TaskText
 @inject ISnackbar Snackbar
 @inject PointsQuery PointsQ
-@inject IDialogService Dialogs
-@inject IBreakpoints Breakpoints
 @inject IStringLocalizer<PointsStrings> PointsT
 
 <PageHeading Title="@Shared["MyDay"]" />
-
-<div class="d-flex align-center justify-space-between mb-2 pspad-day-points">
-    <MudIconButton Icon="@Icons.Material.Outlined.EmojiEvents" Color="Color.Primary" Href="/points"
-                   aria-label="@PointsT["Points"].Value" />
-    @if (_points is not null)
-    {
-        <MudChip T="string" Size="Size.Small" Color="@(_points.Today >= 0 ? Color.Success : Color.Error)" Variant="Variant.Outlined"
-                 Class="pspad-today-chip">@PointsT["TodayChip", PointsText.Signed(_points.Today)]</MudChip>
-    }
-</div>
 
 <div class="pspad-day-bar mb-4">
     <WeekStrip Day="@_day" Today="@State.Today" DayChanged="@GoToAsync" Busy="@_busy" />
@@ -75,9 +62,29 @@ else
                 <MudButton Class="pspad-day-tab-schedule-button" Variant="@(_tab == DayTab.Schedule ? Variant.Filled : Variant.Text)"
                            Color="Color.Primary" Size="Size.Small" OnClick="@(() => _tab = DayTab.Schedule)"
                            aria-selected="@(_tab == DayTab.Schedule ? "true" : "false")" role="tab">@ScheduleTabText</MudButton>
+                @if (ShowsHabits)
+                {
+                    <MudButton Class="pspad-day-tab-habits-button" Variant="@(_tab == DayTab.Habits ? Variant.Filled : Variant.Text)"
+                               Color="Color.Primary" Size="Size.Small" OnClick="@(() => _tab = DayTab.Habits)"
+                               aria-selected="@(_tab == DayTab.Habits ? "true" : "false")" role="tab">@PointsT["Habits"]</MudButton>
+                }
         </div>
 
+        @if (ShowsHabits)
+        {
+            <section class="pspad-day-habits mb-4" aria-label="@PointsT["Habits"].Value">
+                <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" OnTicked="@ReloadPointsAsync" />
+            </section>
+        }
+
         <div class="pspad-day-lists">
+            @if (ShowsHabits)
+            {
+                <div class="pspad-day-habits-card">
+                    <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" Pills="true" OnTicked="@ReloadPointsAsync" />
+                </div>
+            }
+
             @if (_plan.Overdue.Count > 0)
             {
                 <section class="pspad-day-overdue mb-4" aria-label="@T["Overdue"].Value">
@@ -140,28 +147,11 @@ else
     </div>
 }
 
-<MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" UserAttributes="@ActivatorAttributes">
-    @if (HasShownHabits)
-    {
-        <MudTooltip Text="@PointsT["TickHabit"]">
-            <MudFabMenuItem OnClick="@OpenHabits" StartIcon="@Icons.Material.Filled.Checklist" Color="Color.Primary"
-                            Size="Size.Small" UserAttributes="@TickHabitAttributes" />
-        </MudTooltip>
-    }
-    <MudTooltip Text="@TaskText["AddTask"]">
-        <MudFabMenuItem OnClick="@AddTask" StartIcon="@Icons.Material.Filled.Add" Color="Color.Primary"
-                        Size="Size.Small" UserAttributes="@FabAttributes" />
-    </MudTooltip>
-</MudFabMenu>
-
-<HabitDrawer @bind-Open="_habitsOpen" />
+<MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" OnClick="@AddTask"
+        UserAttributes="@FabAttributes" />
 
 @code {
-    Dictionary<string, object> ActivatorAttributes => new() { ["aria-label"] = Shared["Actions"].Value };
-
-    Dictionary<string, object> TickHabitAttributes => new() { ["aria-label"] = PointsT["TickHabit"].Value };
-
-    bool HasShownHabits => _points?.Habits.Any(count => count.Habit.ShowOnMyDay) == true;
+    bool ShowsHabits => _day == State.Today && _points?.Habits.Any(count => count.Habit.ShowOnMyDay) == true;
 
     Dictionary<string, object> FabAttributes => new() { ["aria-label"] = TaskText["AddTask"].Value };
 
@@ -173,35 +163,16 @@ else
 
     PointsView? _points;
     IReadOnlyDictionary<Guid, int> _linked = new Dictionary<Guid, int>();
-    bool _habitsOpen;
-    bool _desktop;
 
-    async Task OpenHabits()
-    {
-        if (_desktop)
-        {
-            await Dialogs.ShowAsync<HabitSheet>(PointsT["TickHabit"], new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
-        }
-        else
-        {
-            _habitsOpen = true;
-        }
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await Breakpoints.SubscribeAsync(breakpoint => _desktop = breakpoint >= Breakpoint.Md);
-        }
-    }
-
-    void OnCommandSent() => InvokeAsync(async () =>
+    async Task ReloadPointsAsync()
     {
         _points = await PointsQ.LoadAsync();
         _linked = _points.Tasks.ToDictionary(count => count.TaskId, count => count.Points);
-        StateHasChanged();
-    });
+        if (!ShowsHabits && _tab == DayTab.Habits)
+        {
+            _tab = DayTab.Tasks;
+        }
+    }
 
     bool _loaded;
     bool _showFinished;
@@ -216,11 +187,16 @@ else
 
     DayTab _tab = DayTab.Tasks;
 
-    enum DayTab { Tasks, Schedule }
+    enum DayTab { Tasks, Schedule, Habits }
 
     [CascadingParameter(Name = "SyncRevision")] public int SyncRevision { get; set; }
 
-    string DayClass => $"pspad-day {(_tab == DayTab.Schedule ? "pspad-day-tab-schedule" : "pspad-day-tab-tasks")}";
+    string DayClass => _tab switch
+    {
+        DayTab.Schedule => "pspad-day pspad-day-tab-schedule",
+        DayTab.Habits => "pspad-day pspad-day-tab-habits",
+        _ => "pspad-day pspad-day-tab-tasks",
+    };
 
     int PendingScheduled => _plan.Scheduled.Count(entry => !IsDone(_byId[entry.TaskId], DayOf(entry)));
 
@@ -268,8 +244,7 @@ else
 
         _showFinished = (await UserViewStore.LoadAsync(UserView.IdFor(State.UserId), CancellationToken.None))?.ShowFinishedOnSchedule ?? false;
         _scheduleDrawn = ScheduleEntries.For(_plan, _day, _showFinished);
-        _points = await PointsQ.LoadAsync();
-        _linked = _points.Tasks.ToDictionary(count => count.TaskId, count => count.Points);
+        await ReloadPointsAsync();
         _loaded = true;
     }
 
@@ -376,7 +351,6 @@ else
     {
         _day = DayQuery.From(Navigation.Uri, State.Today);
         Navigation.LocationChanged += OnLocationChanged;
-        Sender.Sent += OnCommandSent;
     }
 
     void OnLocationChanged(object? sender, LocationChangedEventArgs args) =>
@@ -389,12 +363,7 @@ else
             }
         });
 
-    public ValueTask DisposeAsync()
-    {
-        Navigation.LocationChanged -= OnLocationChanged;
-        Sender.Sent -= OnCommandSent;
-        return Breakpoints.DisposeAsync();
-    }
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 
     Task GoToAsync(DateOnly day)
     {
