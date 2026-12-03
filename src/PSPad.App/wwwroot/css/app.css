@@ -1509,7 +1509,7 @@ button.pspad-heatmap-cell:focus-visible {
 
 .pspad-day-habits { display: none; }
 
-.pspad-habit-tile.mud-button-root {
+.pspad-habit-tiles .pspad-habit-tile.mud-button-root {
     justify-content: flex-start;
     text-align: left;
     text-transform: none;
