@@ -2,7 +2,7 @@
 @inject IStringLocalizer<PointsStrings> T
 @inject IStringLocalizer<TasksStrings> TaskText
 
-<PropertyRow Class="pspad-task-points" Icon="@Icons.Material.Outlined.EmojiEvents" Label="@T["TaskPointsLabel"]"
+<PropertyRow Class="pspad-task-points" Icon="@Icons.Material.Outlined.TrackChanges" Label="@T["TaskPointsLabel"]"
              Value="@(Value is { } points ? PointsText.Signed(points) : T["NotCounted"].Value)" HasValue="@(Value is not null)"
              Disabled="@Disabled">
     @foreach (var preset in Presets)

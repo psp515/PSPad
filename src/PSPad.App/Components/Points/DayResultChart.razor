@@ -10,9 +10,9 @@
         <MudToggleItem Value="@(30)" Text="@T["Days30"]" />
         <MudToggleItem Value="@(365)" Text="@T["Year"]" />
     </MudToggleGroup>
-    <svg viewBox="0 0 @Width 100" preserveAspectRatio="none" role="img" aria-label="@T["ChartLabel"].Value"
-         style="width:100%;height:120px">
-        <line x1="0" x2="@Width" y1="50" y2="50" stroke="currentColor" stroke-opacity="0.3" stroke-width="0.5" vector-effect="non-scaling-stroke" />
+    <svg viewBox="0 0 @Width @Height" preserveAspectRatio="none" role="img" aria-label="@T["ChartLabel"].Value"
+         style="width:100%;height:80px;display:block">
+        <line x1="0" x2="@Width" y1="@Baseline" y2="@Baseline" stroke="currentColor" stroke-opacity="0.3" stroke-width="0.5" vector-effect="non-scaling-stroke" />
         @foreach (var bar in Bars())
         {
             <rect x="@bar.X" y="@bar.Y" width="@bar.W" height="@bar.H"
@@ -36,23 +36,41 @@
 
     record Bar(DateOnly Day, int Result, double X, double Y, double W, double H, bool Up, bool IsToday);
 
+    const double Height = 100;
+
+    const double Pad = 2;
+
+    double Baseline => Highest + Lowest == 0 ? Height - Pad : Pad + (Height - 2 * Pad) * Highest / (Highest + Lowest);
+
+    List<DateOnly> Span => [.. Enumerable.Range(0, _range).Select(offset => Today.AddDays(offset - _range + 1))];
+
+    IReadOnlyDictionary<DateOnly, int> _byDay = new Dictionary<DateOnly, int>();
+
+    protected override void OnParametersSet() => _byDay = Days.ToDictionary(day => day.Day, day => day.Result);
+
+    int ResultOn(DateOnly day) => _byDay.GetValueOrDefault(day);
+
+    int Highest => Math.Max(Span.Max(ResultOn), 0);
+
+    int Lowest => Math.Max(-Span.Min(ResultOn), 0);
+
     IEnumerable<Bar> Bars()
     {
-        var byDay = Days.ToDictionary(day => day.Day, day => day.Result);
-        var span = Enumerable.Range(0, _range).Select(offset => Today.AddDays(offset - _range + 1)).ToList();
-        var peak = Math.Max(span.Max(day => Math.Abs(byDay.GetValueOrDefault(day))), 1);
+        var span = Span;
+        var scale = (Height - 2 * Pad) / Math.Max(Highest + Lowest, 1);
+        var baseline = Baseline;
         var slot = Width / _range;
 
         for (var index = 0; index < span.Count; index++)
         {
-            var result = byDay.GetValueOrDefault(span[index]);
-            var height = Math.Abs(result) / (double)peak * 46;
+            var result = ResultOn(span[index]);
             if (result == 0)
             {
                 continue;
             }
 
-            yield return new Bar(span[index], result, index * slot + slot * 0.15, result > 0 ? 50 - height : 50, slot * 0.7, height, result > 0, span[index] == Today);
+            var height = Math.Abs(result) * scale;
+            yield return new Bar(span[index], result, index * slot + slot * 0.15, result > 0 ? baseline - height : baseline, slot * 0.7, height, result > 0, span[index] == Today);
         }
     }
 }

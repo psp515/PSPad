@@ -1,4 +1,4 @@
-@page "/points"
+@page "/habits"
 @attribute [Authorize]
 @using PSPad.Abstractions
 @using PSPad.App.Components
@@ -6,7 +6,6 @@
 @using PSPad.App.State
 @using PSPad.App.State.Dispatch
 @using PSPad.App.State.Points
-@using PSPad.App.State.Viewport
 @using PSPad.Module.Tasks.Points
 @using PSPad.Module.Tasks.Tasks
 @inject PointsQuery Query
@@ -16,11 +15,10 @@
 @inject CommandSender Sender
 @inject IDialogService Dialogs
 @inject ISnackbar Snackbar
-@inject IBreakpoints Breakpoints
 @inject IStringLocalizer<PointsStrings> T
-@implements IAsyncDisposable
+@implements IDisposable
 
-<PageHeading Title="@T["Points"]" Icon="@Icons.Material.Outlined.EmojiEvents" BackHref="/">
+<PageHeading Title="@T["Habits"]" Icon="@Icons.Material.Outlined.TrackChanges" BackHref="/">
     <Actions>
         <MudIconButton Icon="@Icons.Material.Outlined.Add" Color="Color.Primary" OnClick="@(() => OpenEntryAsync(PointEntryKind.Behaviour))"
                        aria-label="@T["NewEntry"].Value" />
@@ -33,62 +31,74 @@
 }
 else
 {
-    <MudStack Spacing="3" Class="pspad-points-page">
-        <MudGrid Spacing="3">
-            <MudItem xs="12" md="5">
+    <div class="d-flex align-center flex-wrap gap-2 mb-4 pspad-habits-summary">
+        <MudText Typo="Typo.subtitle1" Color="@(_view.Today >= 0 ? Color.Success : Color.Error)" Class="pspad-today-result">
+            @T["Today", PointsText.Signed(_view.Today)]
+        </MudText>
+        <MudText Typo="Typo.caption" Class="pspad-muted">@T["ClosesAtMidnight"]</MudText>
+        <MudSpacer />
+        <MudButton StartIcon="@Icons.Material.Outlined.Add" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
+                   OnClick="@(() => EditHabitAsync(null))">@T["NewHabit"]</MudButton>
+    </div>
+
+    <MudGrid Spacing="4" Class="pspad-points-page">
+        <MudItem xs="12" md="6">
+            <MudStack Spacing="4">
+                <section aria-label="@T["Habits"].Value">
+                    <MudStack Spacing="2">
+                        @foreach (var count in _view.Habits)
+                        {
+                            <HabitRow @key="count.Habit.Id" Count="@count" OnTick="@(() => TickAsync(count.Habit))" OnEdit="@(() => EditHabitAsync(count.Habit))" />
+                        }
+                        @if (_view.Habits.Count == 0)
+                        {
+                            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoHabits"]</MudText>
+                        }
+                    </MudStack>
+                </section>
+                <section aria-label="@T["TasksThatCount"].Value">
+                    <div class="d-flex align-center mb-2">
+                        <MudText Typo="Typo.h6" HtmlTag="h2">@T["TasksThatCount"]</MudText>
+                        <MudSpacer />
+                        <MudButton StartIcon="@Icons.Material.Outlined.Add" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
+                                   OnClick="@(() => LinkTaskAsync(null, 10))">@T["LinkTask"]</MudButton>
+                    </div>
+                    <MudStack Spacing="2">
+                        @foreach (var count in _view.Tasks)
+                        {
+                            <LinkedTaskRow @key="count.TaskId" Count="@count" OnEdit="@(() => LinkTaskAsync(count.TaskId, count.Points))"
+                                           OnUnlink="@(() => UnlinkAsync(count.TaskId))" />
+                        }
+                        @if (_view.Tasks.Count == 0)
+                        {
+                            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoLinkedTasks"]</MudText>
+                        }
+                    </MudStack>
+                </section>
+            </MudStack>
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <MudStack Spacing="4">
                 <PoolTiles Plus="@_view.Plus" Minus="@_view.Minus"
                            OnSpend="@(() => OpenEntryAsync(PointEntryKind.Spend))"
                            OnPayOff="@(() => OpenEntryAsync(PointEntryKind.PayOff))" />
-            </MudItem>
-            <MudItem xs="12" md="7">
-                <MudStack Spacing="2">
-                    <div class="d-flex align-center gap-2">
-                        <MudText Typo="Typo.subtitle1" Color="@(_view.Today >= 0 ? Color.Success : Color.Error)" Class="pspad-today-result">
-                            @T["Today", PointsText.Signed(_view.Today)]
-                        </MudText>
-                        <MudText Typo="Typo.caption" Class="pspad-muted">@T["ClosesAtMidnight"]</MudText>
-                    </div>
+                <MudPaper Outlined="true" Class="pa-3">
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h2" Class="mb-2">@T["ChartLabel"]</MudText>
                     <DayResultChart Days="@_view.DayResults" Today="@State.Today" />
-                </MudStack>
-            </MudItem>
-        </MudGrid>
-
-        @if (_desktop)
-        {
-            <MudGrid Spacing="3">
-                <MudItem xs="4">
-                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@T["Habits"]</MudText>
-                    @HabitsPanel
-                </MudItem>
-                <MudItem xs="4">
-                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@T["Tasks"]</MudText>
-                    @TasksPanel
-                </MudItem>
-                <MudItem xs="4">
+                </MudPaper>
+                <section aria-label="@T["History"].Value">
                     <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@T["History"]</MudText>
-                    @HistoryPanel
-                </MudItem>
-            </MudGrid>
-        }
-        else
-        {
-            <MudToggleGroup T="int" Color="Color.Primary" SelectionMode="SelectionMode.SingleSelection" CheckMark="true"
-                            @bind-Value="_tab" Class="pspad-points-tabs">
-                <MudToggleItem Value="@(0)" Text="@T["Habits"]" />
-                <MudToggleItem Value="@(1)" Text="@T["Tasks"]" />
-                <MudToggleItem Value="@(2)" Text="@T["History"]" />
-            </MudToggleGroup>
-            @(_tab switch { 0 => HabitsPanel, 1 => TasksPanel, _ => HistoryPanel })
-        }
-    </MudStack>
+                    <PointsHistory Days="@_view.History" Today="@State.Today" Names="@Names" OnDelete="@DeleteEntryAsync" />
+                </section>
+            </MudStack>
+        </MudItem>
+    </MudGrid>
 }
 
 @code {
     PointsView? _view;
     IReadOnlyList<TodoTask> _tasks = [];
     IReadOnlyList<Habit> _habits = [];
-    bool _desktop;
-    int _tab;
     int _rendered = -1;
 
     [CascadingParameter(Name = "SyncRevision")] public int SyncRevision { get; set; }
@@ -98,35 +108,6 @@ else
             .Concat(_tasks.Select(task => KeyValuePair.Create(task.Id, task.Name)))
             .GroupBy(pair => pair.Key)
             .ToDictionary(group => group.Key, group => group.First().Value);
-
-    RenderFragment HabitsPanel => @<MudStack Spacing="2">
-        @foreach (var count in _view!.Habits)
-        {
-            <HabitRow @key="count.Habit.Id" Count="@count" OnTick="@(() => TickAsync(count.Habit))" OnEdit="@(() => EditHabitAsync(count.Habit))" />
-        }
-        @if (_view.Habits.Count == 0)
-        {
-            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoHabits"]</MudText>
-        }
-        <MudButton StartIcon="@Icons.Material.Outlined.Add" Variant="Variant.Outlined" Color="Color.Primary"
-                   OnClick="@(() => EditHabitAsync(null))">@T["NewHabit"]</MudButton>
-    </MudStack>;
-
-    RenderFragment TasksPanel => @<MudStack Spacing="2">
-        @foreach (var count in _view!.Tasks)
-        {
-            <LinkedTaskRow @key="count.TaskId" Count="@count" OnEdit="@(() => LinkTaskAsync(count.TaskId, count.Points))"
-                           OnUnlink="@(() => UnlinkAsync(count.TaskId))" />
-        }
-        @if (_view.Tasks.Count == 0)
-        {
-            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoLinkedTasks"]</MudText>
-        }
-        <MudButton StartIcon="@Icons.Material.Outlined.Link" Variant="Variant.Outlined" Color="Color.Primary"
-                   OnClick="@(() => LinkTaskAsync(null, 1))">@T["LinkTask"]</MudButton>
-    </MudStack>;
-
-    RenderFragment HistoryPanel => @<PointsHistory Days="@_view!.History" Today="@State.Today" Names="@Names" OnDelete="@DeleteEntryAsync" />;
 
     protected override void OnInitialized() => Sender.Sent += OnCommandSent;
 
@@ -145,22 +126,6 @@ else
 
         _rendered = SyncRevision;
         await ReloadAsync();
-    }
-
-    protected override async Task OnAfterRenderAsync(bool firstRender)
-    {
-        if (firstRender)
-        {
-            await Breakpoints.SubscribeAsync(breakpoint =>
-            {
-                var desktop = breakpoint >= Breakpoint.Md;
-                if (desktop != _desktop)
-                {
-                    _desktop = desktop;
-                    InvokeAsync(StateHasChanged);
-                }
-            });
-        }
     }
 
     async Task ReloadAsync()
@@ -191,15 +156,9 @@ else
 
     async Task LinkTaskAsync(Guid? fixedTask, int points)
     {
-        var linked = _view!.Tasks.Select(count => count.TaskId).ToHashSet();
-        var candidates = _tasks
-            .Where(task => !task.Deleted && task.CompletedAt is null && (fixedTask == task.Id || !linked.Contains(task.Id)))
-            .OrderBy(task => task.Name)
-            .ToList();
         var parameters = new DialogParameters<LinkTaskDialog>
         {
-            { dialog => dialog.Candidates, candidates },
-            { dialog => dialog.Fixed, fixedTask },
+            { dialog => dialog.Fixed, fixedTask is { } id ? _tasks.FirstOrDefault(task => task.Id == id) : null },
             { dialog => dialog.Points, points },
         };
         await Dialogs.ShowAsync<LinkTaskDialog>(T["LinkTask"], parameters, new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
@@ -239,9 +198,5 @@ else
         }
     }
 
-    public ValueTask DisposeAsync()
-    {
-        Sender.Sent -= OnCommandSent;
-        return Breakpoints.DisposeAsync();
-    }
+    public void Dispose() => Sender.Sent -= OnCommandSent;
 }
