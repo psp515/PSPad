@@ -426,6 +426,14 @@ button.pspad-heatmap-cell:focus-visible {
 @media (max-width: 959.98px) {
     .mud-snackbar-location-bottom-center {
         bottom: calc(72px + 16px);
+        left: 16px;
+        right: 16px;
+        transform: none;
+        align-items: center;
+    }
+
+    .mud-snackbar-location-bottom-center .mud-snackbar {
+        max-width: 100%;
     }
 }
 
@@ -1506,8 +1514,11 @@ button.pspad-heatmap-cell:focus-visible {
     text-align: left;
     text-transform: none;
     min-height: 64px;
+    padding: 10px 12px;
+    border: 1px solid var(--pspad-line);
     border-radius: 12px;
     background-color: var(--pspad-raised);
+    color: var(--mud-palette-text-primary);
 }
 
 .pspad-habit-tile-name {
@@ -1519,7 +1530,10 @@ button.pspad-heatmap-cell:focus-visible {
 
 .pspad-habit-pill.mud-button-root {
     text-transform: none;
+    border: 1px solid var(--pspad-line);
     border-radius: 999px;
+    background-color: var(--pspad-raised);
+    color: var(--mud-palette-text-primary);
 }
 
 @media (max-width: 1279.98px) {

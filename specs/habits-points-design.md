@@ -167,7 +167,7 @@ client syncs the new snapshot.
 - **Collections** in the replica and sync: `habits`, `pointsboards`,
   `pointentries`, `pointsdays` (owned by the user, like `goals`).
 - The feature is called **Habits** in the UI (PL **Nawyki**), icon
-  `TrackChanges`; code names (`PointEntry`, `PointsBoard`, `PointsPage`) stay.
+  `EventRepeat`; code names (`PointEntry`, `PointsBoard`, `PointsPage`) stay.
 - **My Day** (today only, and only when a live habit has "Show on My Day"):
   the FAB stays a plain **Add task**. Below 1280 px, where Tasks | Schedule
   tabs show, a third tab **Habits** shows "Today +12 · closes at midnight", a

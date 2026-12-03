@@ -20,7 +20,7 @@
         <div class="d-flex flex-wrap gap-2">
             @foreach (var count in Shown)
             {
-                <MudButton @key="count.Habit.Id" Variant="Variant.Outlined" Size="Size.Small" Class="pspad-habit-pill"
+                <MudButton @key="count.Habit.Id" Variant="Variant.Text" Size="Size.Small" Class="pspad-habit-pill"
                            OnClick="@(() => TickAsync(count.Habit))" aria-label="@T["TickHabitNamed", count.Habit.Name].Value">
                     <span>@count.Habit.Name</span>
                     <MudText Typo="Typo.body2" Inline="true" Color="@ColorOf(count.Habit)" Class="mx-1">@PointsText.Signed(count.Habit.Points)</MudText>
@@ -41,10 +41,10 @@ else
             @foreach (var count in Shown)
             {
                 <MudItem xs="6" @key="count.Habit.Id">
-                    <MudButton Variant="Variant.Outlined" FullWidth="true" Class="pspad-habit-tile"
+                    <MudButton Variant="Variant.Text" FullWidth="true" Class="pspad-habit-tile"
                                OnClick="@(() => TickAsync(count.Habit))" aria-label="@T["TickHabitNamed", count.Habit.Name].Value">
                         <span class="d-flex flex-column align-start" style="min-width:0">
-                            <MudText Typo="Typo.body1" Class="pspad-habit-tile-name">@count.Habit.Name</MudText>
+                            <MudText Typo="Typo.body1" Color="Color.Default" Class="pspad-habit-tile-name">@count.Habit.Name</MudText>
                             <MudText Typo="Typo.caption">
                                 <MudText Typo="Typo.caption" Inline="true" Color="@ColorOf(count.Habit)"><b>@PointsText.Signed(count.Habit.Points)</b></MudText>
                                 <span class="pspad-muted"> · @T["TodayCount", count.Today]</span>
@@ -64,8 +64,6 @@ else
     [Parameter] public int TodayResult { get; set; }
 
     [Parameter] public bool Pills { get; set; }
-
-    [Parameter] public EventCallback OnTicked { get; set; }
 
     IEnumerable<HabitCount> Shown => Habits.Where(count => count.Habit.ShowOnMyDay);
 
@@ -92,6 +90,5 @@ else
                 return Task.CompletedTask;
             };
         });
-        await OnTicked.InvokeAsync();
     }
 }

@@ -18,10 +18,12 @@
 @inject IStringLocalizer<PointsStrings> T
 @implements IDisposable
 
-<PageHeading Title="@T["Habits"]" Icon="@Icons.Material.Outlined.TrackChanges" BackHref="/">
+<PageHeading Title="@T["Habits"]" Icon="@Icons.Material.Outlined.EventRepeat" BackHref="/">
     <Actions>
-        <MudIconButton Icon="@Icons.Material.Outlined.Add" Color="Color.Primary" OnClick="@(() => OpenEntryAsync(PointEntryKind.Behaviour))"
-                       aria-label="@T["NewEntry"].Value" />
+        <MudTooltip Text="@T["NewEntry"]">
+            <MudIconButton Icon="@Icons.Material.Outlined.PlaylistAdd" Color="Color.Primary" OnClick="@(() => OpenEntryAsync(PointEntryKind.Behaviour))"
+                           aria-label="@T["NewEntry"].Value" />
+        </MudTooltip>
     </Actions>
 </PageHeading>
 

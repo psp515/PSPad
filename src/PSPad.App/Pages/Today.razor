@@ -73,7 +73,7 @@ else
         @if (ShowsHabits)
         {
             <section class="pspad-day-habits mb-4" aria-label="@PointsT["Habits"].Value">
-                <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" OnTicked="@ReloadPointsAsync" />
+                <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" />
             </section>
         }
 
@@ -81,7 +81,7 @@ else
             @if (ShowsHabits)
             {
                 <div class="pspad-day-habits-card">
-                    <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" Pills="true" OnTicked="@ReloadPointsAsync" />
+                    <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" Pills="true" />
                 </div>
             }
 
@@ -351,7 +351,14 @@ else
     {
         _day = DayQuery.From(Navigation.Uri, State.Today);
         Navigation.LocationChanged += OnLocationChanged;
+        Sender.Sent += OnCommandSent;
     }
+
+    void OnCommandSent() => InvokeAsync(async () =>
+    {
+        await ReloadPointsAsync();
+        StateHasChanged();
+    });
 
     void OnLocationChanged(object? sender, LocationChangedEventArgs args) =>
         InvokeAsync(async () =>
@@ -363,7 +370,11 @@ else
             }
         });
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Sender.Sent -= OnCommandSent;
+    }
 
     Task GoToAsync(DateOnly day)
     {

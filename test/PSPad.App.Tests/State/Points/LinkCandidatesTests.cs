@@ -119,4 +119,33 @@ public class LinkCandidatesTests
 
         Assert.Equal(["Gym", "Pack gym bag"], shown.Select(candidate => candidate.Task.Name));
     }
+
+    [Fact]
+    public void Task_on_a_list_whose_area_is_deleted_shows_only_the_list_name()
+    {
+        var area = NewArea("Old");
+        area.ApplyAll(Area.Decide(area, new DeleteArea(Guid.NewGuid(), User, area.Id), DateTimeOffset.UnixEpoch));
+        var list = NewList(area.Id, "Leftovers");
+
+        var candidates = LinkCandidates.From([NewTask("Gym", listId: list.Id)], [list], [area], new Dictionary<Guid, int>(), Today);
+
+        Assert.Equal("Leftovers", Assert.Single(candidates).Path);
+    }
+
+    [Fact]
+    public void Task_on_a_shared_list_the_person_joined_is_a_candidate_named_by_its_list()
+    {
+        var owner = Guid.NewGuid();
+        var shared = new TaskList();
+        var listId = Guid.NewGuid();
+        shared.ApplyAll(TaskList.Decide(null, new CreateTaskList(Guid.NewGuid(), owner, listId, Guid.NewGuid(), "Groceries"), DateTimeOffset.UnixEpoch));
+        shared.ApplyAll([new TaskListJoined(listId, owner, DateTimeOffset.UnixEpoch, User, "Me")]);
+        var milk = new TodoTask();
+        milk.ApplyAll(TodoTask.Decide(null, new CreateTask(Guid.NewGuid(), owner, Guid.NewGuid(), listId, "Milk"), DateTimeOffset.UnixEpoch));
+
+        var candidate = Assert.Single(LinkCandidates.From([milk], [shared], [Health], new Dictionary<Guid, int>(), Today));
+
+        Assert.Equal("Groceries", candidate.Path);
+        Assert.True(shared.HasMember(User));
+    }
 }
