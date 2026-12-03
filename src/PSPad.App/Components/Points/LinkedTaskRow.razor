@@ -1,0 +1,26 @@
+@using PSPad.App.State.Points
+@inject IStringLocalizer<PointsStrings> T
+
+<MudPaper Outlined="true" Class="pa-2 d-flex align-center gap-2 pspad-linked-task-row">
+    <div class="flex-grow-1" style="min-width:0">
+        <MudText Typo="Typo.body1">
+            @Count.Name
+            <MudText Typo="Typo.body2" Inline="true" Color="@(Count.Points > 0 ? Color.Success : Color.Error)">@PointsText.Signed(Count.Points)</MudText>
+        </MudText>
+        <MudText Typo="Typo.caption" Class="pspad-muted">
+            @T["TodayCount", Count.Today] · @T["WeekCount", Count.Week] · @T["MonthCount", Count.Month]
+        </MudText>
+    </div>
+    <MudIconButton Icon="@Icons.Material.Outlined.Edit" Size="Size.Small" OnClick="@OnEdit"
+                   aria-label="@T["EditTaskPoints", Count.Name].Value" />
+    <MudIconButton Icon="@Icons.Material.Outlined.LinkOff" Size="Size.Small" OnClick="@OnUnlink"
+                   aria-label="@T["Unlink", Count.Name].Value" />
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public TaskCount Count { get; set; } = null!;
+
+    [Parameter] public EventCallback OnEdit { get; set; }
+
+    [Parameter] public EventCallback OnUnlink { get; set; }
+}

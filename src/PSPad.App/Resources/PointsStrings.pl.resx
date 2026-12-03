@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PlusPool" xml:space="preserve">
+    <value>Plusy · do wydania</value>
+  </data>
+  <data name="MinusPool" xml:space="preserve">
+    <value>Minusy · trzymaj blisko 0</value>
+  </data>
+  <data name="Spend" xml:space="preserve">
+    <value>Wydaj</value>
+  </data>
+  <data name="PayOff" xml:space="preserve">
+    <value>Spłać</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Dziś {0}</value>
+  </data>
+  <data name="ClosesAtMidnight" xml:space="preserve">
+    <value>zamknie się o północy</value>
+  </data>
+  <data name="Habits" xml:space="preserve">
+    <value>Nawyki</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>Historia</value>
+  </data>
+  <data name="NewHabit" xml:space="preserve">
+    <value>Nowy nawyk</value>
+  </data>
+  <data name="LinkTask" xml:space="preserve">
+    <value>Podepnij zadanie</value>
+  </data>
+  <data name="NewEntry" xml:space="preserve">
+    <value>Nowy wpis</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Zapisano: {0} {1}</value>
+  </data>
+  <data name="ToPlus" xml:space="preserve">
+    <value>do plusów</value>
+  </data>
+  <data name="ToMinus" xml:space="preserve">
+    <value>do minusów</value>
+  </data>
+  <data name="KindBehaviour" xml:space="preserve">
+    <value>Zachowanie ±</value>
+  </data>
+  <data name="KindSpend" xml:space="preserve">
+    <value>Wydaj plusy</value>
+  </data>
+  <data name="KindPayOff" xml:space="preserve">
+    <value>Spłać minusy plusami</value>
+  </data>
+  <data name="KindReduce" xml:space="preserve">
+    <value>Zmniejsz minusy</value>
+  </data>
+  <data name="HowMany" xml:space="preserve">
+    <value>Ile punktów</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Opis (opcjonalnie)</value>
+  </data>
+  <data name="ShowOnMyDay" xml:space="preserve">
+    <value>Pokaż na Moim dniu</value>
+  </data>
+  <data name="NotCounted" xml:space="preserve">
+    <value>Nie liczy się</value>
+  </data>
+  <data name="TodayCount" xml:space="preserve">
+    <value>dziś {0}×</value>
+  </data>
+  <data name="WeekCount" xml:space="preserve">
+    <value>tydzień {0}×</value>
+  </data>
+  <data name="MonthCount" xml:space="preserve">
+    <value>miesiąc {0}×</value>
+  </data>
+  <data name="Days14" xml:space="preserve">
+    <value>14 dni</value>
+  </data>
+  <data name="Days30" xml:space="preserve">
+    <value>30 dni</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>Rok</value>
+  </data>
+  <data name="DeleteEntry" xml:space="preserve">
+    <value>Usuń wpis</value>
+  </data>
+  <data name="TaskPointsLabel" xml:space="preserve">
+    <value>Punkty</value>
+  </data>
+  <data name="EditHabit" xml:space="preserve">
+    <value>Edytuj nawyk</value>
+  </data>
+  <data name="HabitName" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="HabitPoints" xml:space="preserve">
+    <value>Punkty za odhaczenie (− dla złego nawyku)</value>
+  </data>
+  <data name="DeleteHabitConfirm" xml:space="preserve">
+    <value>Usunąć nawyk {0}? Dotychczasowe wpisy zostają.</value>
+  </data>
+  <data name="NoHabits" xml:space="preserve">
+    <value>Brak nawyków.</value>
+  </data>
+  <data name="NoLinkedTasks" xml:space="preserve">
+    <value>Brak podpiętych zadań.</value>
+  </data>
+  <data name="NoEntries" xml:space="preserve">
+    <value>Brak wpisów.</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>Wpisów: {0}</value>
+  </data>
+  <data name="TickHabitNamed" xml:space="preserve">
+    <value>Odhacz {0}</value>
+  </data>
+  <data name="EditHabitNamed" xml:space="preserve">
+    <value>Edytuj nawyk {0}</value>
+  </data>
+  <data name="ChartLabel" xml:space="preserve">
+    <value>Wyniki dni</value>
+  </data>
+  <data name="PickTask" xml:space="preserve">
+    <value>Zadanie</value>
+  </data>
+  <data name="Unlink" xml:space="preserve">
+    <value>Odepnij zadanie {0}</value>
+  </data>
+  <data name="PreviewPlus" xml:space="preserve">
+    <value>Plusy {0} → {1}</value>
+  </data>
+  <data name="PreviewMinus" xml:space="preserve">
+    <value>Minusy {0} → {1}</value>
+  </data>
+  <data name="BehaviourHint" xml:space="preserve">
+    <value>Zachowanie liczy się do wyniku dnia. Pozostałe trzy zmieniają tylko pule.</value>
+  </data>
+  <data name="PoolsHint" xml:space="preserve">
+    <value>Zmienia tylko pule.</value>
+  </data>
+  <data name="TodayOpen" xml:space="preserve">
+    <value>Dziś, otwarty</value>
+  </data>
+  <data name="ExpandDay" xml:space="preserve">
+    <value>Pokaż wpisy dnia {0}</value>
+  </data>
+  <data name="CollapseDay" xml:space="preserve">
+    <value>Ukryj wpisy dnia {0}</value>
+  </data>
+  <data name="DeleteEntryNamed" xml:space="preserve">
+    <value>Usuń wpis {0}</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="LinkedTaskHint" xml:space="preserve">
+    <value>Punkty naliczają się po wykonaniu zadania i zostają.</value>
+  </data>
+  <data name="EntryKind" xml:space="preserve">
+    <value>Rodzaj wpisu</value>
+  </data>
+  <data name="DayRange" xml:space="preserve">
+    <value>Zakres wykresu</value>
+  </data>
+  <data name="DeletedHabit" xml:space="preserve">
+    <value>Usunięty nawyk</value>
+  </data>
+  <data name="DeletedTask" xml:space="preserve">
+    <value>Usunięte zadanie</value>
+  </data>
+  <data name="TaskEntry" xml:space="preserve">
+    <value>zadanie</value>
+  </data>
+  <data name="EditTaskPoints" xml:space="preserve">
+    <value>Edytuj punkty zadania {0}</value>
+  </data>
+  <data name="EntryFailed" xml:space="preserve">
+    <value>Nie udało się zapisać.</value>
+  </data>
+  <data name="PreviewToday" xml:space="preserve">
+    <value>Dziś {0} → {1}</value>
+  </data>
+  <data name="TodayChip" xml:space="preserve">
+    <value>dziś {0}</value>
+  </data>
+  <data name="ClearPoints" xml:space="preserve">
+    <value>Wyczyść</value>
+  </data>
+  <data name="PointsValue" xml:space="preserve">
+    <value>Punkty {0}</value>
+  </data>
+  <data name="AllHabits" xml:space="preserve">
+    <value>Wszystkie nawyki</value>
+  </data>
+  <data name="TasksThatCount" xml:space="preserve">
+    <value>Zadania, które się liczą</value>
+  </data>
+  <data name="OnMyDay" xml:space="preserve">
+    <value>na Mój dzień</value>
+  </data>
+  <data name="Tick" xml:space="preserve">
+    <value>Odhacz</value>
+  </data>
+  <data name="SearchTasks" xml:space="preserve">
+    <value>Szukaj zadań</value>
+  </data>
+  <data name="PointsWhenDone" xml:space="preserve">
+    <value>Punkty za wykonanie</value>
+  </data>
+  <data name="LinkWith" xml:space="preserve">
+    <value>Podepnij {0}</value>
+  </data>
+  <data name="AlreadyLinked" xml:space="preserve">
+    <value>już podpięte {0}</value>
+  </data>
+  <data name="DueToday" xml:space="preserve">
+    <value>na dziś</value>
+  </data>
+  <data name="Repeats" xml:space="preserve">
+    <value>powtarza się</value>
+  </data>
+  <data name="NoTaskMatches" xml:space="preserve">
+    <value>Żadne zadanie nie pasuje.</value>
+  </data>
+  <data name="NoTasksToLink" xml:space="preserve">
+    <value>Nie ma jeszcze zadań do podpięcia</value>
+  </data>
+  <data name="NoTasksToLinkHint" xml:space="preserve">
+    <value>Najpierw dodaj zadanie do jednej z list. Potem podepnij je tutaj, a każde wykonanie da punkty.</value>
+  </data>
+  <data name="GoToAreas" xml:space="preserve">
+    <value>Przejdź do obszarów</value>
+  </data>
+  <data name="LinkPreview" xml:space="preserve">
+    <value>{0} doda {1} do dzisiejszego wyniku przy każdym wykonaniu. Punkty zostają, gdy cofniesz odhaczenie.</value>
+  </data>
+  <data name="Tasks" xml:space="preserve">
+    <value>Zadania</value>
+  </data>
+</root>

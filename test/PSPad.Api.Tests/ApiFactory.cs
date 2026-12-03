@@ -27,6 +27,7 @@ public sealed class ApiFactory(
                 ["Mongo:ConnectionString"] = fixture.ConnectionString,
                 ["Mongo:Database"] = "pspad_test",
                 ["Reminders:Enabled"] = "false",
+                ["Points:Enabled"] = "false",
                 ["Reminders:AdditionalWebPushHosts:0"] = "push.test"
             };
 

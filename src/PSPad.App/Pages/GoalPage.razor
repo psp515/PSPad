@@ -4,6 +4,7 @@
 @using PSPad.App.Components
 @using PSPad.App.State
 @using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
 @using PSPad.App.Statistics
 @using PSPad.Module.Tasks.Goals
 @using PSPad.Module.Tasks.Lists
@@ -12,6 +13,7 @@
 @inject IDocumentStore<TodoTask> TaskStore
 @inject IDocumentStore<TaskList> ListStore
 @inject AppState State
+@inject PointsQuery PointsQ
 @inject CommandSender Sender
 @inject IDialogService Dialogs
 @inject NavigationManager Navigation
@@ -149,7 +151,7 @@ else
     bool IsOverdue => _goal is { Status: GoalStatus.InProgress } goal && goal.DueOn < State.Today;
 
     RenderFragment Card(TodoTask task) =>
-        @<TaskRow @key="task.Id" Task="@task" Today="@State.Today"
+        @<TaskRow @key="task.Id" Task="@task" Today="@State.Today" Points="@PointsOf(task)"
                   ListName="@ListNameOf(task)"
                   OnToggle="@ToggleAsync" OnStar="@StarAsync" OnOpen="@Open" />;
 
@@ -193,8 +195,13 @@ else
         StateHasChanged();
     });
 
+    IReadOnlyDictionary<Guid, int> _linked = new Dictionary<Guid, int>();
+
+    int? PointsOf(TodoTask task) => _linked.TryGetValue(task.Id, out var points) ? points : null;
+
     async Task ReloadAsync()
     {
+        _linked = await PointsQ.LinkedAsync();
         var goal = await GoalStore.LoadAsync(GoalId, CancellationToken.None);
         _goal = goal is null || goal.Deleted ? null : goal;
 
@@ -255,7 +262,7 @@ else
         }
         else if (task.CompletedAt is null)
         {
-            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, task.Id));
+            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, task.Id, State.Today));
         }
         else
         {

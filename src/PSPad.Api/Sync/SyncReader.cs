@@ -20,6 +20,7 @@ using PSPad.Module.Tasks.Areas;
 using PSPad.Module.Tasks.Goals;
 using PSPad.Module.Tasks.Inbox;
 using PSPad.Module.Tasks.Lists;
+using PSPad.Module.Tasks.Points;
 using PSPad.Module.Tasks.References;
 using PSPad.Module.Tasks.Tasks;
 
@@ -101,6 +102,10 @@ public sealed class SyncReader(MongoContext context)
                     ? Serialize(task)
                     : Stub(task, task.ListId, task.PreviousListId)),
             await Read("goals", Owned<Goal>(userId)),
+            await Read("habits", Owned<Habit>(userId)),
+            await Read("pointsboards", Owned<PointsBoard>(userId)),
+            await Read("pointentries", Owned<PointEntry>(userId)),
+            await Read("pointsdays", Owned<PointsDay>(userId)),
             await Read("inboxes", Owned<Inbox>(userId)),
             await Read("users", Owned<User>(userId)),
             await Read("referenceitems",

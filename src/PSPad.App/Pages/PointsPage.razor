@@ -1,0 +1,204 @@
+@page "/habits"
+@attribute [Authorize]
+@using PSPad.Abstractions
+@using PSPad.App.Components
+@using PSPad.App.Components.Points
+@using PSPad.App.State
+@using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
+@using PSPad.Module.Tasks.Points
+@using PSPad.Module.Tasks.Tasks
+@inject PointsQuery Query
+@inject IDocumentStore<TodoTask> TaskStore
+@inject IDocumentStore<Habit> HabitStore
+@inject AppState State
+@inject CommandSender Sender
+@inject IDialogService Dialogs
+@inject ISnackbar Snackbar
+@inject IStringLocalizer<PointsStrings> T
+@implements IDisposable
+
+<PageHeading Title="@T["Habits"]" Icon="@Icons.Material.Outlined.EventRepeat" BackHref="/">
+    <Actions>
+        <MudTooltip Text="@T["NewEntry"]">
+            <MudIconButton Icon="@Icons.Material.Outlined.PlaylistAdd" Color="Color.Primary" OnClick="@(() => OpenEntryAsync(PointEntryKind.Behaviour))"
+                           aria-label="@T["NewEntry"].Value" />
+        </MudTooltip>
+    </Actions>
+</PageHeading>
+
+@if (_view is null)
+{
+    <RowSkeleton Count="4" />
+}
+else
+{
+    <div class="d-flex align-center flex-wrap gap-2 mb-4 pspad-habits-summary">
+        <MudText Typo="Typo.subtitle1" Color="@(_view.Today >= 0 ? Color.Success : Color.Error)" Class="pspad-today-result">
+            @T["Today", PointsText.Signed(_view.Today)]
+        </MudText>
+        <MudText Typo="Typo.caption" Class="pspad-muted">@T["ClosesAtMidnight"]</MudText>
+        <MudSpacer />
+        <MudButton StartIcon="@Icons.Material.Outlined.Add" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
+                   OnClick="@(() => EditHabitAsync(null))">@T["NewHabit"]</MudButton>
+    </div>
+
+    <MudGrid Spacing="4" Class="pspad-points-page">
+        <MudItem xs="12" md="6">
+            <MudStack Spacing="4">
+                <section aria-label="@T["Habits"].Value">
+                    <MudStack Spacing="2">
+                        @foreach (var count in _view.Habits)
+                        {
+                            <HabitRow @key="count.Habit.Id" Count="@count" OnTick="@(() => TickAsync(count.Habit))" OnEdit="@(() => EditHabitAsync(count.Habit))" />
+                        }
+                        @if (_view.Habits.Count == 0)
+                        {
+                            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoHabits"]</MudText>
+                        }
+                    </MudStack>
+                </section>
+                <section aria-label="@T["TasksThatCount"].Value">
+                    <div class="d-flex align-center mb-2">
+                        <MudText Typo="Typo.h6" HtmlTag="h2">@T["TasksThatCount"]</MudText>
+                        <MudSpacer />
+                        <MudButton StartIcon="@Icons.Material.Outlined.Add" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
+                                   OnClick="@(() => LinkTaskAsync(null, 10))">@T["LinkTask"]</MudButton>
+                    </div>
+                    <MudStack Spacing="2">
+                        @foreach (var count in _view.Tasks)
+                        {
+                            <LinkedTaskRow @key="count.TaskId" Count="@count" OnEdit="@(() => LinkTaskAsync(count.TaskId, count.Points))"
+                                           OnUnlink="@(() => UnlinkAsync(count.TaskId))" />
+                        }
+                        @if (_view.Tasks.Count == 0)
+                        {
+                            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoLinkedTasks"]</MudText>
+                        }
+                    </MudStack>
+                </section>
+            </MudStack>
+        </MudItem>
+        <MudItem xs="12" md="6">
+            <MudStack Spacing="4">
+                <PoolTiles Plus="@_view.Plus" Minus="@_view.Minus"
+                           OnSpend="@(() => OpenEntryAsync(PointEntryKind.Spend))"
+                           OnPayOff="@(() => OpenEntryAsync(PointEntryKind.PayOff))" />
+                <MudPaper Outlined="true" Class="pa-3">
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h2" Class="mb-2">@T["ChartLabel"]</MudText>
+                    <DayResultChart Days="@_view.DayResults" Today="@State.Today" />
+                </MudPaper>
+                <section aria-label="@T["History"].Value">
+                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@T["History"]</MudText>
+                    <PointsHistory Days="@_view.History" Today="@State.Today" Names="@Names" OnDelete="@DeleteEntryAsync" />
+                </section>
+            </MudStack>
+        </MudItem>
+    </MudGrid>
+}
+
+@code {
+    PointsView? _view;
+    IReadOnlyList<TodoTask> _tasks = [];
+    IReadOnlyList<Habit> _habits = [];
+    int _rendered = -1;
+
+    [CascadingParameter(Name = "SyncRevision")] public int SyncRevision { get; set; }
+
+    IReadOnlyDictionary<Guid, string> Names =>
+        _habits.Select(habit => KeyValuePair.Create(habit.Id, habit.Name))
+            .Concat(_tasks.Select(task => KeyValuePair.Create(task.Id, task.Name)))
+            .GroupBy(pair => pair.Key)
+            .ToDictionary(group => group.Key, group => group.First().Value);
+
+    protected override void OnInitialized() => Sender.Sent += OnCommandSent;
+
+    void OnCommandSent() => InvokeAsync(async () =>
+    {
+        await ReloadAsync();
+        StateHasChanged();
+    });
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_rendered == SyncRevision)
+        {
+            return;
+        }
+
+        _rendered = SyncRevision;
+        await ReloadAsync();
+    }
+
+    async Task ReloadAsync()
+    {
+        _view = await Query.LoadAsync();
+        _tasks = await TaskStore.LoadAllAsync(State.UserId, CancellationToken.None);
+        _habits = await HabitStore.LoadAllAsync(State.UserId, CancellationToken.None);
+    }
+
+    async Task OpenEntryAsync(PointEntryKind kind)
+    {
+        var parameters = new DialogParameters<EntrySheet>
+        {
+            { sheet => sheet.Kind, kind },
+            { sheet => sheet.Plus, _view!.Plus },
+            { sheet => sheet.Minus, _view.Minus },
+            { sheet => sheet.TodayResult, _view.Today },
+        };
+        await Dialogs.ShowAsync<EntrySheet>(T["NewEntry"], parameters, new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+    }
+
+    async Task EditHabitAsync(Habit? habit)
+    {
+        var parameters = new DialogParameters<HabitDialog> { { dialog => dialog.Habit, habit } };
+        await Dialogs.ShowAsync<HabitDialog>(habit is null ? T["NewHabit"] : T["EditHabit"], parameters,
+            new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+    }
+
+    async Task LinkTaskAsync(Guid? fixedTask, int points)
+    {
+        var parameters = new DialogParameters<LinkTaskDialog>
+        {
+            { dialog => dialog.Fixed, fixedTask is { } id ? _tasks.FirstOrDefault(task => task.Id == id) : null },
+            { dialog => dialog.Points, points },
+        };
+        await Dialogs.ShowAsync<LinkTaskDialog>(T["LinkTask"], parameters, new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+    }
+
+    async Task UnlinkAsync(Guid taskId)
+    {
+        var result = await Sender.SendAsync(new UnlinkTaskPoints(Guid.NewGuid(), State.UserId, taskId));
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+        }
+    }
+
+    async Task TickAsync(Habit habit)
+    {
+        var result = await Sender.SendAsync(new LogHabit(Guid.NewGuid(), State.UserId, Guid.NewGuid(), habit.Id, State.Today));
+
+        if (result.Accepted)
+        {
+            Snackbar.Add(T["Saved", habit.Name, PointsText.Signed(habit.Points)].Value, Severity.Success);
+        }
+        else
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+        }
+    }
+
+    async Task DeleteEntryAsync(PointEntry entry)
+    {
+        var result = await Sender.SendAsync(new DeletePointEntry(Guid.NewGuid(), State.UserId, entry.Id));
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+        }
+    }
+
+    public void Dispose() => Sender.Sent -= OnCommandSent;
+}

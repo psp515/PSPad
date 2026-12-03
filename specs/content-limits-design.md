@@ -20,7 +20,8 @@ client for its inputs.
 
 | Limit | Value | Applies to |
 |---|---|---|
-| `Name` | 64 | area, list, goal, task, step, reference item, inbox item text |
+| `Name` | 64 | area, list, goal, task, step, reference item, inbox item text, habit name |
+| `PointEntry.Note` | 200 | note on a points entry |
 | `Label` | 64 | reference field label |
 | `FieldValue` | 1,024 | reference field value |
 | `Description` | 8,192 | task and reference item description (Markdown) |

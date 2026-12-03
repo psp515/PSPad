@@ -59,6 +59,9 @@ export const features: Feature[] = [
   { id: 'snapshots', title: 'Public snapshots',
     does: 'A read-only link to a list that anyone can open, no account needed.',
     how: 'Visitors tick things off and you see it on your copy. The link expires when you say: a day, a week, a month or a date.' },
+  { id: 'habits', title: 'Habits and points',
+    does: 'Habits and points for good and bad behaviour, a day result, and two pools.',
+    how: 'Tick a habit from My Day or give a task points that count when you finish it. Each day closes into a plus pool to spend and a minus pool to pay off. The Habits page shows the pools, a day-result chart and every entry, and entries from habits and hand entries can be deleted.' },
   { id: 'statistics', title: 'Statistics',
     does: 'Charts and a heatmap of the days you finished things.',
     how: 'Built from what actually happened, so a deleted task still counts the day it was done.' },
@@ -77,7 +80,6 @@ export const features: Feature[] = [
 ]
 
 export const planned: Planned[] = [
-  { title: 'Habits', body: 'Streaks for daily habits.' },
   { title: 'Annual plans', body: 'Yearly goals, year-end summary.' },
   { title: 'GitHub issues', body: 'GitHub issues as tasks.' },
   { title: 'Cloud storage', body: 'OneDrive and Google Drive.' },

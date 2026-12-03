@@ -1,0 +1,93 @@
+@using System.Globalization
+@using PSPad.App.State.Points
+@using PSPad.Module.Tasks.Points
+@inject IStringLocalizer<PointsStrings> T
+
+@if (Days.Count == 0)
+{
+    <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoEntries"]</MudText>
+}
+else
+{
+    <MudStack Spacing="2" Class="pspad-points-history">
+        @foreach (var day in Days)
+        {
+            var isToday = day.Day == Today;
+            var label = day.Day.ToString("ddd d MMM", CultureInfo.CurrentCulture);
+            var open = isToday || _expanded.Contains(day.Day);
+            <MudPaper Outlined="true" Class="pa-2" @key="day.Day">
+                <div class="d-flex align-center gap-2">
+                    <div class="flex-grow-1">
+                        <MudText Typo="Typo.body1">@(isToday ? T["TodayOpen"].Value : label)</MudText>
+                        <MudText Typo="Typo.caption" Class="pspad-muted">
+                            @T["Entries", day.Entries.Count]
+                            @if (!isToday)
+                            {
+                                <span> · @(day.Result > 0 ? T["ToPlus"].Value : day.Result < 0 ? T["ToMinus"].Value : "")</span>
+                            }
+                        </MudText>
+                    </div>
+                    <MudText Typo="Typo.h6" Color="@(day.Result >= 0 ? Color.Success : Color.Error)">@PointsText.Signed(day.Result)</MudText>
+                    @if (!isToday)
+                    {
+                        <MudIconButton Size="Size.Small" Icon="@(open ? Icons.Material.Outlined.ExpandLess : Icons.Material.Outlined.ExpandMore)"
+                                       aria-label="@(open ? T["CollapseDay", label].Value : T["ExpandDay", label].Value)"
+                                       aria-expanded="@(open ? "true" : "false")" OnClick="@(() => Toggle(day.Day))" />
+                    }
+                </div>
+                @if (open)
+                {
+                    @foreach (var entry in day.Entries)
+                    {
+                        <div class="d-flex align-center gap-2 mt-1 pspad-history-entry" @key="entry.Id">
+                            <MudText Typo="Typo.body2" Class="flex-grow-1">@Describe(entry)</MudText>
+                            <MudText Typo="Typo.body2" Color="@(Signed(entry) >= 0 ? Color.Success : Color.Error)">@PointsText.Signed(Signed(entry))</MudText>
+                            @if (entry.Kind != PointEntryKind.Task)
+                            {
+                                <MudIconButton Size="Size.Small" Icon="@Icons.Material.Outlined.Close" OnClick="@(() => OnDelete.InvokeAsync(entry))"
+                                               aria-label="@T["DeleteEntryNamed", Describe(entry)].Value" />
+                            }
+                        </div>
+                    }
+                }
+            </MudPaper>
+        }
+    </MudStack>
+}
+
+@code {
+    readonly HashSet<DateOnly> _expanded = [];
+
+    [Parameter] public IReadOnlyList<HistoryDay> Days { get; set; } = [];
+
+    [Parameter] public DateOnly Today { get; set; }
+
+    [Parameter] public IReadOnlyDictionary<Guid, string> Names { get; set; } = new Dictionary<Guid, string>();
+
+    [Parameter] public EventCallback<PointEntry> OnDelete { get; set; }
+
+    void Toggle(DateOnly day)
+    {
+        if (!_expanded.Remove(day))
+        {
+            _expanded.Add(day);
+        }
+    }
+
+    static int Signed(PointEntry entry) => entry.Kind is PointEntryKind.Spend or PointEntryKind.PayOff or PointEntryKind.Reduce ? -entry.Points : entry.Points;
+
+    string Describe(PointEntry entry)
+    {
+        var name = entry.Kind switch
+        {
+            PointEntryKind.Habit when entry.HabitId is { } habit => Names.GetValueOrDefault(habit) ?? T["DeletedHabit"],
+            PointEntryKind.Task when entry.TaskId is { } task => $"{Names.GetValueOrDefault(task) ?? T["DeletedTask"]} · {T["TaskEntry"]}",
+            PointEntryKind.Spend => T["KindSpend"],
+            PointEntryKind.PayOff => T["KindPayOff"],
+            PointEntryKind.Reduce => T["KindReduce"],
+            _ => T["KindBehaviour"],
+        };
+
+        return entry.Note.Length > 0 && entry.Kind is not (PointEntryKind.Habit or PointEntryKind.Task) ? $"{name} · {entry.Note}" : name;
+    }
+}

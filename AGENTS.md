@@ -7,7 +7,7 @@ it points to before working, not before every task. Slice 1 is built.
 
 Daily-driver GTD system. One Today screen answers "what do I do now" across all
 areas; one shared Inbox captures; offline PWA syncs when back online.
-Later: habits, annual plans, integrations, print domain (`adr/README.md`).
+Later: annual plans, integrations, print domain (`adr/README.md`).
 
 ## 2. Invariants (never regress)
 
@@ -42,6 +42,7 @@ Later: habits, annual plans, integrations, print domain (`adr/README.md`).
 | Yearly repeats, one-time vs repeating | `specs/recurrence-lead-time-design.md` |
 | Phone navigation | `specs/mobile-navigation-design.md` |
 | Budgets, expenses, balances, NBP rates | `specs/money-design.md` |
+| Habits and points | `specs/habits-points-design.md` |
 | Budget CSV import | `specs/budget-import-design.md` |
 | Returning a purchase | `specs/budget-returns-design.md` |
 | Docs site pages, screenshots, self-host guide | `specs/docs-site-design.md` |
@@ -67,7 +68,7 @@ Spec vs ADR disagree: ADR wins. Spec vs code disagree: say so, follow neither si
 | 3–4 | Commands shared; Tasks compiles to WASM | 0003, 0004 |
 | 5–6 | LWW conflicts offline, version-checked saves on the server, final rejections dropped, a pull never replaces a newer local copy; delta sync by monotonic `seq`, paged, documents only | 0005, 0006, 0061, 0063, 0067, 0079 |
 | 7 | Recurrence template + occurrences | 0007, 0043, 0053, 0093 |
-| 8 | Aggregates: User, Area, TaskList, TodoTask, Goal, Inbox, ReferenceItem; a goal holds its task links | 0008, 0047, 0065 |
+| 8 | Aggregates: User, Area, TaskList, TodoTask, Goal, Inbox, ReferenceItem, Habit, PointsBoard, PointEntry, PointsDay; a goal holds its task links | 0008, 0047, 0065, 0094 |
 | 9 | Integration tests own a Testcontainers MongoDB 8 replica set; tests assert behaviour, never shape or wiring | 0009, 0080 |
 | 10 | Events dispatch after commit, replayed from a marker | 0036, 0037 |
 | 11 | Per-user views live in Presentation | 0051, 0090 |
