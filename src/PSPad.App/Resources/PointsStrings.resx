@@ -249,4 +249,7 @@
   <data name="LinkPreview" xml:space="preserve">
     <value>{0} will add {1} to today's result each time it is done. Points stay if you untick it.</value>
   </data>
+  <data name="Tasks" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
 </root>

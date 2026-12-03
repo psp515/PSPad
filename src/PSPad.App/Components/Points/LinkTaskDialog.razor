@@ -1,57 +1,190 @@
+@using PSPad.Abstractions
 @using PSPad.App.State
 @using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
+@using PSPad.Module.Tasks.Areas
+@using PSPad.Module.Tasks.Lists
 @using PSPad.Module.Tasks.Points
 @using PSPad.Module.Tasks.Tasks
 @inject IStringLocalizer<PointsStrings> T
 @inject IStringLocalizer<SharedStrings> Shared
+@inject IStringLocalizer<TasksStrings> TaskText
+@inject IDocumentStore<TodoTask> TaskStore
+@inject IDocumentStore<TaskList> ListStore
+@inject IDocumentStore<Area> AreaStore
+@inject PointsQuery Query
 @inject CommandSender Sender
 @inject AppState State
 @inject ISnackbar Snackbar
+@inject NavigationManager Navigation
 
 <MudDialog>
     <DialogContent>
-        <MudStack Spacing="3">
-            <MudSelect T="Guid" Label="@T["PickTask"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_taskId"
-                       Disabled="@(Fixed is not null)">
-                @foreach (var task in Candidates)
+        @if (!_loaded)
+        {
+            <MudProgressLinear Indeterminate="true" Color="Color.Primary" />
+        }
+        else if (Fixed is null && _all.Count == 0)
+        {
+            <div class="d-flex align-start gap-3 pspad-link-empty">
+                <MudIcon Icon="@Icons.Material.Outlined.Checklist" Color="Color.Primary" />
+                <div>
+                    <MudText Typo="Typo.subtitle1">@T["NoTasksToLink"]</MudText>
+                    <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoTasksToLinkHint"]</MudText>
+                </div>
+            </div>
+        }
+        else
+        {
+            <MudStack Spacing="3">
+                @if (Fixed is not null)
                 {
-                    <MudSelectItem T="Guid" Value="@task.Id">@task.Name</MudSelectItem>
+                    <MudText Typo="Typo.subtitle1" Class="pspad-link-fixed">@Fixed.Name</MudText>
                 }
-            </MudSelect>
-            <MudNumericField T="int" Label="@T["TaskPointsLabel"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_points"
-                             Immediate="true" Min="@(-PointsLimits.MostPoints)" Max="@PointsLimits.MostPoints" />
-            <MudText Typo="Typo.caption" Class="pspad-muted">@T["LinkedTaskHint"]</MudText>
-        </MudStack>
+                else
+                {
+                    <MudTextField T="string" Label="@T["PickTask"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                                  @bind-Value="_search" Immediate="true" AutoFocus="true" Adornment="Adornment.Start"
+                                  AdornmentIcon="@Icons.Material.Outlined.Search" Clearable="true"
+                                  UserAttributes="@SearchAttributes" />
+                    @if (Matches.Count == 0)
+                    {
+                        <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoTaskMatches"]</MudText>
+                    }
+                    else
+                    {
+                        <MudList T="Guid" SelectionMode="SelectionMode.SingleSelection" @bind-SelectedValue="_taskId" Dense="true"
+                                 Color="Color.Primary" Class="pspad-link-candidates" aria-label="@T["Tasks"].Value">
+                            @foreach (var candidate in Matches)
+                            {
+                                <MudListItem T="Guid" @key="candidate.Task.Id" Value="@candidate.Task.Id" Disabled="@(candidate.Linked is not null)"
+                                             Text="@candidate.Task.Name" SecondaryText="@Describe(candidate)" />
+                            }
+                        </MudList>
+                    }
+                }
+
+                <MudText Typo="Typo.caption" Class="pspad-muted">@T["PointsWhenDone"]</MudText>
+                <MudToggleGroup T="int" Value="@_choice" ValueChanged="@Choose" Color="Color.Primary" Size="Size.Small"
+                                SelectionMode="SelectionMode.SingleSelection" CheckMark="false" aria-label="@T["TaskPointsLabel"].Value">
+                    @foreach (var preset in Presets)
+                    {
+                        <MudToggleItem Value="@preset" Text="@PointsText.Signed(preset)" />
+                    }
+                    <MudToggleItem Value="@Custom" Text="@TaskText["CustomEllipsis"]" />
+                </MudToggleGroup>
+                @if (_choice == Custom)
+                {
+                    <MudNumericField T="int" Label="@T["TaskPointsLabel"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_points"
+                                     Immediate="true" Min="@(-PointsLimits.MostPoints)" Max="@PointsLimits.MostPoints" />
+                }
+                <MudText Typo="Typo.caption" Class="pspad-muted">
+                    @(ChosenName is { } name ? T["LinkPreview", name, PointsText.Signed(_points)] : T["LinkedTaskHint"])
+                </MudText>
+            </MudStack>
+        }
     </DialogContent>
     <DialogActions>
-        <MudButton OnClick="@(() => Dialog.Cancel())">@Shared["Cancel"]</MudButton>
-        <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(!Valid)" OnClick="@SaveAsync">@Shared["Save"]</MudButton>
+        @if (_loaded && Fixed is null && _all.Count == 0)
+        {
+            <MudButton OnClick="@(() => Dialog.Cancel())">@Shared["Close"]</MudButton>
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" OnClick="@GoToAreas">@T["GoToAreas"]</MudButton>
+        }
+        else
+        {
+            <MudButton OnClick="@(() => Dialog.Cancel())">@Shared["Cancel"]</MudButton>
+            <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(!Valid)" OnClick="@SaveAsync">
+                @T["LinkWith", PointsText.Signed(_points)]
+            </MudButton>
+        }
     </DialogActions>
 </MudDialog>
 
 @code {
+    static readonly int[] Presets = [-20, -10, -5, 5, 10, 20];
+
+    const int Custom = int.MinValue;
+
+    IReadOnlyList<LinkCandidate> _all = [];
+    bool _loaded;
+    string? _search;
     Guid _taskId;
-    int _points = 1;
+    int _choice;
+    int _points;
 
     [CascadingParameter] IMudDialogInstance Dialog { get; set; } = null!;
 
-    [Parameter] public IReadOnlyList<TodoTask> Candidates { get; set; } = [];
+    [Parameter] public TodoTask? Fixed { get; set; }
 
-    [Parameter] public Guid? Fixed { get; set; }
+    [Parameter] public int Points { get; set; } = 10;
 
-    [Parameter] public int Points { get; set; } = 1;
+    Dictionary<string, object> SearchAttributes => new() { ["aria-label"] = T["SearchTasks"].Value };
 
-    bool Valid => _taskId != Guid.Empty && _points != 0 && Math.Abs(_points) <= PointsLimits.MostPoints;
+    IReadOnlyList<LinkCandidate> Matches => LinkCandidates.Matching(_all, _search);
 
-    protected override void OnInitialized()
+    Guid Chosen => Fixed?.Id ?? _taskId;
+
+    string? ChosenName => Fixed?.Name ?? _all.FirstOrDefault(candidate => candidate.Task.Id == _taskId && candidate.Linked is null)?.Task.Name;
+
+    bool Valid => ChosenName is not null && Chosen != Guid.Empty && _points != 0 && Math.Abs(_points) <= PointsLimits.MostPoints;
+
+    protected override async Task OnInitializedAsync()
     {
-        _taskId = Fixed ?? Guid.Empty;
         _points = Points;
+        _choice = Presets.Contains(Points) ? Points : Custom;
+
+        if (Fixed is null)
+        {
+            _all = LinkCandidates.From(
+                await TaskStore.LoadAllAsync(State.UserId, CancellationToken.None),
+                await ListStore.LoadAllAsync(State.UserId, CancellationToken.None),
+                await AreaStore.LoadAllAsync(State.UserId, CancellationToken.None),
+                await Query.LinkedAsync(),
+                State.Today);
+        }
+
+        _loaded = true;
+    }
+
+    void Choose(int choice)
+    {
+        _choice = choice;
+        if (choice != Custom)
+        {
+            _points = choice;
+        }
+    }
+
+    string Describe(LinkCandidate candidate)
+    {
+        var parts = new List<string> { candidate.Path };
+        if (candidate.DueToday)
+        {
+            parts.Add(T["DueToday"]);
+        }
+
+        if (candidate.Repeats)
+        {
+            parts.Add(T["Repeats"]);
+        }
+
+        if (candidate.Linked is { } linked)
+        {
+            parts.Add(T["AlreadyLinked", PointsText.Signed(linked)]);
+        }
+
+        return string.Join(" · ", parts);
+    }
+
+    void GoToAreas()
+    {
+        Dialog.Cancel();
+        Navigation.NavigateTo("/areas");
     }
 
     async Task SaveAsync()
     {
-        var result = await Sender.SendAsync(new LinkTaskPoints(Guid.NewGuid(), State.UserId, _taskId, _points));
+        var result = await Sender.SendAsync(new LinkTaskPoints(Guid.NewGuid(), State.UserId, Chosen, _points));
 
         if (!result.Accepted)
         {

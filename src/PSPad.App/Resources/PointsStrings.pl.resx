@@ -249,4 +249,7 @@
   <data name="LinkPreview" xml:space="preserve">
     <value>{0} doda {1} do dzisiejszego wyniku przy każdym wykonaniu. Punkty zostają, gdy cofniesz odhaczenie.</value>
   </data>
+  <data name="Tasks" xml:space="preserve">
+    <value>Zadania</value>
+  </data>
 </root>
