@@ -1,7 +1,7 @@
 import { expect, test } from '../fixtures/accounts';
 import { createArea, openArea } from '../helpers/areas';
 import { createList, listIdFromUrl, openList } from '../helpers/lists';
-import { awaitNoDrawer, chooseProperty, openFabAction, panel, propertyRow, saveButton, savePanel } from '../helpers/panels';
+import { awaitNoDrawer, chooseProperty, panel, propertyRow, saveButton, savePanel } from '../helpers/panels';
 import { signIn } from '../helpers/sign-in';
 import { pushedWithin } from '../helpers/sync';
 import { createTaskDueTodayFromAnotherDevice, newStepField, stepNameField, taskRow } from '../helpers/tasks';
@@ -19,7 +19,7 @@ test('a task added from My Day lands on the day and in the picked list, steps in
 
   await goToMyDay(page);
   await awaitNoDrawer(page);
-  await openFabAction(page, 'Add task');
+  await page.getByRole('button', { name: 'Add task', exact: true }).click();
   await expect(panel(page).getByText('New task', { exact: true })).toBeVisible();
   await expect(propertyRow(page, 'Due')).toContainText('Today');
   await expect(saveButton(page)).toBeDisabled();

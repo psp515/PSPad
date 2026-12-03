@@ -1,13 +1,32 @@
 import { expect, Page } from '@playwright/test';
-import { openFabAction } from './panels';
+import { openInApp } from './nav';
+import { shellMenu } from './shell';
+import { escapeRegExp } from './text';
 
-export function todayChip(page: Page, value: string) {
-  return page.getByText(`today ${value}`, { exact: true });
+export function taskOption(page: Page, task: string) {
+  return page.getByRole('dialog').getByRole('option', { name: new RegExp(`^${escapeRegExp(task)} · `) });
 }
 
-export async function openPointsFromMyDay(page: Page) {
-  await page.getByRole('button', { name: 'Points', exact: true }).or(page.getByRole('link', { name: 'Points', exact: true })).first().click();
-  await expect(page.getByRole('heading', { name: 'Points', exact: true })).toBeVisible();
+export function habitsCard(page: Page) {
+  return page.getByRole('region', { name: 'Habits', exact: true });
+}
+
+export function cardResult(page: Page, value: string) {
+  return habitsCard(page).getByText(`today ${value}`, { exact: true });
+}
+
+export function dayResult(page: Page, value: string) {
+  return page.getByText(`Today ${value}`, { exact: true });
+}
+
+export async function openHabitsPage(page: Page) {
+  const link = shellMenu(page).getByRole('link', { name: 'Habits', exact: true });
+  if (await link.isVisible()) {
+    await link.click();
+  } else {
+    await openInApp(page, '/habits');
+  }
+  await expect(page.getByRole('heading', { name: 'Habits', exact: true })).toBeVisible();
 }
 
 export async function addHabit(page: Page, name: string, points: string, showOnMyDay: boolean) {
@@ -21,12 +40,25 @@ export async function addHabit(page: Page, name: string, points: string, showOnM
   await expect(page.getByRole('button', { name: `Edit habit ${name}` })).toBeVisible();
 }
 
-export async function openHabitSheet(page: Page) {
-  await openFabAction(page, 'Tick a habit');
-}
-
 export async function tickHabit(page: Page, name: string) {
   await page.getByRole('button', { name: `Tick ${name}` }).click();
+}
+
+export async function openLinkTask(page: Page) {
+  await page.getByRole('button', { name: 'Link a task', exact: true }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+export async function linkTask(page: Page, search: string, task: string, points: string) {
+  const dialog = await openLinkTask(page);
+  await expect(dialog.getByRole('button', { name: /^Link / })).toBeDisabled();
+  await dialog.getByLabel('Search tasks').fill(search);
+  await taskOption(page, task).click();
+  await dialog.getByRole('checkbox', { name: points, exact: true }).click();
+  await dialog.getByRole('button', { name: `Link ${points}`, exact: true }).click();
+  await expect(dialog).toBeHidden();
 }
 
 export async function enterPoints(page: Page, button: 'Spend' | 'Pay off', points: number) {
@@ -37,11 +69,10 @@ export async function enterPoints(page: Page, button: 'Spend' | 'Pay off', point
   await expect(page.getByRole('dialog')).toBeHidden();
 }
 
-export async function closeHabitSheet(page: Page) {
-  await page.getByRole('dialog').getByRole('button', { name: 'Close', exact: true }).click();
-  await expect(page.getByRole('button', { name: /^Tick / })).toHaveCount(0);
-}
-
 export function plusTile(page: Page) {
   return page.getByRole('group', { name: 'Plus · to spend' });
+}
+
+export function linkedTasks(page: Page) {
+  return page.getByRole('region', { name: 'Tasks that count', exact: true });
 }

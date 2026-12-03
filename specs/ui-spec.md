@@ -450,7 +450,7 @@ malformed `day` falls back to today. Arrows, days, swipes and the picker navigat
 `?day=…&task=…`, adding one `?day=…&task=new&due=…`, closing the panel
 keeps the day).
 
-**My Day adds tasks and ticks habits.** My Day's page-level actions are a `MudFabMenu` (activator "Actions") with **Add task** and **Tick a habit**; the header carries a trophy button "Points" (to `/points`) and a "today +N" chip. **Tick a habit** opens the habit sheet (`HabitDrawer`, a bottom `MudDrawer`, on phones; `HabitSheet`, a `MudDialog`, from 960 px) with a "Tick {name}" tile per shown habit; a tap shows the snackbar "Saved: {name} {+n}" whose History action opens `/points`. The task panel carries a **Points** property row ("Not counted" or "+20"; presets, Custom…, Clear) for existing tasks, and a task row shows a "+N" chip. The Add task item keeps the old FAB's `pspad-fab` look and `aria-label` "Add task". It opens the task panel's Add mode with no list and the due date
+**My Day adds tasks and ticks habits.** My Day's page-level action is a plain `MudFab` (`pspad-fab`, `aria-label` "Add task"). Habits show on My Day only on today and only when a live habit has "Show on My Day" (`HabitTiles`, one component in two shapes). Where the Tasks | Schedule tabs show (below 1280 px), a third tab **Habits** holds "Today +N · closes at midnight", a two-column grid of tiles (name, ± value, "today N×"), and an **All habits** link to `/habits`; the FAB hides on that tab as on Schedule. From 1280 px, where the tabs hide, a **Habits** card (`MudPaper`, region "Habits") tops the task column: heading, "today +N", **All habits ›** and one pill per habit ("Water +2 1×"). Tiles and pills are named "Tick {name}"; a tap sends `LogHabit` for today and shows the snackbar "Saved: {name} {+n}" whose History action opens `/habits`. My Day loads the points view once per reload, and only the points view after a tick. The task panel carries a **Points** property row ("Not counted" or "+20"; presets, Custom…, Clear) for existing tasks, and a task row shows a "+N" chip. Add task opens the task panel's Add mode with no list and the due date
 prefilled: `TaskQuery.ForNewTask(uri, due: day)` gives
 `?task=new&due=yyyy-MM-dd` for the day on screen, or for today when the
 day on screen is in the past — a task is never added into the past. On a
@@ -1343,7 +1343,7 @@ icon reads unambiguously on its own.
 | Page | Page-level actions | Result |
 |---|---|---|
 | Area | New list, Edit area & order lists (→ area panel), Delete area | FAB Menu |
-| My Day | Add task (→ new-task panel), Tick a habit (only when a habit has "Show on My Day") | `MudFabMenu`, activator "Actions", text items |
+| My Day | Add task (→ new-task panel) | plain `MudFab` |
 | Goals | Add goal (→ new-goal panel) | plain `MudFab` |
 | Goal | Edit goal (→ goal panel), Delete goal | FAB Menu |
 | List | Add task (→ new-task panel) or Add item (→ new-item panel) for a `Reference` list, plus Edit list (→ list panel) and Delete list for the owner | FAB Menu |
@@ -1633,7 +1633,7 @@ lands on the budget. `InviteLinkCard` is now the list wrapper over
 | `/goals/{goalId}` | goal screen — every task of one goal |
 | `/snapshots` | List snapshots — public snapshots the caller has opened while signed in, newest first |
 | `/public/snapshot/{token}` | a public snapshot, anonymous, outside `AppShell` |
-| `/points` | Points — pool tiles (Plus · to spend with Spend, Minus · keep near 0 with Pay off), day-result chart with a 14 days / 30 days / Year range, habits, linked tasks, History by day (phone: Habits / Tasks / History tabs); "New entry" opens `EntrySheet` (Behaviour ±, Spend, Pay off, Reduce), a habit opens `HabitDialog`, "Link a task" opens `LinkTaskDialog` (`specs/habits-points-design.md` §4) |
+| `/habits` | Habits (sidebar link with `TrackChanges`) — under the heading "Today +N closes at midnight" and **New habit**; left column the habits (each with **Tick**) and **Tasks that count** with **Link a task**; right column the pool tiles (Plus · to spend with Spend, Minus · keep near 0 with Pay off), the day-result chart (14 days / 30 days / Year, baseline fitted to the data) and History by day; a phone stacks the same order in one column. "New entry" opens `EntrySheet` (Behaviour ±, Spend, Pay off, Reduce), a habit opens `HabitDialog`. **Link a task** (`LinkTaskDialog`) searches the person's open tasks by name (empty search: the ten newest), each with "Area › List" and "due today" / "repeats"; a linked task is disabled with "already linked +N"; points are presets −20…+20 or Custom…, and the save button reads "Link +N". With no open task at all it says "No tasks to link yet" with **Close** and **Go to Areas**; from the task panel's Custom… the task is fixed and shown by name (`specs/habits-points-design.md` §4) |
 | `/statistics` | Statistics — tiles, charts, Consistency heatmap and Inbox-captures bar chart, collapsed record feed |
 | `/history` | redirects to `/statistics` (its own `HistoryRedirect` page, so Statistics loads as usual), for bookmarks predating the rename (`adr/0038`) |
 | `/settings` | Settings (account + change password + sign-out; application settings: language, time zone, theme, accent, default currency, keep finished tasks on the schedule; sync status; delete account) |

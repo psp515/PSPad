@@ -22,8 +22,8 @@ In:
 - **Entries**, one document each, of six kinds (§2.3).
 - **Day result and two pools**, closed per day in the person's stored time
   zone; a **daily snapshot** written by a background service (§3).
-- **Points page** (phone and desktop), **habit sheet** from My Day's add
-  menu, a trophy button in My Day's header (§4).
+- **Habits page** (phone and desktop), a **Habits** tab (phone) and card
+  (desktop) on My Day (§4).
 - Everything works offline except the snapshot, which only the server writes.
 
 Out:
@@ -32,7 +32,7 @@ Out:
   here joins the sharing model (ADR-0054).
 - Streaks, schedules and penalties for a skipped habit.
 - Any link to the Money module: points are not money.
-- Statistics charts beyond the Points page's own day-result chart.
+- Statistics charts beyond the Habits page's own day-result chart.
 
 ## 2. Domain (`PSPad.Module.Tasks`, namespace `PSPad.Module.Tasks.Points`)
 
@@ -166,27 +166,38 @@ client syncs the new snapshot.
 
 - **Collections** in the replica and sync: `habits`, `pointsboards`,
   `pointentries`, `pointsdays` (owned by the user, like `goals`).
-- **My Day**: the `Add task` FAB becomes a `MudFabMenu` with **Add task** and
-  **Tick a habit** (the second only when a habit has "Show on My Day"). Tick a
-  habit opens the **habit sheet** — a bottom `MudDrawer` on phones, a
-  `MudDialog` from 960 px — with a tile per shown habit: name, ± value, today's
-  count; a tap sends `LogHabit` and shows a snackbar "Saved: Water +2 ·
-  History"; the History action opens `/points`. The header gets a **trophy icon button** (Points) on the left and a
-  "today +14" chip on the right.
-- **Points page** `/points`, also in the desktop sidebar under Goals:
-  - Header: back, title, an icon button **New entry** (the entry sheet).
-  - Two pool tiles: **Plus · to spend** with **Spend**, **Minus · keep near 0**
-    with **Pay off**.
-  - Day results: today's live result ("closes at midnight") and a bar chart
-    (up green for a plus day, down red for a minus day, today dashed), 14 days
-    / 30 days / year.
-  - Tabs **Habits** (each with value, today/week/month counts, a + button;
-    **New habit**), **Tasks** (linked tasks with value and counts; **Link a
-    task** picks from the person's tasks), **History** (today open with its
-    entries, each deletable but `Task`; closed days collapsed with result and
-    pool, expandable).
-  - Desktop (≥ 960 px): pools and chart in one band, then the three tabs as
-    three columns.
+- The feature is called **Habits** in the UI (PL **Nawyki**), icon
+  `TrackChanges`; code names (`PointEntry`, `PointsBoard`, `PointsPage`) stay.
+- **My Day** (today only, and only when a live habit has "Show on My Day"):
+  the FAB stays a plain **Add task**. Below 1280 px, where Tasks | Schedule
+  tabs show, a third tab **Habits** shows "Today +12 · closes at midnight", a
+  two-column grid of tiles (name, ± value, "today N×") and an **All habits**
+  link; the FAB hides on that tab. From 1280 px a compact **Habits** card tops
+  the task column: "today +12", **All habits ›**, one pill per habit
+  ("Water +2 1×"). A tap sends `LogHabit` for today and shows a snackbar
+  "Saved: Water +2 · History"; the History action opens `/habits`.
+- **Habits page** `/habits`, in the desktop sidebar under Goals:
+  - Header: back, title, an icon button **New entry** (the entry sheet); below
+    it today's live result ("closes at midnight") and **New habit**.
+  - Left column: habits (value, today/week/month counts, "on My Day", a
+    **Tick** button), then **Tasks that count** (linked tasks with value and
+    counts) with **Link a task**.
+  - Right column: two pool tiles (**Plus · to spend** with **Spend**,
+    **Minus · keep near 0** with **Pay off**), the day-result bar chart (up
+    green, down red, today dashed; 14 days / 30 days / year; the baseline sits
+    where the data needs it, so an all-plus range has no empty lower half) and
+    **History** (today open with its entries, each deletable but `Task`;
+    closed days collapsed with result and pool, expandable).
+  - A phone stacks the same order in one column.
+- **Link a task**: a search field over the person's open tasks in live lists
+  (empty search: the ten newest; otherwise name matches, those starting with
+  the text first), each with "Area › List" and "due today" or "repeats"; a
+  task already linked is disabled with "already linked +5". Points are preset
+  buttons −20 −10 −5 +5 +10 +20 and **Custom…** (a number field); the save
+  button reads "Link +20" and stays disabled until a task is picked. With no
+  open task at all the dialog says "No tasks to link yet" with **Close** and
+  **Go to Areas**. Opened from the task panel's Custom… the task is fixed and
+  shown by name.
 - **Entry sheet**: kind (Behaviour ±, Spend, Pay off minus, Reduce minus),
   points, note, a before → after preview of both pools.
 - **Linking from a task**: the task panel gets a **Points** property row
@@ -216,9 +227,12 @@ client syncs the new snapshot.
 - App unit: the client's pool computation from snapshot + entries; texts EN
   and PL.
 - E2E (`test/e2e/scenarios/41-points.spec.ts`): create a habit shown on My
-  Day, tick it twice from the habit sheet, see today's result; link a task
-  with a value, complete it, see its entry; spend and pay off from the entry
-  sheet and see both pools; delete a habit entry in History.
+  Day, tick it twice from the desktop Habits card, see today's result; give a
+  task a value, complete it, see its entry; link a second task by searching
+  for it and see it marked linked; spend and pay off from the entry sheet and
+  see both pools; delete a habit entry in History. A second test: Link a task
+  with no tasks shows the empty state and goes to Areas; on a phone viewport
+  the Habits tab appears once a habit shows on My Day and ticks it.
 
 ## 7. Docs
 
@@ -226,4 +240,4 @@ client syncs the new snapshot.
   Habit, PointsBoard, PointEntry, PointsDay.
 - `docs/src/data/features.ts` and the landing page: Habits becomes built.
 - `specs/backend-spec.md` (collections, the scheduler), `specs/ui-spec.md`
-  (Points page, habit sheet, My Day FAB menu and trophy).
+  (Habits page, My Day Habits tab and card, Link a task).

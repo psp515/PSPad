@@ -58,7 +58,8 @@
                             @foreach (var candidate in Matches)
                             {
                                 <MudListItem T="Guid" @key="candidate.Task.Id" Value="@candidate.Task.Id" Disabled="@(candidate.Linked is not null)"
-                                             Text="@candidate.Task.Name" SecondaryText="@Describe(candidate)" />
+                                             Text="@candidate.Task.Name" SecondaryText="@Describe(candidate)"
+                                             aria-label="@($"{candidate.Task.Name} · {Describe(candidate)}")" />
                             }
                         </MudList>
                     }
