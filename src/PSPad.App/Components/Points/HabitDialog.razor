@@ -1,0 +1,118 @@
+@using PSPad.App.State
+@using PSPad.App.State.Dispatch
+@using PSPad.Module.Tasks.Points
+@inject IStringLocalizer<PointsStrings> T
+@inject IStringLocalizer<SharedStrings> Shared
+@inject CommandSender Sender
+@inject AppState State
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+
+<MudDialog>
+    <DialogContent>
+        <MudStack Spacing="3">
+            <MudTextField T="string" Label="@T["HabitName"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_name"
+                          Immediate="true" AutoFocus="true" MaxLength="@ContentLimits.Name" />
+            <MudNumericField T="int" Label="@T["HabitPoints"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="_points"
+                             Immediate="true" Min="@(-PointsLimits.MostPoints)" Max="@PointsLimits.MostPoints" />
+            <MudSwitch T="bool" Color="Color.Primary" Label="@T["ShowOnMyDay"]" @bind-Value="_show" />
+        </MudStack>
+    </DialogContent>
+    <DialogActions>
+        @if (Habit is not null)
+        {
+            <MudButton Color="Color.Error" OnClick="@DeleteAsync">@Shared["Delete"]</MudButton>
+            <MudSpacer />
+        }
+        <MudButton OnClick="@(() => Dialog.Cancel())">@Shared["Cancel"]</MudButton>
+        <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(!Valid)" OnClick="@SaveAsync">@Shared["Save"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    string _name = "";
+    int _points = 1;
+    bool _show;
+
+    [CascadingParameter] IMudDialogInstance Dialog { get; set; } = null!;
+
+    [Parameter] public Habit? Habit { get; set; }
+
+    bool Valid => !string.IsNullOrWhiteSpace(_name) && _points != 0 && Math.Abs(_points) <= PointsLimits.MostPoints;
+
+    protected override void OnInitialized()
+    {
+        if (Habit is not null)
+        {
+            _name = Habit.Name;
+            _points = Habit.Points;
+            _show = Habit.ShowOnMyDay;
+        }
+    }
+
+    async Task SaveAsync()
+    {
+        var user = State.UserId;
+        var commands = Habit is null
+            ? new ICommand[] { new CreateHabit(Guid.NewGuid(), user, Guid.NewGuid(), _name, _points, _show) }
+            : Changes(user, Habit);
+
+        foreach (var command in commands)
+        {
+            var result = await Sender.SendAsync(command);
+            if (!result.Accepted)
+            {
+                Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+                return;
+            }
+        }
+
+        Dialog.Close(DialogResult.Ok(true));
+    }
+
+    ICommand[] Changes(Guid user, Habit habit)
+    {
+        var commands = new List<ICommand>();
+        if (_name.Trim() != habit.Name)
+        {
+            commands.Add(new RenameHabit(Guid.NewGuid(), user, habit.Id, _name));
+        }
+
+        if (_points != habit.Points)
+        {
+            commands.Add(new SetHabitPoints(Guid.NewGuid(), user, habit.Id, _points));
+        }
+
+        if (_show != habit.ShowOnMyDay)
+        {
+            commands.Add(new ShowHabitOnMyDay(Guid.NewGuid(), user, habit.Id, _show));
+        }
+
+        return [.. commands];
+    }
+
+    async Task DeleteAsync()
+    {
+        var parameters = new DialogParameters<ConfirmDialog>
+        {
+            { dialog => dialog.Message, T["DeleteHabitConfirm", Habit!.Name].Value }
+        };
+        var confirm = await Dialogs.ShowAsync<ConfirmDialog>(T["EditHabit"], parameters);
+        var answer = await confirm.Result;
+
+        if (answer is null || answer.Canceled)
+        {
+            return;
+        }
+
+        var result = await Sender.SendAsync(new DeleteHabit(Guid.NewGuid(), State.UserId, Habit!.Id));
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+            return;
+        }
+
+        Dialog.Close(DialogResult.Ok(true));
+    }
+}

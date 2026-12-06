@@ -3,6 +3,9 @@
 @using PSPad.App.Push
 @using PSPad.App.State
 @using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
+@using PSPad.App.Components.Points
+@using PSPad.Module.Tasks.Points
 @using PSPad.Module.Presentation.AreaViews
 @using PSPad.Module.Presentation.ListViews
 @using PSPad.Module.Tasks.Areas
@@ -27,6 +30,8 @@
 @inject IStringLocalizer<TasksStrings> T
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IStringLocalizer<ListsStrings> ListText
+@inject PointsQuery PointsQ
+@inject IStringLocalizer<PointsStrings> PointsT
 
 <DetailPanel Open="@(Mode != PanelMode.Closed)" Title="@Title" TitleTypo="Typo.body2" OnClose="@OnClose"
              OnSave="@SaveCallback" SaveText="@T["AddTask"]" CanSave="@(!_creating && !string.IsNullOrWhiteSpace(_draft.Name) && _draft.ListId is not null)"
@@ -95,6 +100,12 @@
             }
 
             <PriorityRow Value="@Priority" ValueChanged="@PriorityAsync" Disabled="@Disabled" />
+
+            @if (_task is not null)
+            {
+                <PointsRow Value="@PointsValue" Disabled="@Disabled" OnChosen="@LinkPointsAsync" OnCustom="@CustomPointsAsync"
+                           OnClear="@UnlinkPointsAsync" />
+            }
 
             <GoalRow Goals="@_goals" Value="@GoalId" ValueChanged="@LinkGoalAsync" Disabled="@Disabled" />
 
@@ -281,6 +292,7 @@
         var views = await Views.LoadAllAsync(State.UserId, CancellationToken.None);
         var listViews = await ListViews.LoadAllAsync(State.UserId, CancellationToken.None);
         var goals = await Goals.LoadAllAsync(State.UserId, CancellationToken.None);
+        var linked = await PointsQ.LinkedAsync();
 
         // A reload started later has already read newer documents; letting this one land would show the task as it was before the last command.
         if (reload != _reload)
@@ -289,6 +301,7 @@
         }
 
         _task = task;
+        _linked = linked;
 
         if (_nameFocused && task is not null && _nameEdit?.TaskId != task.Id)
         {
@@ -585,6 +598,45 @@
         await ReloadAsync();
     }
 
+    IReadOnlyDictionary<Guid, int> _linked = new Dictionary<Guid, int>();
+
+    int? PointsValue => _task is not null && _linked.TryGetValue(_task.Id, out var points) ? points : null;
+
+    async Task LinkPointsAsync(int points)
+    {
+        var result = await Sender.SendAsync(new LinkTaskPoints(Guid.NewGuid(), State.UserId, _task!.Id, points));
+        await SaidAsync(result);
+    }
+
+    async Task UnlinkPointsAsync()
+    {
+        var result = await Sender.SendAsync(new UnlinkTaskPoints(Guid.NewGuid(), State.UserId, _task!.Id));
+        await SaidAsync(result);
+    }
+
+    async Task CustomPointsAsync()
+    {
+        var parameters = new DialogParameters<LinkTaskDialog>
+        {
+            { dialog => dialog.Fixed, _task },
+            { dialog => dialog.Points, PointsValue ?? 10 },
+        };
+        var dialog = await Dialogs.ShowAsync<LinkTaskDialog>(PointsT["TaskPointsLabel"], parameters,
+            new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
+        await dialog.Result;
+        await ReloadAsync();
+    }
+
+    async Task SaidAsync(CommandResult result)
+    {
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? PointsT["EntryFailed"].Value, Severity.Warning);
+        }
+
+        await ReloadAsync();
+    }
+
     async Task PriorityAsync(Priority priority)
     {
         if (Disabled || priority == Priority)
@@ -646,7 +698,7 @@
         }
         else if (completed)
         {
-            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, _task.Id));
+            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, _task.Id, State.Today));
         }
         else
         {

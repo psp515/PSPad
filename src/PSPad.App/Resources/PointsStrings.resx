@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PlusPool" xml:space="preserve">
+    <value>Plus · to spend</value>
+  </data>
+  <data name="MinusPool" xml:space="preserve">
+    <value>Minus · keep near 0</value>
+  </data>
+  <data name="Spend" xml:space="preserve">
+    <value>Spend</value>
+  </data>
+  <data name="PayOff" xml:space="preserve">
+    <value>Pay off</value>
+  </data>
+  <data name="Today" xml:space="preserve">
+    <value>Today {0}</value>
+  </data>
+  <data name="ClosesAtMidnight" xml:space="preserve">
+    <value>closes at midnight</value>
+  </data>
+  <data name="Habits" xml:space="preserve">
+    <value>Habits</value>
+  </data>
+  <data name="History" xml:space="preserve">
+    <value>History</value>
+  </data>
+  <data name="NewHabit" xml:space="preserve">
+    <value>New habit</value>
+  </data>
+  <data name="LinkTask" xml:space="preserve">
+    <value>Link a task</value>
+  </data>
+  <data name="NewEntry" xml:space="preserve">
+    <value>New entry</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved: {0} {1}</value>
+  </data>
+  <data name="ToPlus" xml:space="preserve">
+    <value>to plus</value>
+  </data>
+  <data name="ToMinus" xml:space="preserve">
+    <value>to minus</value>
+  </data>
+  <data name="KindBehaviour" xml:space="preserve">
+    <value>Behaviour ±</value>
+  </data>
+  <data name="KindSpend" xml:space="preserve">
+    <value>Spend plus</value>
+  </data>
+  <data name="KindPayOff" xml:space="preserve">
+    <value>Pay off minus with plus</value>
+  </data>
+  <data name="KindReduce" xml:space="preserve">
+    <value>Reduce minus</value>
+  </data>
+  <data name="HowMany" xml:space="preserve">
+    <value>Points</value>
+  </data>
+  <data name="Note" xml:space="preserve">
+    <value>Note (optional)</value>
+  </data>
+  <data name="ShowOnMyDay" xml:space="preserve">
+    <value>Show on My Day</value>
+  </data>
+  <data name="NotCounted" xml:space="preserve">
+    <value>Not counted</value>
+  </data>
+  <data name="TodayCount" xml:space="preserve">
+    <value>today {0}×</value>
+  </data>
+  <data name="WeekCount" xml:space="preserve">
+    <value>week {0}×</value>
+  </data>
+  <data name="MonthCount" xml:space="preserve">
+    <value>month {0}×</value>
+  </data>
+  <data name="Days14" xml:space="preserve">
+    <value>14 days</value>
+  </data>
+  <data name="Days30" xml:space="preserve">
+    <value>30 days</value>
+  </data>
+  <data name="Year" xml:space="preserve">
+    <value>Year</value>
+  </data>
+  <data name="DeleteEntry" xml:space="preserve">
+    <value>Delete entry</value>
+  </data>
+  <data name="TaskPointsLabel" xml:space="preserve">
+    <value>Points</value>
+  </data>
+  <data name="EditHabit" xml:space="preserve">
+    <value>Edit habit</value>
+  </data>
+  <data name="HabitName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="HabitPoints" xml:space="preserve">
+    <value>Points per tick (− for a bad habit)</value>
+  </data>
+  <data name="DeleteHabitConfirm" xml:space="preserve">
+    <value>Delete the habit {0}? Its past entries stay.</value>
+  </data>
+  <data name="NoHabits" xml:space="preserve">
+    <value>No habits yet.</value>
+  </data>
+  <data name="NoLinkedTasks" xml:space="preserve">
+    <value>No linked tasks yet.</value>
+  </data>
+  <data name="NoEntries" xml:space="preserve">
+    <value>No entries yet.</value>
+  </data>
+  <data name="Entries" xml:space="preserve">
+    <value>{0} entries</value>
+  </data>
+  <data name="TickHabitNamed" xml:space="preserve">
+    <value>Tick {0}</value>
+  </data>
+  <data name="EditHabitNamed" xml:space="preserve">
+    <value>Edit habit {0}</value>
+  </data>
+  <data name="ChartLabel" xml:space="preserve">
+    <value>Day results</value>
+  </data>
+  <data name="PickTask" xml:space="preserve">
+    <value>Task</value>
+  </data>
+  <data name="Unlink" xml:space="preserve">
+    <value>Unlink task {0}</value>
+  </data>
+  <data name="PreviewPlus" xml:space="preserve">
+    <value>Plus {0} → {1}</value>
+  </data>
+  <data name="PreviewMinus" xml:space="preserve">
+    <value>Minus {0} → {1}</value>
+  </data>
+  <data name="BehaviourHint" xml:space="preserve">
+    <value>Behaviour counts to the day's result. The other three change only the pools.</value>
+  </data>
+  <data name="PoolsHint" xml:space="preserve">
+    <value>Changes the pools only.</value>
+  </data>
+  <data name="TodayOpen" xml:space="preserve">
+    <value>Today, open</value>
+  </data>
+  <data name="ExpandDay" xml:space="preserve">
+    <value>Show entries of {0}</value>
+  </data>
+  <data name="CollapseDay" xml:space="preserve">
+    <value>Hide entries of {0}</value>
+  </data>
+  <data name="DeleteEntryNamed" xml:space="preserve">
+    <value>Delete entry {0}</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="LinkedTaskHint" xml:space="preserve">
+    <value>Points are added when the task is done and stay.</value>
+  </data>
+  <data name="EntryKind" xml:space="preserve">
+    <value>Entry kind</value>
+  </data>
+  <data name="DayRange" xml:space="preserve">
+    <value>Chart range</value>
+  </data>
+  <data name="DeletedHabit" xml:space="preserve">
+    <value>Deleted habit</value>
+  </data>
+  <data name="DeletedTask" xml:space="preserve">
+    <value>Deleted task</value>
+  </data>
+  <data name="TaskEntry" xml:space="preserve">
+    <value>task</value>
+  </data>
+  <data name="EditTaskPoints" xml:space="preserve">
+    <value>Edit points of {0}</value>
+  </data>
+  <data name="EntryFailed" xml:space="preserve">
+    <value>Could not save.</value>
+  </data>
+  <data name="PreviewToday" xml:space="preserve">
+    <value>Today {0} → {1}</value>
+  </data>
+  <data name="TodayChip" xml:space="preserve">
+    <value>today {0}</value>
+  </data>
+  <data name="ClearPoints" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="PointsValue" xml:space="preserve">
+    <value>Points {0}</value>
+  </data>
+  <data name="AllHabits" xml:space="preserve">
+    <value>All habits</value>
+  </data>
+  <data name="TasksThatCount" xml:space="preserve">
+    <value>Tasks that count</value>
+  </data>
+  <data name="OnMyDay" xml:space="preserve">
+    <value>on My Day</value>
+  </data>
+  <data name="Tick" xml:space="preserve">
+    <value>Tick</value>
+  </data>
+  <data name="SearchTasks" xml:space="preserve">
+    <value>Search tasks</value>
+  </data>
+  <data name="PointsWhenDone" xml:space="preserve">
+    <value>Points when done</value>
+  </data>
+  <data name="LinkWith" xml:space="preserve">
+    <value>Link {0}</value>
+  </data>
+  <data name="AlreadyLinked" xml:space="preserve">
+    <value>already linked {0}</value>
+  </data>
+  <data name="DueToday" xml:space="preserve">
+    <value>due today</value>
+  </data>
+  <data name="Repeats" xml:space="preserve">
+    <value>repeats</value>
+  </data>
+  <data name="NoTaskMatches" xml:space="preserve">
+    <value>No task matches.</value>
+  </data>
+  <data name="NoTasksToLink" xml:space="preserve">
+    <value>No tasks to link yet</value>
+  </data>
+  <data name="NoTasksToLinkHint" xml:space="preserve">
+    <value>Add a task to one of your lists first. Then link it here and it earns points each time you finish it.</value>
+  </data>
+  <data name="GoToAreas" xml:space="preserve">
+    <value>Go to Areas</value>
+  </data>
+  <data name="LinkPreview" xml:space="preserve">
+    <value>{0} will add {1} to today's result each time it is done. Points stay if you untick it.</value>
+  </data>
+  <data name="Tasks" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+</root>

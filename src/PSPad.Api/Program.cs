@@ -11,6 +11,7 @@ using PSPad.Api.Proxy;
 using PSPad.Api.Quotes;
 using PSPad.Api.Rates;
 using PSPad.Api.RateLimiting;
+using PSPad.Api.Points;
 using PSPad.Api.Reminders;
 using PSPad.Api.Snapshots;
 using PSPad.Api.Statistics;
@@ -131,6 +132,10 @@ builder.Services.AddHttpClient<IPushSender, WebPushSender>(client => client.Time
     });
 builder.Services.AddScoped<ReminderTick>();
 builder.Services.AddHostedService<ReminderScheduler>();
+
+builder.Services.Configure<PointsOptions>(builder.Configuration.GetSection(PointsOptions.Section));
+builder.Services.AddScoped<PointsDayCloser>();
+builder.Services.AddHostedService<PointsDayScheduler>();
 
 var app = builder.Build();
 

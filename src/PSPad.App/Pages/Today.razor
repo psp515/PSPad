@@ -5,7 +5,9 @@
 @using PSPad.Abstractions
 @using PSPad.App.Components
 @using PSPad.App.State
+@using PSPad.App.Components.Points
 @using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
 @using PSPad.Module.Presentation.UserViews
 @using PSPad.Module.Tasks.Goals
 @using PSPad.Module.Tasks.Lists
@@ -23,6 +25,8 @@
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IStringLocalizer<TasksStrings> TaskText
 @inject ISnackbar Snackbar
+@inject PointsQuery PointsQ
+@inject IStringLocalizer<PointsStrings> PointsT
 
 <PageHeading Title="@Shared["MyDay"]" />
 
@@ -58,9 +62,29 @@ else
                 <MudButton Class="pspad-day-tab-schedule-button" Variant="@(_tab == DayTab.Schedule ? Variant.Filled : Variant.Text)"
                            Color="Color.Primary" Size="Size.Small" OnClick="@(() => _tab = DayTab.Schedule)"
                            aria-selected="@(_tab == DayTab.Schedule ? "true" : "false")" role="tab">@ScheduleTabText</MudButton>
+                @if (ShowsHabits)
+                {
+                    <MudButton Class="pspad-day-tab-habits-button" Variant="@(_tab == DayTab.Habits ? Variant.Filled : Variant.Text)"
+                               Color="Color.Primary" Size="Size.Small" OnClick="@(() => _tab = DayTab.Habits)"
+                               aria-selected="@(_tab == DayTab.Habits ? "true" : "false")" role="tab">@PointsT["Habits"]</MudButton>
+                }
         </div>
 
+        @if (ShowsHabits)
+        {
+            <section class="pspad-day-habits mb-4" aria-label="@PointsT["Habits"].Value">
+                <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" />
+            </section>
+        }
+
         <div class="pspad-day-lists">
+            @if (ShowsHabits)
+            {
+                <div class="pspad-day-habits-card">
+                    <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" Pills="true" />
+                </div>
+            }
+
             @if (_plan.Overdue.Count > 0)
             {
                 <section class="pspad-day-overdue mb-4" aria-label="@T["Overdue"].Value">
@@ -127,6 +151,8 @@ else
         UserAttributes="@FabAttributes" />
 
 @code {
+    bool ShowsHabits => _day == State.Today && _points?.Habits.Any(count => count.Habit.ShowOnMyDay) == true;
+
     Dictionary<string, object> FabAttributes => new() { ["aria-label"] = TaskText["AddTask"].Value };
 
     void AddTask() =>
@@ -134,6 +160,19 @@ else
 
     void AddTaskAt(TimeOnly time) =>
         Navigation.NavigateTo(TaskQuery.ForNewTask(Navigation.Uri, due: _day, time: time));
+
+    PointsView? _points;
+    IReadOnlyDictionary<Guid, int> _linked = new Dictionary<Guid, int>();
+
+    async Task ReloadPointsAsync()
+    {
+        _points = await PointsQ.LoadAsync();
+        _linked = _points.Tasks.ToDictionary(count => count.TaskId, count => count.Points);
+        if (!ShowsHabits && _tab == DayTab.Habits)
+        {
+            _tab = DayTab.Tasks;
+        }
+    }
 
     bool _loaded;
     bool _showFinished;
@@ -148,11 +187,16 @@ else
 
     DayTab _tab = DayTab.Tasks;
 
-    enum DayTab { Tasks, Schedule }
+    enum DayTab { Tasks, Schedule, Habits }
 
     [CascadingParameter(Name = "SyncRevision")] public int SyncRevision { get; set; }
 
-    string DayClass => $"pspad-day {(_tab == DayTab.Schedule ? "pspad-day-tab-schedule" : "pspad-day-tab-tasks")}";
+    string DayClass => _tab switch
+    {
+        DayTab.Schedule => "pspad-day pspad-day-tab-schedule",
+        DayTab.Habits => "pspad-day pspad-day-tab-habits",
+        _ => "pspad-day pspad-day-tab-tasks",
+    };
 
     int PendingScheduled => _plan.Scheduled.Count(entry => !IsDone(_byId[entry.TaskId], DayOf(entry)));
 
@@ -200,6 +244,7 @@ else
 
         _showFinished = (await UserViewStore.LoadAsync(UserView.IdFor(State.UserId), CancellationToken.None))?.ShowFinishedOnSchedule ?? false;
         _scheduleDrawn = ScheduleEntries.For(_plan, _day, _showFinished);
+        await ReloadPointsAsync();
         _loaded = true;
     }
 
@@ -215,13 +260,13 @@ else
                 var steps = DayStepsOf(task);
                 @if (steps.Count == 0)
                 {
-                    <TaskRow @key="entry.TaskId" Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)"
+                    <TaskRow @key="entry.TaskId" Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" Points="@PointsOf(task)"
                              OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" />
                 }
                 else
                 {
                     <div @key="entry.TaskId" class="pspad-day-item">
-                        <TaskRow Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" ShowDueStep="false"
+                        <TaskRow Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" Points="@PointsOf(task)" ShowDueStep="false"
                                  OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" />
                         <div class="pspad-day-steps">
                             @foreach (var step in steps)
@@ -294,6 +339,8 @@ else
 
     string ScheduleTabText => PendingScheduled > 0 ? T["ScheduleCount", PendingScheduled] : T["Schedule"];
 
+    int? PointsOf(TodoTask task) => _linked.TryGetValue(task.Id, out var points) ? points : null;
+
     string? GoalOf(TodoTask task) => Goal.Holding(_goals, task.Id)?.Name;
 
     string? NameOf(Guid listId) => _listNames.TryGetValue(listId, out var name) ? name : null;
@@ -304,7 +351,14 @@ else
     {
         _day = DayQuery.From(Navigation.Uri, State.Today);
         Navigation.LocationChanged += OnLocationChanged;
+        Sender.Sent += OnCommandSent;
     }
+
+    void OnCommandSent() => InvokeAsync(async () =>
+    {
+        await ReloadPointsAsync();
+        StateHasChanged();
+    });
 
     void OnLocationChanged(object? sender, LocationChangedEventArgs args) =>
         InvokeAsync(async () =>
@@ -316,7 +370,11 @@ else
             }
         });
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Sender.Sent -= OnCommandSent;
+    }
 
     Task GoToAsync(DateOnly day)
     {
@@ -338,7 +396,7 @@ else
         }
         else if (task.CompletedAt is null)
         {
-            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, task.Id));
+            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, task.Id, State.Today));
         }
         else
         {

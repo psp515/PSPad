@@ -5,6 +5,7 @@
 @using PSPad.App.Components
 @using PSPad.App.State
 @using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
 @using PSPad.Module.Presentation.AreaViews
 @using PSPad.Module.Presentation.ListViews
 @using PSPad.Module.Tasks.Areas
@@ -21,6 +22,7 @@
 @inject IDocumentStore<AreaView> ViewStore
 @inject IDocumentStore<ListView> ListViewStore
 @inject AppState State
+@inject PointsQuery PointsQ
 @inject ListScreenState Screen
 @inject CommandSender Sender
 @inject IDialogService Dialogs
@@ -99,7 +101,7 @@ else if (_list is not null)
             <RowGroup Columns="true">
                 @foreach (var task in _shownOpen)
                 {
-                    <TaskRow @key="task.Id" Task="@task" Today="@State.Today" GoalName="@GoalOf(task)" OnToggle="@ToggleAsync"
+                    <TaskRow @key="task.Id" Task="@task" Today="@State.Today" GoalName="@GoalOf(task)" Points="@PointsOf(task)" OnToggle="@ToggleAsync"
                              OnStar="@StarAsync" OnOpen="@Open" />
                 }
                 <AddRow Text="@TaskText["AddTask"]" OnClick="@AddTask" />
@@ -114,7 +116,7 @@ else if (_list is not null)
                 <RowGroup Columns="true">
                     @foreach (var task in _shownDone)
                     {
-                        <TaskRow @key="task.Id" Task="@task" Today="@State.Today" GoalName="@GoalOf(task)" OnToggle="@ToggleAsync"
+                        <TaskRow @key="task.Id" Task="@task" Today="@State.Today" GoalName="@GoalOf(task)" Points="@PointsOf(task)" OnToggle="@ToggleAsync"
                                  OnStar="@StarAsync" OnOpen="@Open" />
                     }
                 </RowGroup>
@@ -194,8 +196,13 @@ else
 
     string? GoalOf(TodoTask task) => Goal.Holding(_goals, task.Id)?.Name;
 
+    IReadOnlyDictionary<Guid, int> _linked = new Dictionary<Guid, int>();
+
+    int? PointsOf(TodoTask task) => _linked.TryGetValue(task.Id, out var points) ? points : null;
+
     async Task ReloadAsync()
     {
+        _linked = await PointsQ.LinkedAsync();
         var areas = await AreaStore.LoadAllAsync(State.UserId, CancellationToken.None);
         var lists = await ListStore.LoadAllAsync(State.UserId, CancellationToken.None);
         var views = await ViewStore.LoadAllAsync(State.UserId, CancellationToken.None);
@@ -317,7 +324,7 @@ else
         }
         else if (task.CompletedAt is null)
         {
-            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, task.Id));
+            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, task.Id, State.Today));
         }
         else
         {

@@ -119,7 +119,7 @@ test('a fresh user signs in and finds their way around the shell', async ({ page
     await expect(menu).toContainText(account.displayName);
     await expect(menu).toContainText(account.email);
     await expect(menu.getByRole('link')).toHaveText([
-      'My Day', 'Inbox', 'Goals', 'Statistics', 'List snapshots', 'Budgets', 'Investments', 'Import from XTB',
+      'My Day', 'Inbox', 'Goals', 'Habits', 'Statistics', 'List snapshots', 'Budgets', 'Investments', 'Import from XTB',
       'Personal', 'Work', 'Home', 'Settings', 'App info',
     ]);
     await expect(menu.getByRole('searchbox')).toHaveCount(0);

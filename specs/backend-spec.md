@@ -235,6 +235,11 @@ transactions require one. Dev, prod and tests all run the same shape.
 | `pushsubscriptions` | one Web Push subscription per device (`adr/0092`); not synced | `_id` = lowercase SHA-256 hex of the endpoint (`PushSubscriptionRecord.IdFor`), `userId`, `endpoint` (unique), `p256dh`, `auth`, `deviceLabel`, `createdAt`, `lastSuccessAt?` |
 | `sentreminders` | the claim that a reminder went out, one per (task, occurrence, recipient, moment); pruned after 7 days | `_id`, `taskId`, `occurrence`, `userId`, `claimedAt`, `attempts`, `state` (`Sent`, `Retry`, `Failed`), `note`, `expiresAt` |
 | `vapidkeys` | the one VAPID key pair, fixed id, generated on first start | `publicKey`, `privateKey`, `createdAt` |
+| `habits` | a person's habits (`specs/habits-points-design.md`) | `name`, `points`, `showOnMyDay` |
+| `pointsboards` | one per user, id `PointIds.Board(userId)` | `_tasks` (task id → points) |
+| `pointentries` | one per entry, six kinds | `kind`, `points`, `day`, `habitId?`, `taskId?`, `note` |
+| `pointsdays` | one per user per closed day, written only by the server-only `ClosePointsDay` | `day`, `result`, `plus`, `minus` |
+| `pointsprogress` | the scheduler's per-user resume marker, not synced (`adr/0094`) | `_id` = `userId`, `seq` (highest `PointEntry` seq seen) |
 | `snapshot_mark_budgets` | anonymous mark changes spent per list and UTC day (`adr/0064`) | `_id` = `"{listId}:{yyyy-MM-dd}"`, `spent`, `expiresAt` (two days after the day) |
 
 Every aggregate document carries `_id` (GUID), `userId`, `version`
@@ -1166,9 +1171,11 @@ touches `IDocumentStore<TodoTask>` directly.
 
 **Reminders.** `ReminderScheduler : BackgroundService` (`PSPad.Api/Reminders`, off when `Reminders:Enabled` is false) runs `ReminderTick` every 60 seconds over the window since the last tick, or the last hour after a start; it claims each (task, occurrence, recipient) in `sentreminders` and pushes through Web Push, signed with the key in `vapidkeys`. Push endpoints may reach public hosts only. The wipe on account deletion clears `pushsubscriptions` and `sentreminders` like every `userId` collection. See `specs/reminders-design.md`.
 
+**Points days.** `PointsDayScheduler : BackgroundService` (`PSPad.Api/Points`, `PeriodicTimer` of 5 minutes) closes every finished day of every user with entries on each run, in the user's stored zone, oldest first, through the server-only `ClosePointsDay`; one user's failure does not stop the others. Late or deleted entries on a closed day re-close it and every later day, tracked in `pointsprogress`. See `specs/habits-points-design.md` §3 and `adr/0094`.
+
 ## 10. Out of scope
 
-Habits, annual plans, integrations, the print domain, the
+Annual plans, integrations, the print domain, the
 thought of the day — unchanged from AGENTS.md §3. Reference lists and task
 descriptions have shipped (`adr/0047`, `adr/0048`); a per-list typed field
 schema and other list kinds beyond `Tasks`/`Reference` remain out. Retention

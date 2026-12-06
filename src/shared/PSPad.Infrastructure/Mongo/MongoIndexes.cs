@@ -7,7 +7,7 @@ public static class MongoIndexes
 {
     static readonly string[] AggregateCollections =
     [
-        "areas", "tasklists", "todotasks", "goals", "inboxes", "users", "referenceitems", "areaviews", "listviews", "userviews",
+        "areas", "tasklists", "todotasks", "goals", "habits", "pointsboards", "pointentries", "pointsdays", "inboxes", "users", "referenceitems", "areaviews", "listviews", "userviews",
         "budgets", "moneypreferences", "moneyentries", "balancesnapshots",
         "investmentportfolios", "investmentaccounts", "investmentoperations", "instruments"
     ];
@@ -39,6 +39,17 @@ public static class MongoIndexes
         ], ct);
 
         await EnsureUniqueInviteTokenAsync(context, ct);
+
+        await context.Collection<BsonDocument>("pointentries").Indexes.CreateOneAsync(
+            new CreateIndexModel<BsonDocument>(
+                Builders<BsonDocument>.IndexKeys.Ascending("userId").Ascending("day")),
+            cancellationToken: ct);
+
+        await context.Collection<BsonDocument>("pointsdays").Indexes.CreateOneAsync(
+            new CreateIndexModel<BsonDocument>(
+                Builders<BsonDocument>.IndexKeys.Ascending("userId").Ascending("day"),
+                new CreateIndexOptions { Unique = true }),
+            cancellationToken: ct);
 
         await context.Collection<BsonDocument>("budgets").Indexes.CreateManyAsync(
         [

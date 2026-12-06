@@ -426,6 +426,14 @@ button.pspad-heatmap-cell:focus-visible {
 @media (max-width: 959.98px) {
     .mud-snackbar-location-bottom-center {
         bottom: calc(72px + 16px);
+        left: 16px;
+        right: 16px;
+        transform: none;
+        align-items: center;
+    }
+
+    .mud-snackbar-location-bottom-center .mud-snackbar {
+        max-width: 100%;
     }
 }
 
@@ -1499,10 +1507,44 @@ button.pspad-heatmap-cell:focus-visible {
     font-variant-numeric: tabular-nums;
 }
 
+.pspad-day-habits { display: none; }
+
+.pspad-habit-tiles .pspad-habit-tile.mud-button-root {
+    justify-content: flex-start;
+    text-align: left;
+    text-transform: none;
+    min-height: 64px;
+    padding: 10px 12px;
+    border: 1px solid var(--pspad-line);
+    border-radius: 12px;
+    background-color: var(--pspad-raised);
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-habit-tile-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+}
+
+.pspad-habit-pill.mud-button-root {
+    text-transform: none;
+    border: 1px solid var(--pspad-line);
+    border-radius: 999px;
+    background-color: var(--pspad-raised);
+    color: var(--mud-palette-text-primary);
+}
+
 @media (max-width: 1279.98px) {
     .pspad-day-tab-tasks .pspad-day-schedule { display: none; }
     .pspad-day-tab-schedule .pspad-day-lists { display: none; }
     .pspad-day-tab-schedule ~ .pspad-fab { display: none; }
+    .pspad-day-tab-habits .pspad-day-lists,
+    .pspad-day-tab-habits .pspad-day-schedule { display: none; }
+    .pspad-day-tab-habits .pspad-day-habits { display: block; }
+    .pspad-day-tab-habits ~ .pspad-fab { display: none; }
+    .pspad-day-habits-card { display: none; }
 }
 
 @media (min-width: 960px) and (max-width: 1279.98px) {
