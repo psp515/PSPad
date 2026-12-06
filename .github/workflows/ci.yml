@@ -184,17 +184,3 @@ jobs:
 
       - if: always()
         run: $COMPOSE down -v
-
-  deploy:
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    needs: [integration-test, e2e, api-image, app-image]
-    steps:
-      - name: Trigger update on the VPS
-        uses: appleboy/ssh-action@v1
-        with:
-          host: ${{ secrets.SSH_HOST }}
-          port: ${{ secrets.SSH_PORT }}
-          username: ${{ secrets.SSH_USER }}
-          key: ${{ secrets.SSH_PRIVATE_KEY }}
-          script: sudo /opt/pspad/update.sh
