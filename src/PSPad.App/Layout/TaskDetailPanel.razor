@@ -84,7 +84,7 @@
             @if (Repeats)
             {
                 <RecurrenceEditor Value="@Recurrence" ValueChanged="@RecurrenceAsync" Task="@_task"
-                                  Today="@State.Today" Disabled="@Disabled" />
+                                  Today="@State.Today" Disabled="@Disabled" OnSkip="@SkipAsync" />
             }
 
             <DueDateRow Value="@DueOn" ValueChanged="@DueDateAsync" Today="@State.Today" Disabled="@Disabled"
@@ -676,6 +676,17 @@
             await Sender.SendAsync(new RemoveTaskFromGoal(Guid.NewGuid(), State.UserId, GoalId!.Value, _task.Id));
         }
 
+        await ReloadAsync();
+    }
+
+    async Task SkipAsync(bool skipped)
+    {
+        if (Disabled || _task is null)
+        {
+            return;
+        }
+
+        await Sender.SendAsync(new SkipOccurrence(Guid.NewGuid(), State.UserId, _task.Id, State.Today, skipped));
         await ReloadAsync();
     }
 
