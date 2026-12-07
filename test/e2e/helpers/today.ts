@@ -14,6 +14,8 @@ const sections = {
   anytime: /, any time$/,
   starred: 'Starred',
   completed: 'Completed',
+  missed: 'Missed',
+  skipped: 'Skipped',
 } as const;
 
 export function daySection(page: Page, section: keyof typeof sections) {

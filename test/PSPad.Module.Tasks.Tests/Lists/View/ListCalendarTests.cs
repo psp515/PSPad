@@ -56,6 +56,17 @@ public class ListCalendarTests
     }
 
     [Fact]
+    public void ARepeatSkippedTodayIsNotPlacedOnToday()
+    {
+        var daily = Skipped(Recurring(RecurrenceRule.Daily(new DateOnly(2026, 9, 1))), TodayDate);
+
+        var days = October(daily).Select(day => day.Day).ToList();
+
+        Assert.DoesNotContain(TodayDate, days);
+        Assert.Contains(TodayDate.AddDays(1), days);
+    }
+
+    [Fact]
     public void AnotherMonthsTaskIsNotPlaced() =>
         Assert.Empty(October(Due(new DateOnly(2026, 11, 2))));
 

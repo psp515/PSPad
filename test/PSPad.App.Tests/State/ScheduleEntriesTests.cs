@@ -74,7 +74,7 @@ public class ScheduleEntriesTests
     }
 
     static DayPlan Plan(TodayEntry[] scheduled, TodayEntry[] completed) =>
-        new([], scheduled, [], [], [], completed);
+        new([], scheduled, [], [], [], completed, [], []);
 
     static TodayEntry Entry(string name, TimeOnly? start, DateOnly? dueOn = null, bool recurring = false) =>
         new(Guid.NewGuid(), Guid.NewGuid(), name, false, dueOn ?? Day, recurring, false, 0,

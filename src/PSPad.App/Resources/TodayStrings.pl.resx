@@ -87,4 +87,13 @@
   <data name="DayHasTasks" xml:space="preserve">
     <value>{0}, są zadania</value>
   </data>
+  <data name="Missed" xml:space="preserve">
+    <value>Przegapione</value>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>Pominięte</value>
+  </data>
+  <data name="UndoSkip" xml:space="preserve">
+    <value>Cofnij pominięcie</value>
+  </data>
 </root>

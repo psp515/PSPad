@@ -30,6 +30,11 @@ public static class Occurrences
             return OccurrenceStatus.Done;
         }
 
-        return day < today ? OccurrenceStatus.Skipped : OccurrenceStatus.Pending;
+        if (task.SkippedDays.Contains(day))
+        {
+            return OccurrenceStatus.Skipped;
+        }
+
+        return day < today ? OccurrenceStatus.Missed : OccurrenceStatus.Pending;
     }
 }

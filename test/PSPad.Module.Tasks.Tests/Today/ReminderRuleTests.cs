@@ -99,6 +99,17 @@ public class ReminderRuleTests
     }
 
     [Fact]
+    public void ASkippedOccurrenceDoesNotFire()
+    {
+        var task = Task(null, TaskReminder.Of(0, new TimeOnly(7, 0)), repeat: RecurrenceRule.Daily(new DateOnly(2026, 11, 1)));
+        task.Apply(new OccurrenceSkipped(task.Id, User, LongAgo, new DateOnly(2026, 11, 11), true, "Pay rent", task.ListId));
+
+        var moments = ReminderRule.MomentsBetween(task, TimeZoneInfo.Utc, Utc(2026, 11, 10, 0, 0), Utc(2026, 11, 12, 23, 59));
+
+        Assert.Equal([new DateOnly(2026, 11, 10), new DateOnly(2026, 11, 12)], moments.Select(m => m.Occurrence));
+    }
+
+    [Fact]
     public void ACompletedOneTimeTaskDoesNotFire()
     {
         var task = Task(new DateOnly(2026, 11, 20), TaskReminder.Of(0, new TimeOnly(9, 0)));

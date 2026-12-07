@@ -16,7 +16,7 @@ Later: annual plans, integrations, print domain (`adr/README.md`).
   stored time zone**, never machine-local. **Recurring tasks are never
   overdue** — only today's pending occurrence shows. Rule lives once in the
   domain layer, shared client and server.
-- Recurrence = template + occurrences, only Done days stored (AD-7).
+- Recurrence = template + occurrences, only Done and Skipped days stored (AD-7).
 - Goals are global entities; star means important only, never puts a task on Today.
 - `PSPad.Module.Tasks`, `PSPad.Module.Money` and `PSPad.Module.Investments` are WASM-safe: reference
   `PSPad.Abstractions` only.
@@ -67,7 +67,7 @@ Spec vs ADR disagree: ADR wins. Spec vs code disagree: say so, follow neither si
 | 2 | Documents are truth, events are the log; snapshot marks are state-only | 0011, 0064 |
 | 3–4 | Commands shared; Tasks compiles to WASM | 0003, 0004 |
 | 5–6 | LWW conflicts offline, version-checked saves on the server, final rejections dropped, a pull never replaces a newer local copy; delta sync by monotonic `seq`, paged, documents only | 0005, 0006, 0061, 0063, 0067, 0079 |
-| 7 | Recurrence template + occurrences | 0007, 0043, 0053, 0093 |
+| 7 | Recurrence template + occurrences; done and skipped days stored | 0007, 0043, 0053, 0093, 0095 |
 | 8 | Aggregates: User, Area, TaskList, TodoTask, Goal, Inbox, ReferenceItem, Habit, PointsBoard, PointEntry, PointsDay; a goal holds its task links | 0008, 0047, 0065, 0094 |
 | 9 | Integration tests own a Testcontainers MongoDB 8 replica set; tests assert behaviour, never shape or wiring | 0009, 0080 |
 | 10 | Events dispatch after commit, replayed from a marker | 0036, 0037 |

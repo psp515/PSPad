@@ -24,7 +24,7 @@ public static class ListCalendar
         {
             for (var day = first < today ? today : first; day <= last; day = day.AddDays(1))
             {
-                if (task.OccursOn(day) && !task.CompletedDays.Contains(day))
+                if (task.OpenOn(day))
                 {
                     yield return (day, new CalendarEntry(task.Id, false, true));
                 }

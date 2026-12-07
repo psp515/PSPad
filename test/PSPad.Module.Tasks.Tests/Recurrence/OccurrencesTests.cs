@@ -13,14 +13,27 @@ public class OccurrencesTests
     static readonly DateOnly Today = new(2026, 9, 12);
 
     [Fact]
-    public void ADayInThePastWithNoCompletionIsSkipped()
+    public void ADayInThePastWithNoCompletionIsMissed()
     {
         var task = Daily();
 
         var occurrences = Occurrences.Between(task, Today.AddDays(-2), Today, Today);
 
-        Assert.Equal(OccurrenceStatus.Skipped, occurrences[0].Status);
-        Assert.Equal(OccurrenceStatus.Skipped, occurrences[1].Status);
+        Assert.Equal(OccurrenceStatus.Missed, occurrences[0].Status);
+        Assert.Equal(OccurrenceStatus.Missed, occurrences[1].Status);
+    }
+
+    [Fact]
+    public void ASkippedDayIsSkippedInThePastAndToday()
+    {
+        var task = Daily();
+        var yesterday = Today.AddDays(-1);
+        task.ApplyAll(TodoTask.Decide(task, new SkipOccurrence(Guid.NewGuid(), User, task.Id, yesterday, true), Now));
+        task.ApplyAll(TodoTask.Decide(task, new SkipOccurrence(Guid.NewGuid(), User, task.Id, Today, true), Now));
+
+        var occurrences = Occurrences.Between(task, yesterday, Today, Today);
+
+        Assert.All(occurrences, occurrence => Assert.Equal(OccurrenceStatus.Skipped, occurrence.Status));
     }
 
     [Fact]

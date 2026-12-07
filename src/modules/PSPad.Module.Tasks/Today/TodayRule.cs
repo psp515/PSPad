@@ -31,9 +31,21 @@ public static class TodayRule
             .Select(task => Entry(task, overdue: false, dueOn: task.IsRecurring ? day : task.DueOn))
             .ToArray();
 
+        var skipped = live
+            .Where(task => task.IsRecurring && task.SkippedDays.Contains(day))
+            .Select(task => Entry(task, overdue: false, dueOn: day))
+            .OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
         if (day < today)
         {
-            return new DayPlan([], [], [], [], [], completed);
+            var missed = live
+                .Where(task => task.IsRecurring && task.OpenOn(day))
+                .Select(task => Entry(task, overdue: false, dueOn: day))
+                .OrderBy(entry => entry.Name, StringComparer.OrdinalIgnoreCase)
+                .ToArray();
+
+            return new DayPlan([], [], [], [], [], completed, missed, skipped);
         }
 
         var onDay = day == today ? Select(live, today) : [.. OverdueBy(live, day), .. DueOn(live, day)];
@@ -47,13 +59,15 @@ public static class TodayRule
             [.. due.Where(entry => entry.Time is null)],
             Starred(live, day),
             day == today ? ComingUp(live, today) : [],
-            completed);
+            completed,
+            [],
+            skipped);
     }
 
     static TodayEntry[] DueOn(IEnumerable<TodoTask> tasks, DateOnly day) =>
         tasks
             .Where(task => task.IsRecurring
-                ? task.OccursOn(day) && !task.CompletedDays.Contains(day)
+                ? task.OpenOn(day)
                 : task.CompletedAt is null && TriggerOf(task) == day)
             .Select(task => Entry(task, overdue: false, dueOn: day))
             .OrderByDescending(entry => entry.Starred)
@@ -116,7 +130,7 @@ public static class TodayRule
     {
         for (var day = today.AddDays(1); day <= today.AddDays(UpcomingDays); day = day.AddDays(1))
         {
-            if (task.OccursOn(day) && !task.CompletedDays.Contains(day))
+            if (task.OpenOn(day))
             {
                 return day;
             }
@@ -141,7 +155,7 @@ public static class TodayRule
     {
         if (task.IsRecurring)
         {
-            var due = task.OccursOn(today) && !task.CompletedDays.Contains(today);
+            var due = task.OpenOn(today);
             return due ? Entry(task, overdue: false, dueOn: today) : null;
         }
 
@@ -189,7 +203,7 @@ public static class TodayRule
 
         for (var day = today; day <= last; day = day.AddDays(1))
         {
-            if (task.OccursOn(day) && !task.CompletedDays.Contains(day))
+            if (task.OpenOn(day))
             {
                 return day;
             }

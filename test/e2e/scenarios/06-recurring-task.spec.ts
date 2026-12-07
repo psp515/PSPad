@@ -58,14 +58,14 @@ test('a daily task is never overdue and comes back tomorrow', async ({ page, acc
   const inTwoDays = addDays(today, 2);
   const inThreeDays = addDays(today, 3);
 
-  await test.step('a repeat that started yesterday shows the missed day as skipped, never overdue', async () => {
+  await test.step('a repeat that started yesterday shows the missed day as missed, never overdue', async () => {
     await addTask(page, rent);
     await openTask(page, rent);
     await expect(reminderChoice(page, '1 day')).toHaveCount(0);
     await setRepeating(page);
     await setCustomRepeat(page, { start: yesterday });
     await expect(propertyRow(page, 'Repeat')).toContainText('Daily');
-    await expect(panel(page).getByText(`${weekdayShort(yesterday)} · Skipped`)).toBeVisible();
+    await expect(panel(page).getByText(`${weekdayShort(yesterday)} · Missed`)).toBeVisible();
     await expect(panel(page).getByText('Overdue')).toHaveCount(0);
   });
 

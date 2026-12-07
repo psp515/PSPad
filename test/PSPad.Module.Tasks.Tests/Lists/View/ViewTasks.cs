@@ -47,6 +47,9 @@ static class ViewTasks
     public static TodoTask Ticked(TodoTask task, DateOnly day) =>
         Run(task, t => new CompleteOccurrence(Guid.NewGuid(), User, t.Id, day, true));
 
+    public static TodoTask Skipped(TodoTask task, DateOnly day) =>
+        Run(task, t => new SkipOccurrence(Guid.NewGuid(), User, t.Id, day, true));
+
     public static TodoTask EndedOn(TodoTask task, DateOnly until) =>
         Run(task, t => new SetTaskDueDate(Guid.NewGuid(), User, t.Id, until));
 

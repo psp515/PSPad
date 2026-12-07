@@ -54,6 +54,9 @@ public sealed class TodoTask : Aggregate
     HashSet<DateOnly> _completedDays = [];
 
     [JsonInclude]
+    HashSet<DateOnly> _skippedDays = [];
+
+    [JsonInclude]
     List<SnapshotMark> _snapshotMarks = [];
 
     public IReadOnlyList<Step> Steps => _steps.OrderBy(step => step.Position).ToArray();
@@ -69,6 +72,8 @@ public sealed class TodoTask : Aggregate
 
     public IReadOnlySet<DateOnly> CompletedDays => _completedDays;
 
+    public IReadOnlySet<DateOnly> SkippedDays => _skippedDays;
+
     public bool IsRecurring => Recurrence is not null;
 
     [JsonIgnore]
@@ -76,6 +81,9 @@ public sealed class TodoTask : Aggregate
 
     public bool OccursOn(DateOnly day) =>
         Recurrence is not null && Recurrence.OccursOn(day) && (DueOn is null || day <= DueOn);
+
+    public bool OpenOn(DateOnly day) =>
+        OccursOn(day) && !_completedDays.Contains(day) && !_skippedDays.Contains(day);
 
     public bool EndedBy(DateOnly today) => IsRecurring && DueOn < today;
 
@@ -253,11 +261,41 @@ public sealed class TodoTask : Aggregate
                     throw new DomainRejectedException("That task does not repeat on that day.");
                 }
 
-                return ticking.CompletedDays.Contains(occurrence.Day) == occurrence.Completed
+                if (ticking.CompletedDays.Contains(occurrence.Day) == occurrence.Completed)
+                {
+                    return [];
+                }
+
+                var ticked = new OccurrenceCompleted(
+                    ticking.Id, grant.OwnerId, at, occurrence.Day, occurrence.Completed,
+                    ticking.Name, ticking.ListId);
+
+                return occurrence.Completed && ticking.SkippedDays.Contains(occurrence.Day)
+                    ? [new OccurrenceSkipped(
+                        ticking.Id, grant.OwnerId, at, occurrence.Day, false, ticking.Name, ticking.ListId), ticked]
+                    : [ticked];
+
+            case SkipOccurrence skip:
+                var skipping = Require(task, grant);
+                if (skipping.Recurrence is null)
+                {
+                    throw new DomainRejectedException("That task does not repeat.");
+                }
+
+                if (skip.Skipped && !skipping.OccursOn(skip.Day))
+                {
+                    throw new DomainRejectedException("That task does not repeat on that day.");
+                }
+
+                if (skip.Skipped && skipping.CompletedDays.Contains(skip.Day))
+                {
+                    throw new DomainRejectedException("That day is already done.");
+                }
+
+                return skipping.SkippedDays.Contains(skip.Day) == skip.Skipped
                     ? []
-                    : [new OccurrenceCompleted(
-                        ticking.Id, grant.OwnerId, at, occurrence.Day, occurrence.Completed,
-                        ticking.Name, ticking.ListId)];
+                    : [new OccurrenceSkipped(
+                        skipping.Id, grant.OwnerId, at, skip.Day, skip.Skipped, skipping.Name, skipping.ListId)];
 
             case MarkTaskFromSnapshot mark:
                 var marking = Require(task, grant);
@@ -358,6 +396,7 @@ public sealed class TodoTask : Aggregate
                 if (recurrenceSet.Rule is null)
                 {
                     _completedDays.Clear();
+                    _skippedDays.Clear();
                 }
 
                 break;
@@ -379,6 +418,17 @@ public sealed class TodoTask : Aggregate
                 else
                 {
                     _completedDays.Remove(occurrenceCompleted.Day);
+                }
+
+                break;
+            case OccurrenceSkipped occurrenceSkipped:
+                if (occurrenceSkipped.Skipped)
+                {
+                    _skippedDays.Add(occurrenceSkipped.Day);
+                }
+                else
+                {
+                    _skippedDays.Remove(occurrenceSkipped.Day);
                 }
 
                 break;

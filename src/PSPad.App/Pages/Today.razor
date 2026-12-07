@@ -51,6 +51,20 @@ else if (_day < State.Today)
             <RowGroup><MudText Typo="Typo.body2" Class="pa-3 pspad-muted">@T["NothingCompletedOn", _day.ToString("ddd, d MMM")]</MudText></RowGroup>
         }
     </section>
+    @if (_plan.Missed.Count > 0)
+    {
+        <section class="pspad-day-missed mb-4" aria-label="@T["Missed"].Value">
+            <SectionHeading Title="@T["Missed"]" Count="@_plan.Missed.Count" Color="Color.Error" />
+            @Rows(_plan.Missed)
+        </section>
+    }
+    @if (_plan.Skipped.Count > 0)
+    {
+        <section class="pspad-day-skipped mb-4" aria-label="@T["Skipped"].Value">
+            <SectionHeading Title="@T["Skipped"]" Count="@_plan.Skipped.Count" />
+            @Rows(_plan.Skipped)
+        </section>
+    }
 }
 else
 {
@@ -132,6 +146,14 @@ else
                     </MudExpansionPanel>
                 </MudExpansionPanels>
             }
+
+            @if (_plan.Skipped.Count > 0)
+            {
+                <section class="pspad-day-skipped mb-4" aria-label="@T["Skipped"].Value">
+                    <SectionHeading Title="@T["Skipped"]" Count="@_plan.Skipped.Count" />
+                    @Rows(_plan.Skipped, UndoButton)
+                </section>
+            }
         </div>
 
         <section class="pspad-day-schedule mb-4" aria-label="@T["Schedule"].Value">
@@ -177,7 +199,7 @@ else
     bool _loaded;
     bool _showFinished;
     IReadOnlyList<TodayEntry> _scheduleDrawn = [];
-    DayPlan _plan = new([], [], [], [], [], []);
+    DayPlan _plan = new([], [], [], [], [], [], [], []);
     DateOnly _day;
     IReadOnlySet<DateOnly> _busy = new HashSet<DateOnly>();
     IReadOnlyDictionary<Guid, TodoTask> _byId = new Dictionary<Guid, TodoTask>();
@@ -248,10 +270,14 @@ else
         _loaded = true;
     }
 
-    RenderFragment Rows(IReadOnlyList<TodayEntry> entries) =>
-        @<RowGroup Class="pspad-row-ledger">@RowItems(entries)</RowGroup>;
+    RenderFragment Rows(IReadOnlyList<TodayEntry> entries, Func<TodoTask, RenderFragment>? trail = null) =>
+        @<RowGroup Class="pspad-row-ledger">@RowItems(entries, trail)</RowGroup>;
 
-    RenderFragment RowItems(IReadOnlyList<TodayEntry> entries) =>
+    RenderFragment UndoButton(TodoTask task) =>
+        @<MudIconButton Icon="@Icons.Material.Outlined.Undo" Size="Size.Small"
+                        aria-label="@T["UndoSkip"].Value" OnClick="@(() => UndoSkipAsync(task))" />;
+
+    RenderFragment RowItems(IReadOnlyList<TodayEntry> entries, Func<TodoTask, RenderFragment>? trail = null) =>
         @<text>
             @foreach (var entry in entries)
             {
@@ -261,13 +287,13 @@ else
                 @if (steps.Count == 0)
                 {
                     <TaskRow @key="entry.TaskId" Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" Points="@PointsOf(task)"
-                             OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" />
+                             OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" Trail="@trail?.Invoke(task)" />
                 }
                 else
                 {
                     <div @key="entry.TaskId" class="pspad-day-item">
                         <TaskRow Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" Points="@PointsOf(task)" ShowDueStep="false"
-                                 OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" />
+                                 OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" Trail="@trail?.Invoke(task)" />
                         <div class="pspad-day-steps">
                             @foreach (var step in steps)
                             {
@@ -403,6 +429,12 @@ else
             await Sender.SendAsync(new ReopenTask(Guid.NewGuid(), State.UserId, task.Id));
         }
 
+        await ReloadAsync();
+    }
+
+    async Task UndoSkipAsync(TodoTask task)
+    {
+        await Sender.SendAsync(new SkipOccurrence(Guid.NewGuid(), State.UserId, task.Id, _day, false));
         await ReloadAsync();
     }
 

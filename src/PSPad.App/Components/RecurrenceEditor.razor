@@ -36,6 +36,19 @@
     <MudText Typo="Typo.caption" Class="px-3 pb-2 pspad-muted pspad-repeat-tally">
         @RecurrenceText.DescribeTally(RepeatTally.Of(Task, Today), T)
     </MudText>
+    @switch (SkipChoice.For(Task, Today))
+    {
+        case SkipAction.Skip:
+            <MudButton Class="mx-3 mb-2" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary"
+                       StartIcon="@Icons.Material.Outlined.SkipNext" Disabled="@Disabled"
+                       OnClick="@(() => OnSkip.InvokeAsync(true))">@T["SkipToday"]</MudButton>
+            break;
+        case SkipAction.Undo:
+            <MudButton Class="mx-3 mb-2" Variant="Variant.Text" Size="Size.Small" Color="Color.Primary"
+                       StartIcon="@Icons.Material.Outlined.Undo" Disabled="@Disabled"
+                       OnClick="@(() => OnSkip.InvokeAsync(false))">@T["UndoSkip"]</MudButton>
+            break;
+    }
 }
 
 <MudDialog @bind-Visible="_customising" Class="pspad-repeat-dialog" Options="@CustomOptions">
@@ -93,6 +106,8 @@
     [Parameter] public TodoTask? Task { get; set; }
 
     [Parameter] public DateOnly Today { get; set; }
+
+    [Parameter] public EventCallback<bool> OnSkip { get; set; }
 
     [Parameter] public bool Disabled { get; set; }
 
@@ -170,14 +185,18 @@
     {
         OccurrenceStatus.Done => Shared["Done"],
         OccurrenceStatus.Pending => T["OccurrencePending"],
-        _ => T["OccurrenceSkipped"]
+        OccurrenceStatus.Skipped => T["OccurrenceSkipped"],
+        OccurrenceStatus.Missed => T["OccurrenceMissed"],
+        _ => T["OccurrenceMissed"]
     };
 
     static Color ColorOf(OccurrenceStatus status) => status switch
     {
         OccurrenceStatus.Done => Color.Primary,
         OccurrenceStatus.Pending => Color.Default,
-        _ => Color.Secondary
+        OccurrenceStatus.Skipped => Color.Secondary,
+        OccurrenceStatus.Missed => Color.Error,
+        _ => Color.Error
     };
 
     void OpenCustom()
