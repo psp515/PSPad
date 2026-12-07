@@ -94,6 +94,8 @@
                  Color="@(points > 0 ? Color.Success : Color.Error)" aria-label="@PointsT["PointsValue", PointsText.Signed(points)].Value">@PointsText.Signed(points)</MudChip>
     }
 
+    @Trail
+
     <MudIconButton Class="@(Task.Starred ? "pspad-row-star" : "pspad-row-star pspad-muted")" Size="Size.Small"
                    Color="@(Task.Starred ? Color.Primary : Color.Default)"
                    Icon="@(Task.Starred ? Icons.Material.Filled.Star : Icons.Material.Outlined.StarBorder)"
@@ -111,6 +113,8 @@
     [Parameter] public bool ShowDueStep { get; set; } = true;
 
     [Parameter] public RenderFragment? Lead { get; set; }
+
+    [Parameter] public RenderFragment? Trail { get; set; }
 
     [Parameter] public string? ListName { get; set; }
 

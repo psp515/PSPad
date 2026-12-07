@@ -186,6 +186,7 @@
         OccurrenceStatus.Done => Shared["Done"],
         OccurrenceStatus.Pending => T["OccurrencePending"],
         OccurrenceStatus.Skipped => T["OccurrenceSkipped"],
+        OccurrenceStatus.Missed => T["OccurrenceMissed"],
         _ => T["OccurrenceMissed"]
     };
 
@@ -194,6 +195,7 @@
         OccurrenceStatus.Done => Color.Primary,
         OccurrenceStatus.Pending => Color.Default,
         OccurrenceStatus.Skipped => Color.Secondary,
+        OccurrenceStatus.Missed => Color.Error,
         _ => Color.Error
     };
 

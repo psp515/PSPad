@@ -151,19 +151,7 @@ else
             {
                 <section class="pspad-day-skipped mb-4" aria-label="@T["Skipped"].Value">
                     <SectionHeading Title="@T["Skipped"]" Count="@_plan.Skipped.Count" />
-                    <RowGroup Class="pspad-row-ledger">
-                        @foreach (var entry in _plan.Skipped)
-                        {
-                            var task = _byId[entry.TaskId];
-                            var day = DayOf(entry);
-                            <div @key="entry.TaskId" class="d-flex align-center">
-                                <TaskRow Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" Points="@PointsOf(task)"
-                                         OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" />
-                                <MudIconButton Icon="@Icons.Material.Outlined.Undo" Size="Size.Small"
-                                               aria-label="@T["UndoSkip"].Value" OnClick="@(() => UndoSkipAsync(task))" />
-                            </div>
-                        }
-                    </RowGroup>
+                    @Rows(_plan.Skipped, UndoButton)
                 </section>
             }
         </div>
@@ -282,10 +270,14 @@ else
         _loaded = true;
     }
 
-    RenderFragment Rows(IReadOnlyList<TodayEntry> entries) =>
-        @<RowGroup Class="pspad-row-ledger">@RowItems(entries)</RowGroup>;
+    RenderFragment Rows(IReadOnlyList<TodayEntry> entries, Func<TodoTask, RenderFragment>? trail = null) =>
+        @<RowGroup Class="pspad-row-ledger">@RowItems(entries, trail)</RowGroup>;
 
-    RenderFragment RowItems(IReadOnlyList<TodayEntry> entries) =>
+    RenderFragment UndoButton(TodoTask task) =>
+        @<MudIconButton Icon="@Icons.Material.Outlined.Undo" Size="Size.Small"
+                        aria-label="@T["UndoSkip"].Value" OnClick="@(() => UndoSkipAsync(task))" />;
+
+    RenderFragment RowItems(IReadOnlyList<TodayEntry> entries, Func<TodoTask, RenderFragment>? trail = null) =>
         @<text>
             @foreach (var entry in entries)
             {
@@ -295,13 +287,13 @@ else
                 @if (steps.Count == 0)
                 {
                     <TaskRow @key="entry.TaskId" Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" Points="@PointsOf(task)"
-                             OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" />
+                             OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" Trail="@trail?.Invoke(task)" />
                 }
                 else
                 {
                     <div @key="entry.TaskId" class="pspad-day-item">
                         <TaskRow Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" Points="@PointsOf(task)" ShowDueStep="false"
-                                 OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" />
+                                 OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" Trail="@trail?.Invoke(task)" />
                         <div class="pspad-day-steps">
                             @foreach (var step in steps)
                             {

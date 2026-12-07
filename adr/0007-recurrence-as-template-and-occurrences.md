@@ -2,7 +2,7 @@
 title: Model recurrence as a template plus derived occurrences, never a rolling date
 tags: [architecture, domain, recurrence]
 date: 2026-09-11
-status: Active (amended by ADR-0043)
+status: Active (amended by [0043](0043-repeat-interval-and-until-date.md) and [0095](0095-skipped-occurrence-days-are-stored-beside-completed-days.md))
 ---
 
 # ADR-0007: Model recurrence as a template plus derived occurrences, never a rolling date
