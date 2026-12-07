@@ -51,6 +51,20 @@ else if (_day < State.Today)
             <RowGroup><MudText Typo="Typo.body2" Class="pa-3 pspad-muted">@T["NothingCompletedOn", _day.ToString("ddd, d MMM")]</MudText></RowGroup>
         }
     </section>
+    @if (_plan.Missed.Count > 0)
+    {
+        <section class="pspad-day-missed mb-4" aria-label="@T["Missed"].Value">
+            <SectionHeading Title="@T["Missed"]" Count="@_plan.Missed.Count" Color="Color.Error" />
+            @Rows(_plan.Missed)
+        </section>
+    }
+    @if (_plan.Skipped.Count > 0)
+    {
+        <section class="pspad-day-skipped mb-4" aria-label="@T["Skipped"].Value">
+            <SectionHeading Title="@T["Skipped"]" Count="@_plan.Skipped.Count" />
+            @Rows(_plan.Skipped)
+        </section>
+    }
 }
 else
 {
@@ -131,6 +145,26 @@ else
                         @Rows(_plan.Completed)
                     </MudExpansionPanel>
                 </MudExpansionPanels>
+            }
+
+            @if (_plan.Skipped.Count > 0)
+            {
+                <section class="pspad-day-skipped mb-4" aria-label="@T["Skipped"].Value">
+                    <SectionHeading Title="@T["Skipped"]" Count="@_plan.Skipped.Count" />
+                    <RowGroup Class="pspad-row-ledger">
+                        @foreach (var entry in _plan.Skipped)
+                        {
+                            var task = _byId[entry.TaskId];
+                            var day = DayOf(entry);
+                            <div @key="entry.TaskId" class="d-flex align-center">
+                                <TaskRow Task="@task" Today="@day" ListName="@NameOf(task.ListId)" GoalName="@GoalOf(task)" Points="@PointsOf(task)"
+                                         OnToggle="@(toggled => ToggleAsync(toggled, day))" OnStar="@StarAsync" OnOpen="@Open" />
+                                <MudIconButton Icon="@Icons.Material.Outlined.Undo" Size="Size.Small"
+                                               aria-label="@T["UndoSkip"].Value" OnClick="@(() => UndoSkipAsync(task))" />
+                            </div>
+                        }
+                    </RowGroup>
+                </section>
             }
         </div>
 
@@ -403,6 +437,12 @@ else
             await Sender.SendAsync(new ReopenTask(Guid.NewGuid(), State.UserId, task.Id));
         }
 
+        await ReloadAsync();
+    }
+
+    async Task UndoSkipAsync(TodoTask task)
+    {
+        await Sender.SendAsync(new SkipOccurrence(Guid.NewGuid(), State.UserId, task.Id, _day, false));
         await ReloadAsync();
     }
 

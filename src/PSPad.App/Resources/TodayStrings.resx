@@ -87,4 +87,13 @@
   <data name="DayHasTasks" xml:space="preserve">
     <value>{0}, has tasks</value>
   </data>
+  <data name="Missed" xml:space="preserve">
+    <value>Missed</value>
+  </data>
+  <data name="Skipped" xml:space="preserve">
+    <value>Skipped</value>
+  </data>
+  <data name="UndoSkip" xml:space="preserve">
+    <value>Undo skip</value>
+  </data>
 </root>
