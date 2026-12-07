@@ -396,6 +396,52 @@ public class DayPlanTests
         return task;
     }
 
+    [Fact]
+    public void ARepeatSkippedTodayLeavesTodaysListsAndShowsAsSkipped()
+    {
+        var task = Daily();
+        task.ApplyAll(TodoTask.Decide(task, new SkipOccurrence(Guid.NewGuid(), User, task.Id, Today, true), Now));
+
+        var plan = TodayRule.Plan([task], Today, Today, Utc);
+
+        Assert.Empty(plan.AnyTime);
+        Assert.Empty(plan.Scheduled);
+        Assert.Empty(plan.Missed);
+        Assert.Equal(task.Id, Assert.Single(plan.Skipped).TaskId);
+    }
+
+    [Fact]
+    public void APastDayListsItsDoneMissedAndSkippedRepeats()
+    {
+        var yesterday = Today.AddDays(-1);
+        var done = Daily();
+        var missed = Daily();
+        var skipped = Daily();
+        done.ApplyAll(TodoTask.Decide(done, new CompleteOccurrence(Guid.NewGuid(), User, done.Id, yesterday, true), Now));
+        skipped.ApplyAll(TodoTask.Decide(skipped, new SkipOccurrence(Guid.NewGuid(), User, skipped.Id, yesterday, true), Now));
+
+        var plan = TodayRule.Plan([done, missed, skipped], yesterday, Today, Utc);
+
+        Assert.Equal(done.Id, Assert.Single(plan.Completed).TaskId);
+        Assert.Equal(missed.Id, Assert.Single(plan.Missed).TaskId);
+        Assert.Equal(skipped.Id, Assert.Single(plan.Skipped).TaskId);
+        Assert.All(plan.Missed.Concat(plan.Skipped), entry => Assert.Equal(yesterday, entry.DueOn));
+    }
+
+    [Fact]
+    public void APastDayDoesNotListARepeatThatDidNotFallOnIt()
+    {
+        var yesterday = Today.AddDays(-1);
+        var startsToday = Daily(startsOn: Today);
+
+        var plan = TodayRule.Plan([startsToday], yesterday, Today, Utc);
+
+        Assert.Empty(plan.Missed);
+    }
+
+    static TodoTask Daily(DateOnly? startsOn = null) =>
+        Recurring(RecurrenceRule.Daily(startsOn ?? Today.AddDays(-7)));
+
     static TodoTask Recurring(RecurrenceRule rule)
     {
         var task = TodoTaskTests.Existing();

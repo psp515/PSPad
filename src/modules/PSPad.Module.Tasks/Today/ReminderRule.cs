@@ -52,6 +52,6 @@ public static class ReminderRule
 
     static bool IsPending(TodoTask task, DateOnly day) =>
         task.IsRecurring
-            ? task.OccursOn(day) && !task.CompletedDays.Contains(day)
+            ? task.OpenOn(day)
             : task.CompletedAt is null && task.DueOn == day;
 }

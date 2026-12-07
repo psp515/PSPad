@@ -109,7 +109,7 @@ public class TodayRuleTests
         var entry = Assert.Single(TodayRule.Select([task], Today));
 
         Assert.False(entry.Overdue);
-        Assert.Equal(OccurrenceStatus.Skipped,
+        Assert.Equal(OccurrenceStatus.Missed,
             Occurrences.Between(task, Today.AddDays(-1), Today.AddDays(-1), Today).Single().Status);
     }
 
