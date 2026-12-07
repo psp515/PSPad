@@ -92,6 +92,21 @@ public class IndexedDbReplicaTests
     }
 
     [Fact]
+    public void ARecurringTaskKeepsTheDaysItWasSkippedOn()
+    {
+        var day = new DateOnly(2026, 9, 12);
+        var task = NewTask("Read a book");
+        task.ApplyAll(TodoTask.Decide(
+            task, new SetTaskRecurrence(Guid.NewGuid(), User, task.Id, RecurrenceRule.Daily(day)), At));
+        task.ApplyAll(TodoTask.Decide(
+            task, new SkipOccurrence(Guid.NewGuid(), User, task.Id, day, true), At));
+
+        var restored = ReplicaRow.From(task).To<TodoTask>();
+
+        Assert.Contains(day, restored.SkippedDays);
+    }
+
+    [Fact]
     public void ARepeatSyncedBeforeIntervalsExistedStillOccursDaily()
     {
         var start = new DateOnly(2026, 9, 12);
