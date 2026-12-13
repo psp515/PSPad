@@ -1,5 +1,6 @@
 using System.Text.Json;
 using PSPad.App.State.Replica;
+using PSPad.Module.Investments.Instruments;
 using PSPad.Module.Tasks.Areas;
 using PSPad.Module.Tasks.Inbox;
 using PSPad.Module.Tasks.Recurrence;
@@ -74,6 +75,25 @@ public class IndexedDbReplicaTests
         var restored = ReplicaRow.From(task).To<TodoTask>();
 
         Assert.Equal(["Find the shop"], restored.Steps.Select(step => step.Name));
+    }
+
+    [Fact]
+    public void AnInstrumentKeepsItsRecordedAndDismissedSplits()
+    {
+        var now = new DateTimeOffset(2026, 10, 9, 8, 0, 0, TimeSpan.Zero);
+        var instrument = new Instrument();
+        instrument.ApplyAll(Instrument.Decide(null, new EnsureInstrument(Guid.NewGuid(), User, "ABC.US", "Abc"), now));
+        instrument.ApplyAll(Instrument.Decide(instrument,
+            new RecordSplit(Guid.NewGuid(), User, "ABC.US", new DateOnly(2026, 6, 1), 10, 1), now));
+        instrument.ApplyAll(Instrument.Decide(instrument,
+            new DismissSplit(Guid.NewGuid(), User, "ABC.US", new DateOnly(2026, 7, 1), 2, 1), now));
+
+        var restored = ReplicaRow.From(instrument).To<Instrument>();
+
+        Assert.Equal(instrument.Splits, restored.Splits);
+        Assert.Equal(instrument.DismissedSplits, restored.DismissedSplits);
+        Assert.Single(restored.Splits);
+        Assert.Single(restored.DismissedSplits);
     }
 
     [Fact]
