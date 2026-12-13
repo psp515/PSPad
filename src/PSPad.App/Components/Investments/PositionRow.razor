@@ -32,14 +32,29 @@
             </span>
         </span>
     </button>
-    @if (_text.Warning is { } warning)
+    @if (_text.Warning is not null || Suggestions.Count > 0)
     {
         <div class="d-flex align-center flex-wrap gap-2 px-4 pb-2 pspad-position-warning">
-            <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined" Class="ma-0">@warning</MudChip>
-            @if (_text.OffersFixSymbol)
+            @if (_text.Warning is { } warning)
             {
-                <MudButton Class="pspad-fix-symbol" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
-                           OnClick="@(() => OnFixSymbol.InvokeAsync(Position.Ticker))">@T["FixSymbol"]</MudButton>
+                <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined" Class="ma-0">@warning</MudChip>
+                @if (_text.OffersFixSymbol)
+                {
+                    <MudButton Class="pspad-fix-symbol" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
+                               OnClick="@(() => OnFixSymbol.InvokeAsync(Position.Ticker))">@T["FixSymbol"]</MudButton>
+                }
+            }
+            @foreach (var split in Suggestions)
+            {
+                <span @key="split" class="d-flex align-center flex-wrap gap-2">
+                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined" Class="ma-0">
+                        @T["SplitNotApplied", split.Numerator, split.Denominator, InvestmentText.Day(split.On)]
+                    </MudChip>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
+                               OnClick="@(() => OnApplySplit.InvokeAsync((Position.Ticker, split)))">@T["ApplySplit"]</MudButton>
+                    <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
+                               OnClick="@(() => OnDismissSplit.InvokeAsync((Position.Ticker, split)))">@T["DismissSplit"]</MudButton>
+                </span>
             }
         </div>
     }
@@ -78,8 +93,23 @@
                     </tbody>
                 </MudSimpleTable>
             }
+            @if (Splits.Count > 0)
+            {
+                <div class="d-flex align-center flex-wrap gap-2">
+                    <MudText Typo="Typo.caption" Class="pspad-muted">@T["SplitsCaption"]</MudText>
+                    @foreach (var split in Splits)
+                    {
+                        <MudChip @key="split" T="string" Size="Size.Small" Class="ma-0"
+                                 OnClose="@(_ => OnRemoveSplit.InvokeAsync((Position.Ticker, split)))">
+                            @T["SplitChip", split.Numerator, split.Denominator, InvestmentText.Day(split.On)]
+                        </MudChip>
+                    }
+                </div>
+            }
             <div class="d-flex align-center flex-wrap gap-2">
                 <MudText Typo="Typo.caption" Class="pspad-muted flex-grow-1">@T["PriceSymbol", Symbol]</MudText>
+                <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
+                           OnClick="@(() => OnRecordSplit.InvokeAsync(Position))">@T["RecordSplit"]</MudButton>
                 <MudButton Class="pspad-change-symbol" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
                            OnClick="@(() => OnFixSymbol.InvokeAsync(Position.Ticker))">@T["ChangeSymbol"]</MudButton>
                 <MudButton Class="pspad-position-operations" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
@@ -115,6 +145,18 @@
     [Parameter] public EventCallback<string> OnFixSymbol { get; set; }
 
     [Parameter] public EventCallback<string> OnShowOperations { get; set; }
+
+    [Parameter] public IReadOnlyList<StockSplit> Splits { get; set; } = [];
+
+    [Parameter] public IReadOnlyList<StockSplit> Suggestions { get; set; } = [];
+
+    [Parameter] public EventCallback<(string Ticker, StockSplit Split)> OnApplySplit { get; set; }
+
+    [Parameter] public EventCallback<(string Ticker, StockSplit Split)> OnDismissSplit { get; set; }
+
+    [Parameter] public EventCallback<(string Ticker, StockSplit Split)> OnRemoveSplit { get; set; }
+
+    [Parameter] public EventCallback<Position> OnRecordSplit { get; set; }
 
     PositionText _text = new(null, false, null);
 

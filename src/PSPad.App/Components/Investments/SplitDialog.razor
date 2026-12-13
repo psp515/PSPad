@@ -1,0 +1,73 @@
+@inject IStringLocalizer<InvestmentsStrings> T
+@inject IStringLocalizer<SharedStrings> Shared
+
+<MudDialog>
+    <DialogContent>
+        <div class="d-flex flex-column gap-3">
+            <MudDatePicker Label="@T["SplitDate"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Date="Date"
+                           MaxDate="@Today.ToDateTime(TimeOnly.MinValue)" />
+            <div class="d-flex gap-3">
+                <MudNumericField T="int" Label="@T["NewShares"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="Numerator"
+                                 Min="1" Max="@StockSplit.MaxRatio" Immediate="true" />
+                <MudNumericField T="int" Label="@T["OldShares"]" Variant="Variant.Outlined" Margin="Margin.Dense" @bind-Value="Denominator"
+                                 Min="1" Max="@StockSplit.MaxRatio" Immediate="true" />
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var (text, numerator, denominator) in Ratios)
+                {
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary" Class="ma-0"
+                             OnClick="@(() => Choose(numerator, denominator))">@text</MudChip>
+                }
+            </div>
+            @if (Preview is { } preview)
+            {
+                <MudText Typo="Typo.body2" Class="pspad-muted">
+                    @T["SplitPreview", InvestmentText.Quantity(preview.Quantity), InvestmentText.Price(preview.Price),
+                        InvestmentText.Quantity(preview.NewQuantity), InvestmentText.Price(preview.NewPrice)]
+                </MudText>
+            }
+        </div>
+    </DialogContent>
+    <DialogActions>
+        <MudButton OnClick="@(() => Dialog.Cancel())">@Shared["Cancel"]</MudButton>
+        <MudButton Color="Color.Primary" Disabled="@(Split is null)" OnClick="@(() => Dialog.Close(DialogResult.Ok(Split)))">@T["RecordSplit"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    static readonly (string Text, int Numerator, int Denominator)[] Ratios =
+        [("2×", 2, 1), ("3×", 3, 1), ("5×", 5, 1), ("10×", 10, 1), ("1:10", 1, 10)];
+
+    [CascadingParameter] IMudDialogInstance Dialog { get; set; } = null!;
+
+    [Parameter] public string Ticker { get; set; } = "";
+
+    [Parameter] public IReadOnlyList<InvestmentOperation> Operations { get; set; } = [];
+
+    [Parameter] public DateOnly Today { get; set; }
+
+    [Parameter] public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+    DateTime? Date { get; set; }
+
+    int Numerator { get; set; } = 2;
+
+    int Denominator { get; set; } = 1;
+
+    protected override void OnInitialized() => Date = Today.ToDateTime(TimeOnly.MinValue);
+
+    DateOnly? Day => Date is { } date ? DateOnly.FromDateTime(date) : null;
+
+    SplitPreview? Preview => Day is { } day ? SplitPreview.For(Operations, Ticker, day, Numerator, Denominator, Zone) : null;
+
+    StockSplit? Split => Day is { } day && day <= Today && Numerator != Denominator
+        && Numerator is >= 1 and <= StockSplit.MaxRatio && Denominator is >= 1 and <= StockSplit.MaxRatio
+            ? new StockSplit(day, Numerator, Denominator)
+            : null;
+
+    void Choose(int numerator, int denominator)
+    {
+        Numerator = numerator;
+        Denominator = denominator;
+    }
+}

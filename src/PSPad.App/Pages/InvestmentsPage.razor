@@ -12,6 +12,7 @@
 @using PSPad.Module.Investments.Accounts
 @using PSPad.Module.Investments.Instruments
 @using PSPad.Module.Investments.Operations
+@using Position = PSPad.Module.Investments.Reading.Position
 @inject InvestmentQuery Query
 @inject IInvestmentQuotes Quotes
 @inject IConnectivity Connectivity
@@ -78,7 +79,9 @@
             {
                 case PositionsIndex:
                     <PositionsTab Overview="@_overview" AccountId="@AccountId" IsStale="@Quotes.IsStale" Zone="@Zone"
-                                  OnFixSymbol="@FixSymbolAsync" OnShowOperations="@ShowOperations" />
+                                  OnFixSymbol="@FixSymbolAsync" OnShowOperations="@ShowOperations"
+                                  OnApplySplit="@ApplySplitAsync" OnDismissSplit="@DismissSplitAsync" OnRemoveSplit="@RemoveSplitAsync"
+                                  OnRecordSplit="@RecordSplitAsync" />
                     break;
                 case OperationsIndex:
                     <OperationsTab Overview="@_overview" AccountId="@AccountId" Kind="@_kind" KindChanged="@(kind => _kind = kind)"
@@ -209,6 +212,58 @@
         }
 
         Surface(await Sender.SendAsync(new SetQuoteSymbol(Guid.NewGuid(), State.UserId, ticker, symbol)));
+    }
+
+    async Task ApplySplitAsync((string Ticker, StockSplit Split) chosen) =>
+        Surface(await Sender.SendAsync(new RecordSplit(Guid.NewGuid(), State.UserId, chosen.Ticker, chosen.Split.On,
+            chosen.Split.Numerator, chosen.Split.Denominator)));
+
+    async Task DismissSplitAsync((string Ticker, StockSplit Split) chosen) =>
+        Surface(await Sender.SendAsync(new DismissSplit(Guid.NewGuid(), State.UserId, chosen.Ticker, chosen.Split.On,
+            chosen.Split.Numerator, chosen.Split.Denominator)));
+
+    async Task RemoveSplitAsync((string Ticker, StockSplit Split) chosen)
+    {
+        var parameters = new DialogParameters<ConfirmDialog>
+        {
+            { dialog => dialog.Message, T["RemoveSplitConfirm", chosen.Split.Numerator, chosen.Split.Denominator,
+                InvestmentText.Day(chosen.Split.On), chosen.Ticker].Value },
+            { dialog => dialog.ConfirmText, T["Remove"].Value }
+        };
+        var dialog = await Dialogs.ShowAsync<ConfirmDialog>(T["RemoveSplit"], parameters);
+        var result = await dialog.Result;
+        if (result is null || result.Canceled)
+        {
+            return;
+        }
+
+        Surface(await Sender.SendAsync(new RemoveSplit(Guid.NewGuid(), State.UserId, chosen.Ticker, chosen.Split.On)));
+    }
+
+    async Task RecordSplitAsync(Position position)
+    {
+        var parameters = new DialogParameters<SplitDialog>
+        {
+            { dialog => dialog.Ticker, position.Ticker },
+            { dialog => dialog.Operations, _overview?.AdjustedOf(position.AccountId) ?? [] },
+            { dialog => dialog.Today, State.Today },
+            { dialog => dialog.Zone, Zone }
+        };
+        var dialog = await Dialogs.ShowAsync<SplitDialog>(T["RecordSplit"], parameters);
+        var result = await dialog.Result;
+        if (result is null || result.Canceled || result.Data is not StockSplit split)
+        {
+            return;
+        }
+
+        if (_overview?.Instruments.ContainsKey(position.Ticker) != true &&
+            !Surface(await Sender.SendAsync(new EnsureInstrument(Guid.NewGuid(), State.UserId, position.Ticker, ""))))
+        {
+            return;
+        }
+
+        Surface(await Sender.SendAsync(new RecordSplit(Guid.NewGuid(), State.UserId, position.Ticker, split.On,
+            split.Numerator, split.Denominator)));
     }
 
     async Task ArchiveAsync(InvestmentAccount account) =>
