@@ -158,6 +158,33 @@ public class InvestmentCommandTests(MongoFixture fixture)
     }
 
     [Fact]
+    public async Task ASplitIsRecordedSyncedRemovedAndADismissalIsStored()
+    {
+        var ct = global::Xunit.TestContext.Current.CancellationToken;
+        await using var factory = new ApiFactory(fixture);
+        var client = factory.ClientFor(Guid.NewGuid().ToString());
+        var user = await SignInAsync(client, ct);
+        var day = new DateOnly(2026, 6, 1);
+        await SendAsync(client, ct, new EnsureInstrument(Guid.NewGuid(), user, "PQR.PL", "Pqr SA"));
+
+        await SendAsync(client, ct, new RecordSplit(Guid.NewGuid(), user, "PQR.PL", day, 10, 1));
+
+        var split = Assert.Single((await SyncedAsync(client, "instruments", ct)).Single().GetProperty("splits").EnumerateArray());
+        Assert.Equal("2026-06-01", split.GetProperty("on").GetString());
+        Assert.Equal(10, split.GetProperty("numerator").GetInt32());
+        Assert.Equal(1, split.GetProperty("denominator").GetInt32());
+
+        await SendAsync(client, ct,
+            new RemoveSplit(Guid.NewGuid(), user, "PQR.PL", day),
+            new DismissSplit(Guid.NewGuid(), user, "PQR.PL", day, 3, 1));
+
+        var instrument = Assert.Single(await SyncedAsync(client, "instruments", ct));
+        Assert.Empty(instrument.GetProperty("splits").EnumerateArray());
+        var dismissed = Assert.Single(instrument.GetProperty("dismissedSplits").EnumerateArray());
+        Assert.Equal(3, dismissed.GetProperty("numerator").GetInt32());
+    }
+
+    [Fact]
     public async Task ADeletedOperationCanBeRestored()
     {
         var ct = global::Xunit.TestContext.Current.CancellationToken;
