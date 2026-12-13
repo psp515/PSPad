@@ -1,4 +1,5 @@
 using PSPad.Module.Investments.Import;
+using PSPad.Module.Investments.Instruments;
 using PSPad.TestInfrastructure;
 using static PSPad.Module.Investments.Tests.Given;
 using static PSPad.Module.Investments.Tests.Import.Imports;
@@ -95,6 +96,22 @@ public class OpenPositionCheckTests
         };
 
         var preview = Preview(file, target: account, operations: [deleted], tickedDeleted: new HashSet<int> { 6 });
+
+        Assert.Empty(preview.OpenPositionDifferences!);
+    }
+
+    [Fact]
+    public void AFileBuyBeforeARecordedSplitIsCheckedInPostSplitShares()
+    {
+        var instrument = AnInstrument("ACM.PL");
+        instrument.ApplyAll(Instrument.Decide(instrument,
+            new RecordSplit(Guid.NewGuid(), Owner, "ACM.PL", DateOnly.FromDateTime(Start.UtcDateTime).AddDays(9), 10, 1), Now));
+        var file = FileWith(Purchase(6, 900000001, "ACM.PL", "800000001", 2m, 10m, 20m)) with
+        {
+            OpenPositions = [new XtbOpenPosition("800000001", "ACM.PL", 20m)]
+        };
+
+        var preview = Preview(file, target: AnAccount("PLN", number: Number), instruments: [instrument]);
 
         Assert.Empty(preview.OpenPositionDifferences!);
     }

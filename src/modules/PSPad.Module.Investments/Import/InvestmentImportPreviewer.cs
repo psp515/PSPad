@@ -1,8 +1,10 @@
 using System.Globalization;
 using PSPad.Abstractions;
 using PSPad.Module.Investments.Accounts;
+using PSPad.Module.Investments.Instruments;
 using PSPad.Module.Investments.Operations;
 using PSPad.Module.Investments.Portfolio;
+using PSPad.Module.Investments.Reading;
 using PSPad.Module.Money.Values;
 
 namespace PSPad.Module.Investments.Import;
@@ -18,8 +20,8 @@ public static class InvestmentImportPreviewer
 
     public static InvestmentImportPreview Preview(
         XtbFile file, InvestmentAccount? target, IReadOnlyList<InvestmentAccount> accounts,
-        IReadOnlyList<InvestmentOperation> operations, InvestmentPortfolio? portfolio, string accountCurrency,
-        TimeZoneInfo zone, IReadOnlyDictionary<ImportRateKey, (decimal Rate, DateOnly RateDate)> rates,
+        IReadOnlyList<InvestmentOperation> operations, IReadOnlyList<Instrument> instruments, InvestmentPortfolio? portfolio,
+        string accountCurrency, TimeZoneInfo zone, IReadOnlyDictionary<ImportRateKey, (decimal Rate, DateOnly RateDate)> rates,
         IReadOnlySet<int> untickedRows, IReadOnlySet<int> tickedDeletedRows)
     {
         accounts = [.. accounts.Where(account => !account.Deleted)];
@@ -70,7 +72,7 @@ public static class InvestmentImportPreviewer
         var newTickers = NewTickersOf(sections.SelectMany(section => section.Rows), portfolio);
         var fileLimit = accountLimitReached ? AccountLimit : InstrumentLimitOf(portfolio, newTickers);
         var differences = file.OpenPositions is { } positions
-            ? OpenPositionCheck.Differences(positions, existing.Concat(transient))
+            ? OpenPositionCheck.Differences(positions, SplitAdjustment.Apply(existing.Concat(transient), instruments, zone))
             : null;
 
         return new InvestmentImportPreview(sections, newTickers, differences, fileLimit);

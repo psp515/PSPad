@@ -13,7 +13,6 @@
 @using PSPad.App.Components
 @using PSPad.Module.Investments.Operations
 @using PSPad.Module.Investments.Portfolio
-@using PSPad.Module.Investments.Reading
 @using PSPad.Module.Money.Preferences
 @using PSPad.Module.Money.Values
 @using System.Text.Json
@@ -189,6 +188,7 @@ else
     InvestmentAccount? _target;
     IReadOnlyList<InvestmentAccount> _accounts = [];
     IReadOnlyList<InvestmentOperation> _operations = [];
+    IReadOnlyList<Instrument> _instruments = [];
     InvestmentPortfolio? _portfolio;
     string? _fileName;
     string? _fileError;
@@ -244,8 +244,8 @@ else
     protected override async Task OnInitializedAsync()
     {
         _accounts = [.. (await AccountStore.LoadAllAsync(State.UserId, CancellationToken.None)).Where(account => !account.Deleted)];
-        _operations = SplitAdjustment.Apply(await OperationStore.LoadAllAsync(State.UserId, CancellationToken.None),
-            await InstrumentStore.LoadAllAsync(State.UserId, CancellationToken.None), Zone);
+        _operations = await OperationStore.LoadAllAsync(State.UserId, CancellationToken.None);
+        _instruments = [.. (await InstrumentStore.LoadAllAsync(State.UserId, CancellationToken.None)).Where(instrument => !instrument.Deleted)];
         _portfolio = await PortfolioStore.LoadAsync(InvestmentPortfolio.IdFor(State.UserId), CancellationToken.None);
         var preferences = await PreferencesStore.LoadAsync(MoneyPreferences.IdFor(State.UserId), CancellationToken.None);
         _defaultCurrency = preferences?.DefaultCurrency ?? Currencies.Pln;
@@ -361,7 +361,7 @@ else
     }
 
     void Rebuild() => _preview = InvestmentImportPreviewer.Preview(
-        _file!, _target, _accounts, _operations, _portfolio, Currency, Zone, _rates, _unticked, _tickedDeleted);
+        _file!, _target, _accounts, _operations, _instruments, _portfolio, Currency, Zone, _rates, _unticked, _tickedDeleted);
 
     void Toggle(ImportRowPreview row)
     {
