@@ -112,8 +112,8 @@ test('stats average the months with entries and chart them, and history arrives 
     await expect(range(monthOf(today, -11), today, 2)).toBeVisible();
     await preset('Custom').click();
     const picked = (day: Date) => day.toLocaleDateString('en-GB', { timeZone: 'UTC' });
-    await expect(page.getByRole('textbox', { name: 'Start date' })).toHaveValue(picked(monthOf(today, -11)));
-    await expect(page.getByRole('textbox', { name: 'End date' })).toHaveValue(picked(today));
+    await expect(page.getByLabel('Start date', { exact: true })).toHaveValue(picked(monthOf(today, -11)));
+    await expect(page.getByLabel('End date', { exact: true })).toHaveValue(picked(today));
     await expect(range(monthOf(today, -11), today, 2)).toBeVisible();
   });
 
