@@ -64,7 +64,7 @@ public sealed class Instrument : Aggregate
             case RecordSplit record:
                 var recording = Owned(instrument, record.UserId);
                 var split = RequireSplit(record.On, record.Numerator, record.Denominator);
-                if (split.On > DateOnly.FromDateTime(at.UtcDateTime))
+                if (split.On > DateOnly.FromDateTime(at.UtcDateTime).AddDays(1))
                 {
                     throw new DomainRejectedException("A split can't be in the future.");
                 }

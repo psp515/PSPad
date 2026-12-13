@@ -205,8 +205,7 @@
             return;
         }
 
-        if (_overview?.Instruments.ContainsKey(ticker) != true &&
-            !Surface(await Sender.SendAsync(new EnsureInstrument(Guid.NewGuid(), State.UserId, ticker, ""))))
+        if (!await EnsureInstrumentAsync(ticker))
         {
             return;
         }
@@ -214,13 +213,27 @@
         Surface(await Sender.SendAsync(new SetQuoteSymbol(Guid.NewGuid(), State.UserId, ticker, symbol)));
     }
 
-    async Task ApplySplitAsync((string Ticker, StockSplit Split) chosen) =>
-        Surface(await Sender.SendAsync(new RecordSplit(Guid.NewGuid(), State.UserId, chosen.Ticker, chosen.Split.On,
-            chosen.Split.Numerator, chosen.Split.Denominator)));
+    async Task<bool> EnsureInstrumentAsync(string ticker) =>
+        _overview?.Instruments.ContainsKey(ticker) == true ||
+        Surface(await Sender.SendAsync(new EnsureInstrument(Guid.NewGuid(), State.UserId, ticker, "")));
 
-    async Task DismissSplitAsync((string Ticker, StockSplit Split) chosen) =>
-        Surface(await Sender.SendAsync(new DismissSplit(Guid.NewGuid(), State.UserId, chosen.Ticker, chosen.Split.On,
-            chosen.Split.Numerator, chosen.Split.Denominator)));
+    async Task ApplySplitAsync((string Ticker, StockSplit Split) chosen)
+    {
+        if (await EnsureInstrumentAsync(chosen.Ticker))
+        {
+            Surface(await Sender.SendAsync(new RecordSplit(Guid.NewGuid(), State.UserId, chosen.Ticker, chosen.Split.On,
+                chosen.Split.Numerator, chosen.Split.Denominator)));
+        }
+    }
+
+    async Task DismissSplitAsync((string Ticker, StockSplit Split) chosen)
+    {
+        if (await EnsureInstrumentAsync(chosen.Ticker))
+        {
+            Surface(await Sender.SendAsync(new DismissSplit(Guid.NewGuid(), State.UserId, chosen.Ticker, chosen.Split.On,
+                chosen.Split.Numerator, chosen.Split.Denominator)));
+        }
+    }
 
     async Task RemoveSplitAsync((string Ticker, StockSplit Split) chosen)
     {
@@ -256,8 +269,7 @@
             return;
         }
 
-        if (_overview?.Instruments.ContainsKey(position.Ticker) != true &&
-            !Surface(await Sender.SendAsync(new EnsureInstrument(Guid.NewGuid(), State.UserId, position.Ticker, ""))))
+        if (!await EnsureInstrumentAsync(position.Ticker))
         {
             return;
         }

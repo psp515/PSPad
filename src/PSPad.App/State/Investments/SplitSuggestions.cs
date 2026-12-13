@@ -1,5 +1,6 @@
 using PSPad.Module.Investments.Instruments;
 using PSPad.Module.Investments.Operations;
+using PSPad.Module.Investments.Reading;
 
 namespace PSPad.App.State.Investments;
 
@@ -15,10 +16,10 @@ public static class SplitSuggestions
             return [];
         }
 
-        var firstDay = live.Min(operation => DayOf(operation, zone));
+        var firstDay = live.Min(operation => LiveOperations.DayOf(operation, zone));
         var adjustableDays = live
             .Where(operation => operation.Kind is OperationKind.Buy or OperationKind.Sell or OperationKind.SharesReceived)
-            .Select(operation => DayOf(operation, zone))
+            .Select(operation => LiveOperations.DayOf(operation, zone))
             .ToList();
         var recorded = instrument?.Splits ?? [];
         var dismissed = instrument?.DismissedSplits ?? [];
@@ -31,7 +32,4 @@ public static class SplitSuggestions
                 && !dismissed.Contains(split))
         ];
     }
-
-    static DateOnly DayOf(InvestmentOperation operation, TimeZoneInfo zone) =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(operation.At, zone).DateTime);
 }

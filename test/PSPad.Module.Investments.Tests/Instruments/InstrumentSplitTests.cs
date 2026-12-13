@@ -47,9 +47,13 @@ public class InstrumentSplitTests
         Assert.Single(Record(AnInstrument(), Today, 2, 1).Splits);
 
     [Fact]
-    public void ASplitInTheFutureIsRejected() =>
+    public void ASplitOneDayAfterTheCommandDayIsAllowedForZonesAheadOfUtc() =>
+        Assert.Single(Record(AnInstrument(), Today.AddDays(1), 2, 1).Splits);
+
+    [Fact]
+    public void ASplitTwoDaysAfterTheCommandDayIsRejected() =>
         Assert.Equal("A split can't be in the future.", Rejected(AnInstrument(),
-            new RecordSplit(Guid.NewGuid(), Owner, "ABC.US", Today.AddDays(1), 2, 1)).Message);
+            new RecordSplit(Guid.NewGuid(), Owner, "ABC.US", Today.AddDays(2), 2, 1)).Message);
 
     [Theory]
     [InlineData(0, 1)]

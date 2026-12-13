@@ -31,7 +31,7 @@ buy markers are all off.
   - numerator and denominator whole numbers 1–1000, not both equal →
     "A split is between 1 and 1000 new shares for 1 to 1000 old ones, and
     changes the count.";
-  - `On` after the command's day (UTC) → "A split can't be in the future.";
+  - `On` more than one day after the command's UTC day → "A split can't be in the future.";
   - a different split already on that day → "That ticker already has a split
     on that day."; the same one → no events;
   - at most 50 splits → "A ticker has at most 50 splits.";
@@ -71,7 +71,7 @@ buy markers are all off.
 
 ## 5. Client
 
-- `SplitSuggestions.For(instrument, quoteSplits, operations, zone)` in
+- `SplitSuggestions.For(instrument, quoteSplits, operations, ticker, zone)` in
   `PSPad.App/State/Investments/` (unit-tested): Yahoo splits that are not
   recorded (same day) or dismissed (same day and ratio), dated after the
   ticker's first live operation, with at least one adjustable operation dated

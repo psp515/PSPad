@@ -3,7 +3,7 @@ using PSPad.Module.Investments.Operations;
 
 namespace PSPad.Module.Investments.Reading;
 
-internal static class LiveOperations
+public static class LiveOperations
 {
     public static IReadOnlyList<InvestmentOperation> Of(IEnumerable<InvestmentOperation> operations) =>
         operations.Where(operation => !operation.Deleted).OrderBy(operation => operation.At)

@@ -108,7 +108,7 @@
             }
             <div class="d-flex align-center flex-wrap gap-2">
                 <MudText Typo="Typo.caption" Class="pspad-muted flex-grow-1">@T["PriceSymbol", Symbol]</MudText>
-                <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
+                <MudButton Class="pspad-record-split" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
                            OnClick="@(() => OnRecordSplit.InvokeAsync(Position))">@T["RecordSplit"]</MudButton>
                 <MudButton Class="pspad-change-symbol" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
                            OnClick="@(() => OnFixSymbol.InvokeAsync(Position.Ticker))">@T["ChangeSymbol"]</MudButton>

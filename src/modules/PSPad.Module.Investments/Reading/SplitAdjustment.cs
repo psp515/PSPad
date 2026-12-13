@@ -1,3 +1,4 @@
+using System.Numerics;
 using PSPad.Module.Investments.Instruments;
 using PSPad.Module.Investments.Operations;
 
@@ -30,10 +31,22 @@ public static class SplitAdjustment
 
         var day = LiveOperations.DayOf(operation, zone);
         var later = splits.Where(split => split.On > day).ToList();
-        return later.Count == 0
-            ? operation
-            : operation.SplitBy(
-                later.Aggregate(1m, (product, split) => product * split.Numerator),
-                later.Aggregate(1m, (product, split) => product * split.Denominator));
+        if (later.Count == 0)
+        {
+            return operation;
+        }
+
+        BigInteger numerator = 1;
+        BigInteger denominator = 1;
+        foreach (var split in later)
+        {
+            numerator *= split.Numerator;
+            denominator *= split.Denominator;
+            var common = BigInteger.GreatestCommonDivisor(numerator, denominator);
+            numerator /= common;
+            denominator /= common;
+        }
+
+        return numerator == denominator ? operation : operation.SplitBy((decimal)numerator, (decimal)denominator);
     }
 }

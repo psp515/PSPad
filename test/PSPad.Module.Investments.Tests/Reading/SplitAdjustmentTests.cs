@@ -47,6 +47,32 @@ public class SplitAdjustmentTests
     }
 
     [Fact]
+    public void CancellingSplitsNeitherOverflowNorChangeTheOperation()
+    {
+        var splits = Enumerable.Range(0, 12)
+            .Select(index => (Day(10 + index), index % 2 == 0 ? 1000 : 1, index % 2 == 0 ? 1 : 1000))
+            .ToArray();
+        var buy = Buy(AnAccount(), Sndk, "A", quantity: 7m, price: 123.45m, amount: 864.15m, Day(1));
+
+        var adjusted = Assert.Single(SplitAdjustment.Apply([buy], [WithSplits(Sndk, splits)], Utc));
+
+        Assert.Equal(7m, adjusted.Quantity);
+        Assert.Equal(123.45m, adjusted.Price);
+    }
+
+    [Fact]
+    public void ManyRepeatedSplitsStayExact()
+    {
+        var splits = Enumerable.Range(0, 10).Select(index => (Day(10 + index), 10, 1)).ToArray();
+        var buy = Buy(AnAccount(), Sndk, "A", quantity: 1m, price: 1_000_000_000m, amount: 1m, Day(1));
+
+        var adjusted = Assert.Single(SplitAdjustment.Apply([buy], [WithSplits(Sndk, splits)], Utc));
+
+        Assert.Equal(10_000_000_000m, adjusted.Quantity);
+        Assert.Equal(0.1m, adjusted.Price);
+    }
+
+    [Fact]
     public void AReverseSplitShrinksTheQuantityAndRaisesThePrice()
     {
         var sell = Sell(AnAccount(), Sndk, "A", quantity: 30m, price: 2m, amount: 60m, Day(1));

@@ -1,5 +1,6 @@
 using PSPad.Module.Investments.Instruments;
 using PSPad.Module.Investments.Operations;
+using PSPad.Module.Investments.Reading;
 
 namespace PSPad.App.State.Investments;
 
@@ -17,7 +18,7 @@ public sealed record SplitPreview(decimal Quantity, decimal Price, decimal NewQu
             .Where(operation => !operation.Deleted && operation.Ticker == ticker
                 && operation.Kind is OperationKind.Buy or OperationKind.SharesReceived
                 && operation.Quantity is not null && operation.Price is not null
-                && DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(operation.At, zone).DateTime) < on)
+                && LiveOperations.DayOf(operation, zone) < on)
             .MinBy(operation => operation.At);
         return first is { Quantity: { } quantity, Price: { } price }
             ? new SplitPreview(quantity, price, quantity * numerator / denominator, price * denominator / numerator)
