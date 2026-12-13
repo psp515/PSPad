@@ -6,4 +6,7 @@ public sealed record QuoteSeriesView(
     IReadOnlyList<QuoteCloseView> Closes,
     QuoteLatestView? Latest,
     DateTimeOffset FetchedAt,
-    bool Stale);
+    bool Stale)
+{
+    public IReadOnlyList<QuoteSplitView> Splits { get; init; } = [];
+}

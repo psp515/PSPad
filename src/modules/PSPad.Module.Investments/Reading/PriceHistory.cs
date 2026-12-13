@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using PSPad.Module.Investments.Instruments;
 
 namespace PSPad.Module.Investments.Reading;
 
@@ -19,6 +20,8 @@ public sealed record PriceHistory(string Symbol, string Currency, IReadOnlyList<
         get => closes;
         init => closes = ByDate(value);
     }
+
+    public IReadOnlyList<StockSplit> Splits { get; init; } = [];
 
     [JsonIgnore]
     public decimal UnitFactor => MinorUnits.ContainsKey(Currency) ? 0.01m : 1m;
