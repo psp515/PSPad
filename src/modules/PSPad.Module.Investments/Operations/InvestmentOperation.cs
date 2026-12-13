@@ -79,6 +79,16 @@ public sealed class InvestmentOperation : Aggregate
         _ => -Money.Amount
     };
 
+    internal InvestmentOperation SplitBy(decimal numerator, decimal denominator)
+    {
+        var split = (InvestmentOperation)MemberwiseClone();
+        split.Quantity = Quantity * numerator / denominator;
+        split.Price = Price is { } price
+            ? Math.Round(price * denominator / numerator, MaxDecimals, MidpointRounding.AwayFromZero)
+            : null;
+        return split;
+    }
+
     public static Guid IdFor(Guid accountId, long externalId) => DeterministicId.From(accountId, Salt, (ulong)externalId);
 
     public static Guid ReceivedIdFor(Guid accountId, long positionId) =>

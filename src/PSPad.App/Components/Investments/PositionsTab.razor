@@ -63,7 +63,7 @@
                         </button>
                         @if (showing)
                         {
-                            var operations = Overview.OperationsOf(account.Id);
+                            var operations = Overview.AdjustedOf(account.Id);
                             <MudPaper Outlined="true" Class="pspad-holding-list pspad-closed-list">
                                 @foreach (var position in closed)
                                 {
@@ -118,7 +118,7 @@
             .. shown.Where(account => Overview.Figures.ContainsKey(account.Id)).Select(account =>
             {
                 var figures = Overview.Figures[account.Id];
-                var operations = Overview.OperationsOf(account.Id);
+                var operations = Overview.AdjustedOf(account.Id);
                 IReadOnlyList<(Position, IReadOnlyList<PriceMarker>)> held =
                 [
                     .. figures.Positions

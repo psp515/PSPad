@@ -22,24 +22,29 @@ public sealed record InvestmentOverview(
 {
     public string DisplayCurrency { get; init; } = Currencies.Pln;
 
+    public required IReadOnlyList<InvestmentOperation> Adjusted { get; init; }
+
     public SecondaryFigures? SecondaryOf(Guid? accountId) => SecondaryFigures.For(this, accountId);
 
     public IReadOnlyList<InvestmentAccount> Open => [.. Accounts.Where(account => !account.IsArchived)];
 
     public IReadOnlyList<ValuePoint> ValueOf(Guid accountId) =>
         ValueByAccount.TryGetValue(accountId, out var points) ? points
-        : Account(accountId) is { } account ? ValueOverTime.For(account, OperationsOf(accountId), Prices, Fx, From, Today, Zone)
+        : Account(accountId) is { } account ? ValueOverTime.For(account, AdjustedOf(accountId), Prices, Fx, From, Today, Zone)
         : [];
 
     public IReadOnlyList<CurrencyExchange> ExchangesOf(Guid? accountId) =>
         accountId is { } id && Account(id)?.Currency != Currencies.Pln
             ? []
-            : CurrencyExchanges.For(Accounts, Operations, Fx, Today, Zone, accountId);
+            : CurrencyExchanges.For(Accounts, Adjusted, Fx, Today, Zone, accountId);
 
     public InvestmentAccount? Account(Guid accountId) => Accounts.FirstOrDefault(account => account.Id == accountId);
 
     public IReadOnlyList<InvestmentOperation> OperationsOf(Guid accountId) =>
         [.. Operations.Where(operation => operation.AccountId == accountId)];
+
+    public IReadOnlyList<InvestmentOperation> AdjustedOf(Guid accountId) =>
+        [.. Adjusted.Where(operation => operation.AccountId == accountId)];
 
     public string SymbolOf(string ticker) =>
         Instruments.TryGetValue(ticker, out var instrument) ? instrument.QuoteSymbol : QuoteSymbols.DefaultFor(ticker);
