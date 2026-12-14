@@ -189,7 +189,7 @@ else
         get
         {
             var referenceLists = _lists.Count(list => list.Kind == ListKind.Reference);
-            return AreaSummary.Describe(_lists.Count - referenceLists, referenceLists, OpenTasks, Items, T, TaskText);
+            return Components.AreaSummary.Describe(_lists.Count - referenceLists, referenceLists, OpenTasks, Items, T, TaskText);
         }
     }
 
