@@ -54,126 +54,48 @@ else if (_outcome is not null)
                 }
             </MudList>
         }
-        <MudButton Class="mt-2" Variant="Variant.Text" Color="Color.Primary" Href="@AccountHref">@T["OpenAccount"]</MudButton>
+        <MudButton Class="mt-2" Variant="Variant.Text" Color="Color.Primary" Href="@AccountHref">@T[_openedSeveral ? "OpenInvestments" : "OpenAccount"]</MudButton>
     </MudPaper>
 }
 else
 {
     <div class="pspad-investment-import">
-        <MudText Typo="Typo.body2" Class="pspad-muted mb-2">@T["ImportDropHint"]</MudText>
-        <ImportFilePicker @key="_pickerKey" Class="mb-4" Accept=".xlsx" Limit="@MaxBytes" FileName="@_fileName" Disabled="@_running" OnPicked="@PickAsync" />
+        <MudText Typo="Typo.body2" Class="pspad-muted mb-2">@T[Single ? "ImportDropHint" : "ImportDropHintSeveral", ImportFileList.MaxFiles]</MudText>
+        <ImportFilePicker @key="_pickerKey" Class="mb-4" Accept=".xlsx" Limit="@MaxBytes" Disabled="@_running" Multiple="@(!Single)"
+                          Room="@(ImportFileList.MaxFiles - _files.Files.Count)" OnPicked="@PickAsync" OnPickedMany="@PickManyAsync" />
 
-        @if (_fileError is not null)
+        @if (_tooMany)
         {
-            <MudAlert Severity="Severity.Error" Class="mb-3 pspad-import-file-error">@_fileError</MudAlert>
+            <MudAlert Severity="Severity.Warning" Class="mb-3 pspad-import-limit">@T["TooManyFiles", ImportFileList.MaxFiles]</MudAlert>
         }
 
-        @if (_file is not null && _fileError is null)
+        @foreach (var file in _files.Files)
         {
-            <div class="d-flex align-items-center justify-space-between mb-2">
-                <MudText Typo="Typo.caption" Class="pspad-muted">@T["FileSummary", _file.AccountNumber, _file.Rows.Count]</MudText>
-                <MudButton Variant="Variant.Outlined" Size="Size.Small" Disabled="@_running" OnClick="@ChooseAnother">@T["ChooseAnother"]</MudButton>
-            </div>
+            <ImportFileSection @key="file.Key" File="@file" Running="@_running"
+                               FileError="@(file.FileError ?? (_files.IsDuplicate(file) ? T["AccountAlreadyListed"].Value : null))"
+                               OnRemove="@(() => Remove(file))" OnToggle="@(row => Toggle(file, row))"
+                               OnCurrency="@(currency => PickCurrencyAsync(file, currency))"
+                               OnRetryRates="@(() => FetchRatesAsync(file))" OnChanged="@(() => { })" />
+        }
 
-            @if (_preview is not null)
+        @if (_files.Files.Count > 0)
+        {
+            @if (_running)
             {
-                @if (_preview.Accounts[0].FileError is { } fileError)
-                {
-                    <MudAlert Severity="Severity.Error" Class="mb-3 pspad-import-file-error">@fileError</MudAlert>
-                }
-                @if (_preview.LimitError is not null)
-                {
-                    <MudAlert Severity="Severity.Warning" Class="mb-3 pspad-import-limit">@_preview.LimitError</MudAlert>
-                }
-                @if (Waiting > 0)
-                {
-                    <MudAlert Severity="Severity.Info" Class="mb-3 pspad-import-rates">
-                        @RatesMessage
-                        @if (!_fetching)
-                        {
-                            <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="@(() => FetchRatesAsync())">@T["RetryRates"]</MudButton>
-                        }
-                    </MudAlert>
-                }
-
-                <ImportErrorList Rows="@_preview.Rows" />
-
-                <div class="d-flex flex-wrap gap-2 mb-3 pspad-import-chips">
-                    <MudChip T="string" Size="Size.Small" Color="Color.Primary">@T["ChipToImport", Count(ImportRowStatus.ToImport)]</MudChip>
-                    <MudChip T="string" Size="Size.Small">@T["ChipAlready", Count(ImportRowStatus.AlreadyImported)]</MudChip>
-                    <MudChip T="string" Size="Size.Small">@T["ChipDeleted", Count(ImportRowStatus.DeletedEarlier)]</MudChip>
-                    <MudChip T="string" Size="Size.Small" Color="Color.Error">@T["ChipErrors", Count(ImportRowStatus.Error)]</MudChip>
-                    @if (Waiting > 0)
-                    {
-                        <MudChip T="string" Size="Size.Small">@T["ChipWaiting", Waiting]</MudChip>
-                    }
-                    <MudChip T="string" Size="Size.Small">@T["ChipNewInstruments", _preview.NewTickers.Count]</MudChip>
-                    @foreach (var kind in KindCounts)
-                    {
-                        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@T["Kind" + kind.Kind] · @kind.Count</MudChip>
-                    }
-                </div>
-
-                @if (_preview.NewTickers.Count > 0)
-                {
-                    <MudText Typo="Typo.caption" Class="pspad-muted d-block">@T["NewInstruments"]</MudText>
-                    <div class="d-flex flex-wrap gap-1 mb-2 pspad-import-new-instruments">
-                        @foreach (var ticker in _preview.NewTickers)
-                        {
-                            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ma-0" Text="@ticker" />
-                        }
-                    </div>
-                }
-
-                <ImportOpenPositions Differences="@_preview.OpenPositionDifferences" />
-
-                <MudSwitch T="bool" Value="@_errorsOnly" ValueChanged="@(value => _errorsOnly = value)" Color="Color.Primary"
-                           Label="@T["ErrorsOnly"]" Class="pspad-import-errors-only" />
-                @for (var index = 0; index < _preview.Accounts.Count; index++)
-                {
-                    var target = _preview.Accounts[index];
-                    var first = index == 0;
-                    var currencyFixed = target.DetectedCurrency is not null || !first && (_preview.Accounts[0].Account is not null || _preview.Accounts[0].Rows.Count > 0);
-                    if (target.Rows.Count == 0)
-                    {
-                        continue;
-                    }
-
-                    <div class="pspad-import-section mb-4" @key="target.AccountNumber">
-                        @if (target.NewAccount is { } proposal)
-                        {
-                            <ImportNewAccount AccountNumber="@target.AccountNumber" Name="@NameOf(proposal)"
-                                              NameChanged="@(value => _names[proposal.AccountNumber] = value)"
-                                              Currency="@target.Currency" CurrencyChanged="@PickCurrencyAsync" CurrencyFixed="@currencyFixed"
-                                              CurrencyDetected="@(target.DetectedCurrency is not null)" />
-                        }
-                        else if (_preview.Accounts.Count(other => other.Rows.Count > 0) > 1)
-                        {
-                            <MudText Typo="Typo.subtitle1" Class="mb-1 pspad-import-section-title">
-                                @(target.Account is { } account ? T["SectionExisting", account.Name, target.AccountNumber] : T["SectionNew", target.AccountNumber])
-                            </MudText>
-                        }
-                        @if (target.FileError is not null && !first)
-                        {
-                            <MudAlert Severity="Severity.Error" Class="mb-2 pspad-import-file-error">@target.FileError</MudAlert>
-                        }
-                        <MudText Typo="Typo.caption" Class="pspad-muted d-block mb-1">@T["SectionRows", target.Rows.Count]</MudText>
-                        <ImportRowsTable Rows="@Shown(target)" OnToggle="@Toggle" />
-                    </div>
-                }
-
-                @if (_running)
-                {
-                    <MudProgressLinear Class="mt-3" Color="Color.Primary" Value="@_done" Max="@_total" />
-                }
-
-                <div class="d-flex justify-end gap-2 mt-3">
-                    <MudButton Variant="Variant.Text" Href="@(AccountId is { } id ? $"/investments/{id}" : "/investments")" Disabled="@_running">@T["Cancel"]</MudButton>
-                    <MudButton Class="pspad-import-run" Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!CanImport)" OnClick="@ImportAsync">
-                        @T.Plural(Ticked, _preview.NewAccounts.Any() ? "CreateAndImport" : "ImportOperations")
-                    </MudButton>
-                </div>
+                <MudProgressLinear Class="mt-3" Color="Color.Primary" Value="@_done" Max="@_total" />
             }
+
+            @if (_files.LimitError is { } limitError)
+            {
+                <MudAlert Severity="Severity.Warning" Class="mt-3 pspad-import-limit">@limitError</MudAlert>
+            }
+
+            <div class="d-flex justify-end gap-2 mt-3">
+                <MudButton Variant="Variant.Text" Href="@(AccountId is { } id ? $"/investments/{id}" : "/investments")" Disabled="@_running">@T["Cancel"]</MudButton>
+                <MudButton Class="pspad-import-run" Variant="Variant.Filled" Color="Color.Primary" Disabled="@(!CanImport)" OnClick="@ImportAsync">
+                    @T.Plural(_files.Ticked, _files.CreatesAccounts ? "CreateAndImport" : "ImportOperations")
+                </MudButton>
+            </div>
         }
     </div>
     <NavigationLock ConfirmExternalNavigation="@HasUnimportedData" OnBeforeInternalNavigation="@ConfirmLeaveAsync" />
@@ -190,56 +112,27 @@ else
     IReadOnlyList<InvestmentOperation> _operations = [];
     IReadOnlyList<Instrument> _instruments = [];
     InvestmentPortfolio? _portfolio;
-    string? _fileName;
-    string? _fileError;
-    XtbFile? _file;
-    readonly Dictionary<string, string> _names = new(StringComparer.Ordinal);
-    readonly Dictionary<string, Guid> _newAccountIds = new(StringComparer.Ordinal);
-    string? _currency;
+    readonly ImportFileList _files = new();
+    bool _tooMany;
     string _defaultCurrency = Currencies.Pln;
-    int _version;
     Guid _pickerKey = Guid.NewGuid();
     readonly CancellationTokenSource _disposed = new();
-    IReadOnlyDictionary<ImportRateKey, (decimal Rate, DateOnly RateDate)> _rates = new Dictionary<ImportRateKey, (decimal, DateOnly)>();
-    readonly HashSet<int> _unticked = [];
-    readonly HashSet<int> _tickedDeleted = [];
-    InvestmentImportPreview? _preview;
-    bool _errorsOnly;
-    bool _fetching;
     bool _running;
     int _done;
     int _total;
     IReadOnlyList<CommandResult>? _outcome;
+    string _landingHref = "/investments";
+    bool _openedSeveral;
 
     TimeZoneInfo Zone => LocalToday.Zone(State.TimeZone);
 
-    string Currency => _currency ?? _defaultCurrency;
+    bool Single => AccountId is not null;
 
-    IReadOnlyList<ImportRowPreview> Shown(ImportAccountPreview section) => [.. ImportRowFilter.Visible(section.Rows, _errorsOnly)];
+    bool CanImport => _files.CanImport && !_running;
 
-    string NameOf(NewAccountProposal proposal) => _names.GetValueOrDefault(proposal.AccountNumber) ?? proposal.Name;
+    string AccountHref => _landingHref;
 
-    int Waiting => _preview?.Rows.Count(row => row.Status == ImportRowStatus.WaitingForRate) ?? 0;
-
-    int Ticked => _preview?.Rows.Count(row => row.Ticked) ?? 0;
-
-    int Count(ImportRowStatus status) => _preview!.Rows.Count(row => row.Status == status);
-
-    IEnumerable<(XtbRowKind Kind, int Count)> KindCounts => _preview!.Rows
-        .Where(row => row is { Ticked: true, Row.Kind: not null })
-        .GroupBy(row => row.Row.Kind!.Value).OrderBy(group => group.Key).Select(group => (group.Key, group.Count()));
-
-    string RatesMessage => !Connectivity.IsOnline ? T["NoRateConnection"] : _fetching ? T["RatesLoading"] : T["RatesMissing"];
-
-    bool NameValid => _preview is null || _preview.NewAccounts.All(proposal => !string.IsNullOrWhiteSpace(NameOf(proposal)));
-
-    bool CanImport => _preview is { CanImport: true } && NameValid && !_running && !_fetching;
-
-    string AccountHref => $"/investments/{_importedAccountId}";
-
-    Guid _importedAccountId;
-
-    bool HasUnimportedData => _file is not null && _outcome is null;
+    bool HasUnimportedData => _files.Files.Count > 0 && _outcome is null;
 
     protected override async Task OnInitializedAsync()
     {
@@ -247,6 +140,8 @@ else
         _operations = await OperationStore.LoadAllAsync(State.UserId, CancellationToken.None);
         _instruments = [.. (await InstrumentStore.LoadAllAsync(State.UserId, CancellationToken.None)).Where(instrument => !instrument.Deleted)];
         _portfolio = await PortfolioStore.LoadAsync(InvestmentPortfolio.IdFor(State.UserId), CancellationToken.None);
+        _files.ExistingAccounts = _portfolio?.AccountIds.Count ?? 0;
+        _files.ExistingInstruments = _portfolio?.Tickers.Count ?? 0;
         var preferences = await PreferencesStore.LoadAsync(MoneyPreferences.IdFor(State.UserId), CancellationToken.None);
         _defaultCurrency = preferences?.DefaultCurrency ?? Currencies.Pln;
         Connectivity.CameOnline += OnCameOnline;
@@ -255,9 +150,14 @@ else
 
     void OnCameOnline()
     {
-        if (_file is not null && Waiting > 0 && !_fetching && !_running)
+        if (_running)
         {
-            _ = InvokeAsync(FetchRatesAsync);
+            return;
+        }
+
+        foreach (var file in _files.Files.Where(file => file.Waiting > 0 && !file.Fetching))
+        {
+            _ = InvokeAsync(() => FetchRatesAsync(file));
         }
     }
 
@@ -268,74 +168,71 @@ else
         _disposed.Dispose();
     }
 
-    void ChooseAnother()
-    {
-        Reset(null);
-        _pickerKey = Guid.NewGuid();
-    }
-
-    void Reset(string? fileName)
-    {
-        _version++;
-        _fileName = fileName;
-        _file = null;
-        _preview = null;
-        _fileError = null;
-        _currency = null;
-        _fetching = false;
-        _errorsOnly = false;
-        _rates = new Dictionary<ImportRateKey, (decimal, DateOnly)>();
-        _unticked.Clear();
-        _tickedDeleted.Clear();
-        _names.Clear();
-        _newAccountIds.Clear();
-    }
-
     protected override void OnParametersSet() =>
         _target = AccountId is { } id ? _accounts.FirstOrDefault(account => account.Id == id) : null;
 
     async Task PickAsync((string Name, byte[]? Bytes) picked)
     {
-        Reset(picked.Name);
-
-        if (picked.Bytes is null)
+        foreach (var file in _files.Files)
         {
-            _fileError = T["FileTooLarge"];
-            return;
+            file.Version++;
         }
 
-        try
+        _files.Clear();
+        await AddAsync([picked]);
+    }
+
+    async Task PickManyAsync((IReadOnlyList<(string Name, byte[]? Bytes)> Files, int Refused) picked)
+    {
+        await AddAsync(picked.Files);
+        _tooMany = _tooMany || picked.Refused > 0;
+    }
+
+    async Task AddAsync(IReadOnlyList<(string Name, byte[]? Bytes)> picked)
+    {
+        _tooMany = false;
+        var added = new List<ImportFileState>();
+
+        foreach (var (name, bytes) in picked)
         {
-            using var stream = new MemoryStream(picked.Bytes);
-            _file = XtbParser.Parse(XlsxReader.Read(stream)).NamedAfter(picked.Name);
+            var file = ImportFileState.Read(name, bytes, T["FileTooLarge"]);
+            if (!_files.Add(file))
+            {
+                _tooMany = true;
+                break;
+            }
+
+            if (file.File is not null)
+            {
+                Rebuild(file);
+                added.Add(file);
+            }
         }
-        catch (XtbFileError error)
-        {
-            _fileError = error.Message;
-            return;
-        }
 
-        await ReadyToPreviewAsync();
+        _pickerKey = Guid.NewGuid();
+        await Task.WhenAll(added.Select(FetchRatesAsync));
     }
 
-    async Task PickCurrencyAsync(string? currency)
+    void Remove(ImportFileState file)
     {
-        _currency = currency;
-        _rates = new Dictionary<ImportRateKey, (decimal, DateOnly)>();
-        await ReadyToPreviewAsync();
+        file.Version++;
+        _files.Remove(file);
+        _tooMany = false;
     }
 
-    async Task ReadyToPreviewAsync()
+    async Task PickCurrencyAsync(ImportFileState file, string? currency)
     {
-        Rebuild();
-        await FetchRatesAsync();
+        file.Currency = currency;
+        file.Rates = new Dictionary<ImportRateKey, (decimal, DateOnly)>();
+        Rebuild(file);
+        await FetchRatesAsync(file);
     }
 
-    async Task FetchRatesAsync()
+    async Task FetchRatesAsync(ImportFileState file)
     {
-        var version = ++_version;
-        var needed = InvestmentImportPreviewer.RatesNeeded(_preview!);
-        _fetching = true;
+        var version = ++file.Version;
+        var needed = InvestmentImportPreviewer.RatesNeeded(file.Preview!);
+        file.Fetching = true;
         StateHasChanged();
         IReadOnlyDictionary<ImportRateKey, (decimal Rate, DateOnly RateDate)> fetched;
 
@@ -349,38 +246,32 @@ else
             fetched = new Dictionary<ImportRateKey, (decimal, DateOnly)>();
         }
 
-        if (version != _version)
+        if (version != file.Version)
         {
             return;
         }
 
-        _rates = fetched;
-        _fetching = false;
-        Rebuild();
+        file.Rates = fetched;
+        file.Fetching = false;
+        Rebuild(file);
         StateHasChanged();
     }
 
-    void Rebuild() => _preview = InvestmentImportPreviewer.Preview(
-        _file!, _target, _accounts, _operations, _instruments, _portfolio, Currency, Zone, _rates, _unticked, _tickedDeleted);
+    void Rebuild(ImportFileState file) => file.Preview = InvestmentImportPreviewer.Preview(
+        file.File!, _target, _accounts, _operations, _instruments, _portfolio, file.Currency ?? _defaultCurrency, Zone, file.Rates,
+        file.Unticked, file.TickedDeleted);
 
-    void Toggle(ImportRowPreview row)
+    void Toggle(ImportFileState file, ImportRowPreview row)
     {
-        var set = row.Status == ImportRowStatus.DeletedEarlier ? _tickedDeleted : _unticked;
-        if (!set.Remove(row.Row.SheetRow))
-        {
-            set.Add(row.Row.SheetRow);
-        }
-
-        Rebuild();
+        file.Toggle(row);
+        Rebuild(file);
     }
 
     async Task ImportAsync()
     {
-        var newAccounts = _preview!.NewAccounts.ToDictionary(proposal => proposal.AccountNumber,
-            proposal => new NewAccountChoice(NewAccountIdOf(proposal.AccountNumber), NameOf(proposal).Trim()), StringComparer.Ordinal);
-        var landing = _preview.Accounts.FirstOrDefault(section => section.Rows.Any(row => row.Ticked)) ?? _preview.Accounts[0];
-        _importedAccountId = landing.Account?.Id ?? NewAccountIdOf(landing.AccountNumber);
-        var commands = InvestmentImportPlan.Commands(_preview, State.UserId, newAccounts, _rates, Guid.NewGuid);
+        _landingHref = _files.LandingHref;
+        _openedSeveral = _files.Importing.Count > 1;
+        var commands = _files.Commands(State.UserId, Guid.NewGuid);
         (_running, _done, _total) = (true, 0, commands.Count);
         var progress = new Progress<int>(done =>
         {
@@ -405,17 +296,6 @@ else
         {
             Navigation.NavigateTo(AccountHref);
         }
-    }
-
-    Guid NewAccountIdOf(string number)
-    {
-        if (!_newAccountIds.TryGetValue(number, out var id))
-        {
-            id = Guid.NewGuid();
-            _newAccountIds[number] = id;
-        }
-
-        return id;
     }
 
     async Task ConfirmLeaveAsync(LocationChangingContext context)

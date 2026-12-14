@@ -275,6 +275,22 @@ both features already use.
   silently.
 - A file without a Cash Operations sheet, or without an account number, is
   a file error.
+- **Several files** (issue #257). The Investments page's Import takes up to
+  10 files at once; more is a page-level error naming the limit, and the
+  files past it are not added. Picking again adds to the list. Each file is
+  read and previewed on its own, exactly as a single file (§4.3–§4.6), with
+  its own target accounts, ticks, rates and new-account names. A file with a
+  file error (unreadable, over 5 MB, no Cash Operations, or a preview file
+  error such as a currency mismatch) is skipped and does not block the
+  others. A second file with the account number of a file already in the
+  list is the file error "This account is already in the list." and is
+  skipped, so the same rows are never imported twice; removing the first
+  lets it in. A new account fed by two files (several accounts in one
+  workbook, or a file that holds one) is created once, with the name and
+  currency of the first file that carries it. The caps of 32 accounts and 500
+  instruments count across all files, new accounts and tickers counted once;
+  past either, the limit error shows and Import stays disabled. An account's own Import action still takes one file, since
+  its rows all go to that account.
 
 ### 4.2 Rows
 
@@ -877,10 +893,16 @@ FAB per page (`adr/0033`).
   and note; the amount is quantity × price, shown and not editable. On the
   price chart they are their own marker, "Shares received".
 - **Account panel.** Name, currency (fixed after creation), broker, number.
-- **Import page.** Pick file → preview (§4.4), one section per target
-  account, each new account with its own editable name → Import. Progress counts the
-  commands handed to the local outbox; when they are all in, the page goes
-  back to Investments. What is still waiting for the server shows on the
+- **Import page.** Pick one or more files → a list with, per file, a header
+  (file name, account number and row count, a Remove button) and its preview
+  (§4.4), one section per target account, each new account with its own
+  editable name → one Import for every file without a file error. Its label
+  counts the ticked operations of all of them. The files' commands are sent
+  file after file; a new account that two files feed (the Investment Plans
+  sub-account named in the main file and its own export) is created once and
+  takes both files' rows. Progress counts the commands across all files,
+  handed to the local outbox; when they are all in, the page goes back to the
+  imported account (one file) or to Investments (several). What is still waiting for the server shows on the
   outbox chip, like any other offline write.
 
 ## 10. Sync, storage and API
