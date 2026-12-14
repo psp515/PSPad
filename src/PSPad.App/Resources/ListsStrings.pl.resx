@@ -388,7 +388,7 @@
     <value>Ukończone w tym miesiącu</value>
   </data>
   <data name="AreaProgress" xml:space="preserve">
-    <value>{0} ukończonych w tym miesiącu · {1} wciąż otwartych</value>
+    <value>Ukończone w tym miesiącu: {0} · wciąż otwarte: {1}</value>
   </data>
   <data name="SharedListsCaption" xml:space="preserve">
     <value>Listy udostępnione przez innych</value>

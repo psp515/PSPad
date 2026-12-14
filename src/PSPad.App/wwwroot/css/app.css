@@ -2529,6 +2529,25 @@ button.pspad-heatmap-cell:focus-visible {
     letter-spacing: -0.5px;
 }
 
+.pspad-areas-totals .pspad-money-hero-top {
+    align-items: flex-start;
+}
+
+@media (min-width: 960px) {
+    .pspad-areas-totals .pspad-money-hero-top {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: flex-start;
+        gap: 12px 48px;
+    }
+
+    .pspad-areas-totals .pspad-money-hero-figures {
+        column-gap: 40px;
+        padding-bottom: 6px;
+    }
+}
+
 .pspad-stats-presets {
     display: flex;
     flex-wrap: nowrap;

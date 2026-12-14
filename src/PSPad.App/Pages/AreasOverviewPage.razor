@@ -39,7 +39,7 @@ else if (_overview.Areas.Count == 0)
 else
 {
     <section class="mb-4" aria-label="@T["AllAreas"].Value">
-        <MoneyHero Label="@T["OpenTasksAllAreas"]" Text="@_overview.Total.Open.ToString()">
+        <MoneyHero Class="pspad-areas-totals" Label="@T["OpenTasksAllAreas"]" Text="@_overview.Total.Open.ToString()">
             <MoneyFigure Label="@T["FigureOverdue"]" Text="@_overview.Total.Overdue.ToString()" Negative="@(_overview.Total.Overdue > 0)" />
             <MoneyFigure Label="@T["FigureDueToday"]" Text="@_overview.Total.DueToday.ToString()" />
             <MoneyFigure Label="@T["FigureDoneThisWeek"]" Text="@_overview.Total.DoneThisWeek.ToString()" />
