@@ -357,4 +357,40 @@
   <data name="NothingOnDay" xml:space="preserve">
     <value>Nic na {0}.</value>
   </data>
+  <data name="OverviewAreas.One" xml:space="preserve">
+    <value>{0} obszar</value>
+  </data>
+  <data name="OverviewAreas.Few" xml:space="preserve">
+    <value>{0} obszary</value>
+  </data>
+  <data name="OverviewAreas.Many" xml:space="preserve">
+    <value>{0} obszarów</value>
+  </data>
+  <data name="AllAreas" xml:space="preserve">
+    <value>Wszystkie obszary</value>
+  </data>
+  <data name="OpenTasksAllAreas" xml:space="preserve">
+    <value>Otwarte zadania · wszystkie obszary</value>
+  </data>
+  <data name="FigureOpen" xml:space="preserve">
+    <value>Otwarte</value>
+  </data>
+  <data name="FigureOverdue" xml:space="preserve">
+    <value>Zaległe</value>
+  </data>
+  <data name="FigureDueToday" xml:space="preserve">
+    <value>Na dziś</value>
+  </data>
+  <data name="FigureDoneThisWeek" xml:space="preserve">
+    <value>Ukończone w tym tygodniu</value>
+  </data>
+  <data name="FigureDoneThisMonth" xml:space="preserve">
+    <value>Ukończone w tym miesiącu</value>
+  </data>
+  <data name="AreaProgress" xml:space="preserve">
+    <value>Ukończone w tym miesiącu: {0} · wciąż otwarte: {1}</value>
+  </data>
+  <data name="SharedListsCaption" xml:space="preserve">
+    <value>Listy udostępnione przez innych</value>
+  </data>
 </root>

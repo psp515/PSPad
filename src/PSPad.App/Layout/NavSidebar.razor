@@ -98,7 +98,7 @@
     <MudDivider Class="my-2" Style="flex-grow:0" />
 
     <MudNavMenu>
-        @GroupHeader(NavGroupState.Areas, S["Areas"], T["CollapseAreas"], T["ExpandAreas"], null, Areas.Count)
+        @GroupHeader(NavGroupState.Areas, S["Areas"], T["CollapseAreas"], T["ExpandAreas"], AreaLinks.Overview, Areas.Count)
         @if (Groups.IsExpanded(NavGroupState.Areas))
         {
             @if (!AreasLoaded)
