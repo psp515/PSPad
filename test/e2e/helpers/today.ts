@@ -67,9 +67,9 @@ export async function pickCalendarDay(page: Page, day: Date) {
     await (showing.getTime() > day.getTime() ? previous : next).click();
   }
   await expect(shown).toHaveText(wanted);
-  const date = day.getUTCDate();
-  const matching = calendar.getByRole('button', { name: String(date), exact: true });
-  await (date < 15 ? matching.first() : matching.last()).click();
+  const month = day.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+  const fullDate = new RegExp(`^(?=.*\\b${month}\\b)(?=.*\\b${day.getUTCDate()}\\b)(?=.*\\b${day.getUTCFullYear()}\\b)`);
+  await calendar.getByRole('button', { name: fullDate }).click();
 }
 
 export async function setTaskTime(page: Page, start: string, end?: string) {
