@@ -97,6 +97,7 @@ public class XtbParserTests
     [InlineData("Transfer", 1.0, XtbRowKind.TransferIn)]
     [InlineData("Transfer", -1.0, XtbRowKind.TransferOut)]
     [InlineData("Dividend", 1.0, XtbRowKind.Dividend)]
+    [InlineData("Dividend from foreign company on PL market", 1.0, XtbRowKind.Dividend)]
     [InlineData("Withholding tax", -1.0, XtbRowKind.Tax)]
     [InlineData("Withholding tax", 1.0, XtbRowKind.TaxRefund)]
     [InlineData("Free funds interest", 1.0, XtbRowKind.Interest)]
@@ -188,6 +189,16 @@ public class XtbParserTests
         Assert.Contains("The comment does not say how many shares.", row.Errors);
         Assert.Contains("The row has no ticker.", row.Errors);
         Assert.Equal(3, row.Errors.Count);
+    }
+
+    [Fact]
+    public void ADividendFromAForeignCompanyOnThePolishMarketIsADividend()
+    {
+        var row = Assert.Single(ParseRows(XtbSheets.Row(
+            "Dividend from foreign company on PL market", "ASB.PL", "ASB.PL", Time, 14.20, "1", "ASB.PL USD 0.35/ SHR", "IKE", null)).Rows);
+
+        Assert.Equal(XtbRowKind.Dividend, row.Kind);
+        Assert.Empty(row.Errors);
     }
 
     [Fact]
