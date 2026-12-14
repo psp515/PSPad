@@ -2275,16 +2275,19 @@ button.pspad-heatmap-cell:focus-visible {
     }
 }
 
-.pspad-budget-card {
+.pspad-budget-card,
+.pspad-area-card {
     position: relative;
     transition: border-color 120ms ease;
 }
 
-.pspad-budget-card:hover {
+.pspad-budget-card:hover,
+.pspad-area-card:hover {
     border-color: var(--mud-palette-primary);
 }
 
-.pspad-budget-card .pspad-budget-card-name::after {
+.pspad-budget-card .pspad-budget-card-name::after,
+.pspad-area-card .pspad-area-card-name::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -2296,11 +2299,13 @@ button.pspad-heatmap-cell:focus-visible {
     z-index: 1;
 }
 
-.pspad-budget-card-chevron {
+.pspad-budget-card-chevron,
+.pspad-area-card-chevron {
     color: var(--mud-palette-text-secondary);
 }
 
-.pspad-budget-card:hover .pspad-budget-card-chevron {
+.pspad-budget-card:hover .pspad-budget-card-chevron,
+.pspad-area-card:hover .pspad-area-card-chevron {
     color: var(--mud-palette-primary);
 }
 

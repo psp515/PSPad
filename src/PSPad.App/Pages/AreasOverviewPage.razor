@@ -1,0 +1,116 @@
+@page "/areas/overview"
+@attribute [Authorize]
+@using PSPad.Abstractions
+@using PSPad.App.Components
+@using PSPad.App.State
+@using PSPad.App.State.Dispatch
+@using PSPad.Module.Presentation.AreaViews
+@using PSPad.Module.Presentation.ListViews
+@using PSPad.Module.Tasks.Areas
+@using PSPad.Module.Tasks.Lists
+@using PSPad.Module.Tasks.Tasks
+@inject IDocumentStore<Area> AreaStore
+@inject IDocumentStore<TaskList> ListStore
+@inject IDocumentStore<TodoTask> TaskStore
+@inject IDocumentStore<AreaView> ViewStore
+@inject IDocumentStore<ListView> ListViewStore
+@inject AppState State
+@inject CommandSender Sender
+@inject NavigationManager Navigation
+@inject IStringLocalizer<ListsStrings> T
+@inject IStringLocalizer<SharedStrings> Shared
+@implements IDisposable
+
+<PageHeading Title="@Shared["Areas"]" Subtitle="@Subtitle" Icon="@Icons.Material.Outlined.Folder" />
+
+@if (_overview is null)
+{
+    <CardSkeleton Count="2" />
+}
+else if (_overview.Areas.Count == 0)
+{
+    <MudGrid Spacing="4">
+        <MudItem xs="12" sm="6" lg="4" xl="3">
+            <EmptyState Icon="@Icons.Material.Outlined.Folder" Message="@T["NoAreasYet"]" CreateText="@T["NewArea"]"
+                        OnCreate="@NewArea" />
+        </MudItem>
+    </MudGrid>
+}
+else
+{
+    <section class="mb-4" aria-label="@T["AllAreas"].Value">
+        <MoneyHero Label="@T["OpenTasksAllAreas"]" Text="@_overview.Total.Open.ToString()">
+            <MoneyFigure Label="@T["FigureOverdue"]" Text="@_overview.Total.Overdue.ToString()" Negative="@(_overview.Total.Overdue > 0)" />
+            <MoneyFigure Label="@T["FigureDueToday"]" Text="@_overview.Total.DueToday.ToString()" />
+            <MoneyFigure Label="@T["FigureDoneThisWeek"]" Text="@_overview.Total.DoneThisWeek.ToString()" />
+            <MoneyFigure Label="@T["FigureDoneThisMonth"]" Text="@_overview.Total.DoneThisMonth.ToString()" />
+        </MoneyHero>
+    </section>
+
+    <MudGrid Spacing="4">
+        @foreach (var figures in _overview.Areas)
+        {
+            <MudItem @key="figures.AreaId" xs="12" md="6">
+                <AreaOverviewCard Figures="@figures" />
+            </MudItem>
+        }
+    </MudGrid>
+}
+
+@code {
+    [CascadingParameter(Name = "SyncRevision")] public int SyncRevision { get; set; }
+
+    AreaOverview? _overview;
+    int _rendered = -1;
+
+    string? Subtitle
+    {
+        get
+        {
+            if (_overview is null || _overview.Areas.Count == 0)
+            {
+                return null;
+            }
+
+            var areas = _overview.Areas.Count(row => row.AreaId != SharedWithMe.AreaId);
+            return $"{T.Plural(areas, "OverviewAreas")} · {T.Plural(_overview.Total.Lists, "SummaryLists")}";
+        }
+    }
+
+    protected override void OnInitialized() => Sender.Sent += OnCommandSent;
+
+    void OnCommandSent() => InvokeAsync(async () =>
+    {
+        await ReloadAsync();
+        StateHasChanged();
+    });
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_rendered == SyncRevision)
+        {
+            return;
+        }
+
+        _rendered = SyncRevision;
+        await ReloadAsync();
+    }
+
+    async Task ReloadAsync()
+    {
+        var areas = await AreaStore.LoadAllAsync(State.UserId, CancellationToken.None);
+        var lists = await ListStore.LoadAllAsync(State.UserId, CancellationToken.None);
+        var views = await ViewStore.LoadAllAsync(State.UserId, CancellationToken.None);
+        var listViews = await ListViewStore.LoadAllAsync(State.UserId, CancellationToken.None);
+        var tasks = await TaskStore.LoadAllAsync(State.UserId, CancellationToken.None);
+        var placement = ListPlacement.For(State.UserId, areas, lists, views, listViews);
+
+        _overview = AreaOverview.For(
+            placement, areas, tasks, State.Today, LocalToday.Zone(State.TimeZone),
+            WeekDays.StartOfWeek(State.Today), T["SharedWithMe"].Value);
+    }
+
+    void NewArea() => Navigation.NavigateTo(AreaQuery.ForNew(Navigation.Uri));
+
+    public void Dispose() => Sender.Sent -= OnCommandSent;
+}

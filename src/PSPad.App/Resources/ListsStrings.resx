@@ -357,4 +357,40 @@
   <data name="NothingOnDay" xml:space="preserve">
     <value>Nothing on {0}.</value>
   </data>
+  <data name="OverviewAreas.One" xml:space="preserve">
+    <value>{0} area</value>
+  </data>
+  <data name="OverviewAreas.Few" xml:space="preserve">
+    <value>{0} areas</value>
+  </data>
+  <data name="OverviewAreas.Many" xml:space="preserve">
+    <value>{0} areas</value>
+  </data>
+  <data name="AllAreas" xml:space="preserve">
+    <value>All areas</value>
+  </data>
+  <data name="OpenTasksAllAreas" xml:space="preserve">
+    <value>Open tasks · all areas</value>
+  </data>
+  <data name="FigureOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="FigureOverdue" xml:space="preserve">
+    <value>Overdue</value>
+  </data>
+  <data name="FigureDueToday" xml:space="preserve">
+    <value>Due today</value>
+  </data>
+  <data name="FigureDoneThisWeek" xml:space="preserve">
+    <value>Done this week</value>
+  </data>
+  <data name="FigureDoneThisMonth" xml:space="preserve">
+    <value>Done this month</value>
+  </data>
+  <data name="AreaProgress" xml:space="preserve">
+    <value>{0} done this month · {1} still open</value>
+  </data>
+  <data name="SharedListsCaption" xml:space="preserve">
+    <value>Lists others shared with you</value>
+  </data>
 </root>

@@ -1,0 +1,37 @@
+@using PSPad.App.State
+@inject IStringLocalizer<ListsStrings> T
+
+<MudCard Outlined="true" Class="pspad-area-card" role="group" aria-label="@Figures.Name">
+    <MudCardContent>
+        <div class="d-flex align-center gap-3">
+            <PageIcon Icon="@Icon" />
+            <div class="d-flex flex-column flex-grow-1">
+                <MudLink Href="@AreaLinks.For(Figures.AreaId)" Typo="Typo.h6" Color="Color.Inherit" Underline="Underline.None"
+                         Class="pspad-area-card-name">@Figures.Name</MudLink>
+                <MudText Typo="Typo.caption" Class="pspad-muted">@Caption</MudText>
+            </div>
+            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Class="pspad-area-card-chevron" aria-hidden="true" />
+        </div>
+        <div class="d-flex flex-wrap gap-6 mt-3">
+            <MoneyFigure Label="@T["FigureOpen"]" Text="@Figures.Open.ToString()" />
+            <MoneyFigure Label="@T["FigureOverdue"]" Text="@Figures.Overdue.ToString()" Negative="@(Figures.Overdue > 0)" />
+            <MoneyFigure Label="@T["FigureDoneThisWeek"]" Text="@Figures.DoneThisWeek.ToString()" />
+            <MoneyFigure Label="@T["FigureDoneThisMonth"]" Text="@Figures.DoneThisMonth.ToString()" />
+        </div>
+        <MudProgressLinear Class="mt-3" Color="Color.Primary" Rounded="true" Size="Size.Medium" Min="0" Max="100"
+                           Value="@Figures.DoneShare" UserAttributes="@HiddenFromReaders" />
+        <MudText Typo="Typo.caption" Class="pspad-muted d-block mt-1">@T["AreaProgress", Figures.DoneThisMonth, Figures.Open]</MudText>
+    </MudCardContent>
+</MudCard>
+
+@code {
+    [Parameter, EditorRequired] public AreaFigures Figures { get; set; } = default!;
+
+    static readonly Dictionary<string, object> HiddenFromReaders = new() { ["aria-hidden"] = "true" };
+
+    bool IsShared => Figures.AreaId == SharedWithMe.AreaId;
+
+    string Icon => IsShared ? Icons.Material.Outlined.People : Icons.Material.Outlined.Folder;
+
+    string Caption => IsShared ? T["SharedListsCaption"].Value : T.Plural(Figures.Lists, "SummaryLists");
+}
