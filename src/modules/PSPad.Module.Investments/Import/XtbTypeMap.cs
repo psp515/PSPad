@@ -15,6 +15,7 @@ public static class XtbTypeMap
         ["Subaccount transfer"] = (XtbRowKind.TransferOut, XtbRowKind.TransferIn),
         ["Transfer"] = (XtbRowKind.TransferOut, XtbRowKind.TransferIn),
         ["Dividend"] = (XtbRowKind.Dividend, XtbRowKind.Dividend),
+        ["Dividend from foreign company on PL market"] = (XtbRowKind.Dividend, XtbRowKind.Dividend),
         ["Withholding tax"] = (XtbRowKind.Tax, XtbRowKind.TaxRefund),
         ["Free funds interest"] = (XtbRowKind.Interest, XtbRowKind.Interest),
         ["Free funds interest tax"] = (XtbRowKind.Tax, XtbRowKind.Tax),

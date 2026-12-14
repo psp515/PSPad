@@ -288,6 +288,7 @@ both features already use.
 | `Subaccount transfer` | TransferIn (+) / TransferOut (−) | type Subaccount |
 | `Transfer` | TransferIn (+) / TransferOut (−) | type CurrencyConversion |
 | `Dividend` | Dividend | |
+| `Dividend from foreign company on PL market` | Dividend | a foreign company listed on the WSE (e.g. ASB.PL); issue #258 |
 | `Withholding tax` | Tax (−) / TaxRefund (+) | a positive one is a refund ("US Dividends Reclassification") |
 | `Free funds interest` | Interest | |
 | `Free funds interest tax` | Tax | no ticker |
