@@ -21,7 +21,7 @@ public class ListsAndGoalsPolishTests
     [InlineData(0, 5, 0, 0, "5 list materiałów · brak pozycji")]
     public void TheAreaSummaryAgreesWithTheCountsInPolish(
         int taskLists, int referenceLists, int openTasks, int items, string expected) =>
-        InPolish(() => Assert.Equal(expected, PSPad.App.Components.AreaSummary.Describe(
+        InPolish(() => Assert.Equal(expected, AreaSummary.Describe(
             taskLists, referenceLists, openTasks, items,
             TestLocalizers.For<ListsStrings>(), TestLocalizers.For<TasksStrings>())));
 

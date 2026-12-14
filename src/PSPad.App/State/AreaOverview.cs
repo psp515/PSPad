@@ -5,7 +5,7 @@ using PSPad.Module.Tasks.Today;
 
 namespace PSPad.App.State;
 
-public sealed record AreaOverview(IReadOnlyList<AreaSummary> Areas, AreaSummary Total)
+public sealed record AreaOverview(IReadOnlyList<AreaFigures> Areas, AreaFigures Total)
 {
     public static AreaOverview For(
         ListPlacement placement, IReadOnlyList<Area> areas, IEnumerable<TodoTask> tasks,
@@ -32,7 +32,7 @@ public sealed record AreaOverview(IReadOnlyList<AreaSummary> Areas, AreaSummary 
                 live, entries, today, zone, weekStart, monthStart))
             .ToArray();
 
-        var total = new AreaSummary(
+        var total = new AreaFigures(
             Guid.Empty, "",
             summaries.Sum(row => row.Lists), summaries.Sum(row => row.Open),
             summaries.Sum(row => row.Overdue), summaries.Sum(row => row.DueToday),
@@ -41,7 +41,7 @@ public sealed record AreaOverview(IReadOnlyList<AreaSummary> Areas, AreaSummary 
         return new AreaOverview(summaries, total);
     }
 
-    static AreaSummary Summarise(
+    static AreaFigures Summarise(
         Guid areaId, string name, IReadOnlyList<TaskList> placed, TodoTask[] live,
         Dictionary<Guid, TodayEntry> entries, DateOnly today, TimeZoneInfo zone, DateOnly weekStart, DateOnly monthStart)
     {
@@ -52,7 +52,7 @@ public sealed record AreaOverview(IReadOnlyList<AreaSummary> Areas, AreaSummary 
         var due = inArea.Select(task => entries.GetValueOrDefault(task.Id)).OfType<TodayEntry>().ToArray();
         var doneDays = inArea.SelectMany(task => DoneDays(task, zone)).ToArray();
 
-        return new AreaSummary(
+        return new AreaFigures(
             areaId, name, taskLists.Count, open,
             due.Count(entry => entry.Overdue), due.Count(entry => !entry.Overdue),
             doneDays.Count(day => day >= weekStart && day <= today),

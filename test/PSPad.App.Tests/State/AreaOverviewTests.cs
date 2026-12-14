@@ -222,7 +222,7 @@ public class AreaOverviewTests
         return AreaOverview.For(placement, areas, tasks, Today, zone ?? Utc, WeekStart, "Shared");
     }
 
-    static AreaSummary Row(AreaOverview overview, Area area) => overview.Areas.Single(row => row.AreaId == area.Id);
+    static AreaFigures Row(AreaOverview overview, Area area) => overview.Areas.Single(row => row.AreaId == area.Id);
 
     static Guid Home(Area area) => area.Id;
 
