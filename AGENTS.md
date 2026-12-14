@@ -45,6 +45,7 @@ Later: annual plans, integrations, print domain (`adr/README.md`).
 | Habits and points | `specs/habits-points-design.md` |
 | Budget CSV import | `specs/budget-import-design.md` |
 | Stock splits | `specs/stock-splits-design.md` |
+| Areas overview page | `specs/areas-overview-design.md` |
 | Returning a purchase | `specs/budget-returns-design.md` |
 | Docs site pages, screenshots, self-host guide | `specs/docs-site-design.md` |
 | Sharing a budget | `specs/budget-sharing-design.md` |
