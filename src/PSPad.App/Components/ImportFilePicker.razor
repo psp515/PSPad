@@ -1,10 +1,20 @@
 @using Microsoft.AspNetCore.Components.Forms
 
 <div class="@($"d-flex flex-column gap-1 {Class}")">
-    <MudFileUpload T="IBrowserFile" Accept="@Accept" DragAndDrop="true" Disabled="@Disabled" FilesChanged="@PickedAsync"
-                   Class="pspad-import-drop">
-        <SelectedTemplate />
-    </MudFileUpload>
+    @if (Multiple)
+    {
+        <MudFileUpload T="IReadOnlyList<IBrowserFile>" Accept="@Accept" DragAndDrop="true" Disabled="@Disabled" MaximumFileCount="@MaxSelection"
+                       FilesChanged="@PickedManyAsync" Class="pspad-import-drop">
+            <SelectedTemplate />
+        </MudFileUpload>
+    }
+    else
+    {
+        <MudFileUpload T="IBrowserFile" Accept="@Accept" DragAndDrop="true" Disabled="@Disabled" FilesChanged="@PickedAsync"
+                       Class="pspad-import-drop">
+            <SelectedTemplate />
+        </MudFileUpload>
+    }
     @if (FileName is not null)
     {
         <MudText Typo="Typo.caption" Class="pspad-muted">@FileName</MudText>
@@ -18,6 +28,8 @@
 @code {
     public const long MaxBytes = 2 * 1024 * 1024;
 
+    const int MaxSelection = 1000;
+
     [Parameter] public string Accept { get; set; } = ".csv,text/csv";
 
     [Parameter] public long Limit { get; set; } = MaxBytes;
@@ -30,7 +42,13 @@
 
     [Parameter] public bool Disabled { get; set; }
 
+    [Parameter] public bool Multiple { get; set; }
+
     [Parameter] public EventCallback<(string Name, byte[]? Bytes)> OnPicked { get; set; }
+
+    [Parameter] public int Room { get; set; } = int.MaxValue;
+
+    [Parameter] public EventCallback<(IReadOnlyList<(string Name, byte[]? Bytes)> Files, int Refused)> OnPickedMany { get; set; }
 
     async Task PickedAsync(IBrowserFile? file)
     {
@@ -39,15 +57,36 @@
             return;
         }
 
+        await OnPicked.InvokeAsync(await ReadAsync(file));
+    }
+
+    async Task PickedManyAsync(IReadOnlyList<IBrowserFile>? files)
+    {
+        if (files is null || files.Count == 0)
+        {
+            return;
+        }
+
+        var taken = files.Take(Math.Max(Room, 0)).ToList();
+        var read = new List<(string Name, byte[]? Bytes)>(taken.Count);
+        foreach (var file in taken)
+        {
+            read.Add(await ReadAsync(file));
+        }
+
+        await OnPickedMany.InvokeAsync((read, files.Count - taken.Count));
+    }
+
+    async Task<(string Name, byte[]? Bytes)> ReadAsync(IBrowserFile file)
+    {
         if (file.Size > Limit)
         {
-            await OnPicked.InvokeAsync((file.Name, null));
-            return;
+            return (file.Name, null);
         }
 
         using var stream = file.OpenReadStream(Limit);
         using var buffer = new MemoryStream();
         await stream.CopyToAsync(buffer);
-        await OnPicked.InvokeAsync((file.Name, buffer.ToArray()));
+        return (file.Name, buffer.ToArray());
     }
 }

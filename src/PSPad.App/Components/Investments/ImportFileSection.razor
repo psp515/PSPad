@@ -1,0 +1,144 @@
+@using PSPad.App.Sync
+@using PSPad.Module.Investments.Import
+@inject IConnectivity Connectivity
+@inject IStringLocalizer<InvestmentImportStrings> T
+
+<MudPaper Outlined="true" Class="pa-4 mb-4">
+    <div class="d-flex align-center justify-space-between gap-2 mb-2">
+        <div class="d-flex flex-column">
+            <MudText Typo="Typo.subtitle1">@File.Name</MudText>
+            @if (File.File is { } read)
+            {
+                <MudText Typo="Typo.caption" Class="pspad-muted">@T["FileSummary", read.AccountNumber, read.Rows.Count]</MudText>
+            }
+        </div>
+        <MudIconButton Icon="@Icons.Material.Outlined.Close" Size="Size.Small" Disabled="@Running" OnClick="@OnRemove"
+                       aria-label="@T["RemoveFile", File.Name].Value" />
+    </div>
+
+    @if (FileError is not null)
+    {
+        <MudAlert Severity="Severity.Error" Class="pspad-import-file-error">@FileError</MudAlert>
+    }
+    else if (File.Preview is { } preview)
+    {
+        @if (preview.Accounts[0].FileError is { } fileError)
+        {
+            <MudAlert Severity="Severity.Error" Class="mb-3 pspad-import-file-error">@fileError</MudAlert>
+        }
+        @if (preview.LimitError is not null)
+        {
+            <MudAlert Severity="Severity.Warning" Class="mb-3 pspad-import-limit">@preview.LimitError</MudAlert>
+        }
+        @if (File.Waiting > 0)
+        {
+            <MudAlert Severity="Severity.Info" Class="mb-3 pspad-import-rates">
+                @RatesMessage
+                @if (!File.Fetching)
+                {
+                    <MudButton Variant="Variant.Text" Size="Size.Small" OnClick="@OnRetryRates">@T["RetryRates"]</MudButton>
+                }
+            </MudAlert>
+        }
+
+        <ImportErrorList Rows="@preview.Rows" />
+
+        <div class="d-flex flex-wrap gap-2 mb-3 pspad-import-chips">
+            <MudChip T="string" Size="Size.Small" Color="Color.Primary">@T["ChipToImport", Count(ImportRowStatus.ToImport)]</MudChip>
+            <MudChip T="string" Size="Size.Small">@T["ChipAlready", Count(ImportRowStatus.AlreadyImported)]</MudChip>
+            <MudChip T="string" Size="Size.Small">@T["ChipDeleted", Count(ImportRowStatus.DeletedEarlier)]</MudChip>
+            <MudChip T="string" Size="Size.Small" Color="Color.Error">@T["ChipErrors", Count(ImportRowStatus.Error)]</MudChip>
+            @if (File.Waiting > 0)
+            {
+                <MudChip T="string" Size="Size.Small">@T["ChipWaiting", File.Waiting]</MudChip>
+            }
+            <MudChip T="string" Size="Size.Small">@T["ChipNewInstruments", preview.NewTickers.Count]</MudChip>
+            @foreach (var kind in KindCounts)
+            {
+                <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">@T["Kind" + kind.Kind] · @kind.Count</MudChip>
+            }
+        </div>
+
+        @if (preview.NewTickers.Count > 0)
+        {
+            <MudText Typo="Typo.caption" Class="pspad-muted d-block">@T["NewInstruments"]</MudText>
+            <div class="d-flex flex-wrap gap-1 mb-2 pspad-import-new-instruments">
+                @foreach (var ticker in preview.NewTickers)
+                {
+                    <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ma-0" Text="@ticker" />
+                }
+            </div>
+        }
+
+        <ImportOpenPositions Differences="@preview.OpenPositionDifferences" />
+
+        <MudSwitch T="bool" Value="@File.ErrorsOnly" ValueChanged="@(value => File.ErrorsOnly = value)" Color="Color.Primary"
+                   Label="@T["ErrorsOnly"]" Class="pspad-import-errors-only" />
+        @for (var index = 0; index < preview.Accounts.Count; index++)
+        {
+            var target = preview.Accounts[index];
+            var first = index == 0;
+            var currencyFixed = target.DetectedCurrency is not null || !first && (preview.Accounts[0].Account is not null || preview.Accounts[0].Rows.Count > 0);
+            if (target.Rows.Count == 0)
+            {
+                continue;
+            }
+
+            <div class="pspad-import-section mb-4" @key="target.AccountNumber">
+                @if (target.NewAccount is { } proposal)
+                {
+                    <ImportNewAccount AccountNumber="@target.AccountNumber" Name="@File.NameOf(proposal)"
+                                      NameChanged="@(value => RenameAsync(proposal, value))"
+                                      Currency="@target.Currency" CurrencyChanged="@OnCurrency" CurrencyFixed="@currencyFixed"
+                                      CurrencyDetected="@(target.DetectedCurrency is not null)" />
+                }
+                else if (preview.Accounts.Count(other => other.Rows.Count > 0) > 1)
+                {
+                    <MudText Typo="Typo.subtitle1" Class="mb-1 pspad-import-section-title">
+                        @(target.Account is { } account ? T["SectionExisting", account.Name, target.AccountNumber] : T["SectionNew", target.AccountNumber])
+                    </MudText>
+                }
+                @if (target.FileError is not null && !first)
+                {
+                    <MudAlert Severity="Severity.Error" Class="mb-2 pspad-import-file-error">@target.FileError</MudAlert>
+                }
+                <MudText Typo="Typo.caption" Class="pspad-muted d-block mb-1">@T["SectionRows", target.Rows.Count]</MudText>
+                <ImportRowsTable Rows="@Shown(target)" OnToggle="@OnToggle" />
+            </div>
+        }
+    }
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public ImportFileState File { get; set; } = default!;
+
+    [Parameter] public string? FileError { get; set; }
+
+    [Parameter] public bool Running { get; set; }
+
+    [Parameter] public EventCallback OnRemove { get; set; }
+
+    [Parameter] public EventCallback<ImportRowPreview> OnToggle { get; set; }
+
+    [Parameter] public EventCallback<string?> OnCurrency { get; set; }
+
+    [Parameter] public EventCallback OnRetryRates { get; set; }
+
+    [Parameter] public EventCallback OnChanged { get; set; }
+
+    string RatesMessage => !Connectivity.IsOnline ? T["NoRateConnection"] : File.Fetching ? T["RatesLoading"] : T["RatesMissing"];
+
+    int Count(ImportRowStatus status) => File.Preview!.Rows.Count(row => row.Status == status);
+
+    IEnumerable<(XtbRowKind Kind, int Count)> KindCounts => File.Preview!.Rows
+        .Where(row => row is { Ticked: true, Row.Kind: not null })
+        .GroupBy(row => row.Row.Kind!.Value).OrderBy(group => group.Key).Select(group => (group.Key, group.Count()));
+
+    IReadOnlyList<ImportRowPreview> Shown(ImportAccountPreview section) => [.. ImportRowFilter.Visible(section.Rows, File.ErrorsOnly)];
+
+    async Task RenameAsync(NewAccountProposal proposal, string value)
+    {
+        File.Names[proposal.AccountNumber] = value;
+        await OnChanged.InvokeAsync();
+    }
+}

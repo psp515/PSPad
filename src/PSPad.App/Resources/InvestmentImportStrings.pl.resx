@@ -171,9 +171,6 @@
   <data name="RetryRates" xml:space="preserve">
     <value>Spróbuj ponownie</value>
   </data>
-  <data name="ChooseAnother" xml:space="preserve">
-    <value>Wybierz inny plik</value>
-  </data>
   <data name="FileSummary" xml:space="preserve">
     <value>Konto {0} · wierszy: {1}</value>
   </data>
@@ -257,5 +254,17 @@
   </data>
   <data name="PositionNumber" xml:space="preserve">
     <value>Pozycja {0}</value>
+  </data>
+  <data name="ImportDropHintSeveral" xml:space="preserve">
+    <value>Wybierz jeden lub kilka eksportów .xlsx z XTB (do {0} plików, każdy do 5 MB). Pliki są czytane na tym urządzeniu.</value>
+  </data>
+  <data name="TooManyFiles" xml:space="preserve">
+    <value>Naraz można zaimportować najwyżej {0} plików.</value>
+  </data>
+  <data name="AccountAlreadyListed" xml:space="preserve">
+    <value>To konto jest już na liście.</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>Usuń {0}</value>
   </data>
 </root>
