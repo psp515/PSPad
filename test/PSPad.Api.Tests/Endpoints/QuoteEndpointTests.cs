@@ -52,6 +52,103 @@ public class QuoteEndpointTests(MongoFixture fixture)
     }
 
     [Fact]
+    public async Task ItReturnsTheSplitsYahooReports()
+    {
+        var ct = global::Xunit.TestContext.Current.CancellationToken;
+        var yahoo = new StubYahooHandler(_ => StubYahooHandler.ChartWithSplits(
+            "USD", -14400, [(Monday, 10.0m, 1.0m)], (Monday, 10.5m), (Tuesday, 11m)));
+        await using var factory = FactoryWith(yahoo);
+        var symbol = NewSymbol();
+
+        var series = await factory.ClientFor(Guid.NewGuid().ToString()).GetFromJsonAsync<QuoteSeriesView>(Url(symbol), ct);
+
+        Assert.Equal([new QuoteSplitView(new DateOnly(2026, 10, 26), 10, 1)], series!.Splits);
+        Assert.Contains("events=div,split", yahoo.Requests[0].Query);
+    }
+
+    [Fact]
+    public async Task ASplitServedFromTheCacheKeepsItsRatio()
+    {
+        var ct = global::Xunit.TestContext.Current.CancellationToken;
+        var yahoo = new StubYahooHandler(_ => StubYahooHandler.ChartWithSplits(
+            "USD", 0, [(Monday, 1m, 10m)], (Monday, 10.5m)));
+        await using var factory = FactoryWith(yahoo);
+        var client = factory.ClientFor(Guid.NewGuid().ToString());
+        var symbol = NewSymbol();
+
+        await client.GetFromJsonAsync<QuoteSeriesView>(Url(symbol), ct);
+        var again = await client.GetFromJsonAsync<QuoteSeriesView>(Url(symbol), ct);
+
+        Assert.Single(yahoo.Requests);
+        Assert.Equal([new QuoteSplitView(new DateOnly(2026, 10, 26), 1, 10)], again!.Splits);
+    }
+
+    [Theory]
+    [InlineData(1.5, 1)]
+    [InlineData(2, 0)]
+    [InlineData(0, 1)]
+    [InlineData(-2, 1)]
+    public async Task ASplitWithoutPositiveWholeNumbersIsSkipped(double numerator, double denominator)
+    {
+        var ct = global::Xunit.TestContext.Current.CancellationToken;
+        await using var factory = FactoryWith(new StubYahooHandler(_ => StubYahooHandler.ChartWithSplits(
+            "USD", 0, [(Monday, (decimal)numerator, (decimal)denominator)], (Monday, 10.5m))));
+
+        var series = await factory.ClientFor(Guid.NewGuid().ToString()).GetFromJsonAsync<QuoteSeriesView>(Url(NewSymbol()), ct);
+
+        Assert.Empty(series!.Splits);
+    }
+
+    [Fact]
+    public async Task ACachedCopyWithoutSplitsIsRefetchedOnceEvenWhenFresh()
+    {
+        var ct = global::Xunit.TestContext.Current.CancellationToken;
+        var yahoo = new StubYahooHandler(_ => StubYahooHandler.ChartWithSplits(
+            "USD", 0, [(Monday, 4m, 1m)], (Monday, 10.5m)));
+        await using var factory = FactoryWith(yahoo);
+        var client = factory.ClientFor(Guid.NewGuid().ToString());
+        var symbol = NewSymbol();
+        var context = factory.Services.GetRequiredService<PSPad.Infrastructure.Mongo.MongoContext>();
+        await context.Collection<QuoteDocument>("quotes").InsertOneAsync(new QuoteDocument
+        {
+            Id = symbol.ToUpperInvariant(),
+            Currency = "USD",
+            From = new DateOnly(2026, 10, 1),
+            Closes = [new QuoteCloseDocument { Date = new DateOnly(2026, 10, 26), Close = 9m }],
+            FetchedAt = new DateTime(2026, 10, 30, 9, 0, 0, DateTimeKind.Utc)
+        }, cancellationToken: ct);
+
+        var first = await client.GetFromJsonAsync<QuoteSeriesView>(Url(symbol), ct);
+        await client.GetFromJsonAsync<QuoteSeriesView>(Url(symbol), ct);
+
+        Assert.Single(yahoo.Requests);
+        Assert.Equal([new QuoteSplitView(new DateOnly(2026, 10, 26), 4, 1)], first!.Splits);
+    }
+
+    [Fact]
+    public async Task AStaleFallbackStillServesACopyWithoutSplits()
+    {
+        var ct = global::Xunit.TestContext.Current.CancellationToken;
+        await using var factory = FactoryWith(new StubYahooHandler(_ => new HttpResponseMessage(HttpStatusCode.TooManyRequests)));
+        var symbol = NewSymbol();
+        var context = factory.Services.GetRequiredService<PSPad.Infrastructure.Mongo.MongoContext>();
+        await context.Collection<QuoteDocument>("quotes").InsertOneAsync(new QuoteDocument
+        {
+            Id = symbol.ToUpperInvariant(),
+            Currency = "USD",
+            From = new DateOnly(2026, 10, 1),
+            Closes = [new QuoteCloseDocument { Date = new DateOnly(2026, 10, 26), Close = 9m }],
+            FetchedAt = new DateTime(2026, 10, 30, 9, 0, 0, DateTimeKind.Utc)
+        }, cancellationToken: ct);
+
+        var series = await factory.ClientFor(Guid.NewGuid().ToString()).GetFromJsonAsync<QuoteSeriesView>(Url(symbol), ct);
+
+        Assert.True(series!.Stale);
+        Assert.Empty(series.Splits);
+        Assert.Equal(9m, series.Closes[0].Close);
+    }
+
+    [Fact]
     public async Task ASecondCallTheSameDayIsServedFromTheCache()
     {
         var ct = global::Xunit.TestContext.Current.CancellationToken;

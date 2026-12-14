@@ -165,8 +165,10 @@
         _accounts = [.. await Accounts.LoadAllAsync(State.UserId, CancellationToken.None)];
         _rows.AddRange(InvestmentLinkAccounts.Select(_accounts, State.UserId, _state.Links, Refresh));
 
-        _operations = [.. (await OperationStore.LoadAllAsync(State.UserId, CancellationToken.None)).Where(operation => !operation.Deleted)];
         _instruments = [.. (await InstrumentStore.LoadAllAsync(State.UserId, CancellationToken.None)).Where(instrument => !instrument.Deleted)];
+        _operations = SplitAdjustment.Apply(
+            (await OperationStore.LoadAllAsync(State.UserId, CancellationToken.None)).Where(operation => !operation.Deleted),
+            _instruments, Zone);
 
         await ValueAsync(generation, refresh: true);
     }

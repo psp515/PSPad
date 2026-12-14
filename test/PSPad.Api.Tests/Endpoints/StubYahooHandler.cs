@@ -8,6 +8,10 @@ public sealed class StubYahooHandler(Func<HttpRequestMessage, HttpResponseMessag
     public List<Uri> Requests { get; } = [];
 
     public static HttpResponseMessage Chart(string currency, int gmtoffset, params (long Ts, decimal? Close)[] closes) =>
+        ChartWithSplits(currency, gmtoffset, [], closes);
+
+    public static HttpResponseMessage ChartWithSplits(
+        string currency, int gmtoffset, (long Date, decimal Numerator, decimal Denominator)[] splits, params (long Ts, decimal? Close)[] closes) =>
         new(HttpStatusCode.OK)
         {
             Content = JsonContent.Create(new
@@ -24,6 +28,12 @@ public sealed class StubYahooHandler(Func<HttpRequestMessage, HttpResponseMessag
                                 gmtoffset,
                                 regularMarketPrice = closes.Last(close => close.Close is not null).Close,
                                 regularMarketTime = closes.Last().Ts
+                            },
+                            events = new
+                            {
+                                splits = splits.ToDictionary(
+                                    split => split.Date.ToString(),
+                                    split => (object)new { date = split.Date, numerator = split.Numerator, denominator = split.Denominator })
                             },
                             timestamp = closes.Select(close => close.Ts),
                             indicators = new { quote = new[] { new { close = closes.Select(close => close.Close) } } }

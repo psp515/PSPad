@@ -2,6 +2,7 @@ using System.Globalization;
 using PSPad.Abstractions;
 using PSPad.Module.Investments.Accounts;
 using PSPad.Module.Investments.Import;
+using PSPad.Module.Investments.Instruments;
 using PSPad.Module.Investments.Operations;
 using PSPad.Module.Investments.Portfolio;
 
@@ -46,9 +47,10 @@ internal static class Imports
         XtbFile file, InvestmentAccount? target = null, IReadOnlyList<InvestmentAccount>? accounts = null,
         IReadOnlyList<InvestmentOperation>? operations = null, InvestmentPortfolio? portfolio = null,
         string currency = "PLN", IReadOnlyDictionary<ImportRateKey, (decimal Rate, DateOnly RateDate)>? rates = null,
-        IReadOnlySet<int>? unticked = null, IReadOnlySet<int>? tickedDeleted = null) =>
+        IReadOnlySet<int>? unticked = null, IReadOnlySet<int>? tickedDeleted = null,
+        IReadOnlyList<Instrument>? instruments = null) =>
         InvestmentImportPreviewer.Preview(file, target, accounts ?? (target is null ? [] : [target]), operations ?? [],
-            portfolio, currency, Warsaw, rates ?? NoRates, unticked ?? new HashSet<int>(),
+            instruments ?? [], portfolio, currency, Warsaw, rates ?? NoRates, unticked ?? new HashSet<int>(),
             tickedDeleted ?? new HashSet<int>());
 
     public static readonly IReadOnlyDictionary<ImportRateKey, (decimal Rate, DateOnly RateDate)> NoRates =

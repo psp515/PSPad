@@ -1,5 +1,6 @@
 using PSPad.App.State.Investments;
 using PSPad.Module.Investments.Accounts;
+using PSPad.Module.Investments.Instruments;
 using PSPad.Module.Investments.Reading;
 using PSPad.TestInfrastructure;
 using static PSPad.App.Tests.State.Investments.Investing;
@@ -268,5 +269,50 @@ public class InvestmentQueryTests
         var overview = await Query().LoadAsync(Owner, Today, Utc, true, false, TestContext.Current.CancellationToken);
 
         Assert.Equal(new ValuePoint(First, 400m, 400m), overview.ValueInPln[0]);
+    }
+
+    async Task<Guid> SplitHoldingAsync()
+    {
+        var account = AnAccount("IKE", "PLN");
+        var instrument = AnInstrument("SNDK.US", "Sandisk");
+        instrument.ApplyAll(Instrument.Decide(instrument,
+            new RecordSplit(Guid.NewGuid(), Owner, "SNDK.US", First.AddDays(10), 10, 1), Now));
+        await _replica.SaveAsync(account);
+        await _replica.SaveAsync(instrument);
+        await _replica.SaveAsync(Deposit(account, 200m, First));
+        await _replica.SaveAsync(Buy(account, "SNDK.US", 0.1m, 1_000m, 100m, First.AddDays(1)));
+        await _replica.SaveAsync(Buy(account, "SNDK.US", 0.5m, 95m, 47.5m, First.AddDays(12)));
+        _quotes.PricesByTicker["SNDK.US"] = new PriceHistory("SNDK", "PLN", [new DailyClose(Today.AddDays(-1), 100m)]);
+        return account.Id;
+    }
+
+    [Fact]
+    public async Task FiguresAreReadInPostSplitSharesWhileOperationsStayAsRecorded()
+    {
+        var account = await SplitHoldingAsync();
+
+        var overview = await Query().LoadAsync(Owner, Today, Utc, true, false, TestContext.Current.CancellationToken);
+
+        var position = Assert.Single(overview.Figures[account].Positions);
+        Assert.Equal(1.5m, position.Quantity);
+        Assert.Equal(150m, position.Value);
+        Assert.Equal(202.5m, overview.Portfolio.ValuePln);
+        Assert.Equal(202.5m, overview.ValueInPln[^1].Value);
+        Assert.Equal(202.5m, overview.ValueOf(account)[^1].Value);
+        Assert.Contains(overview.Operations, operation => operation.Quantity == 0.1m);
+        Assert.Contains(overview.OperationsOf(account), operation => operation.Quantity == 0.1m);
+        Assert.Contains(overview.Adjusted, operation => operation.Quantity == 1m);
+        Assert.Contains(overview.AdjustedOf(account), operation => operation.Quantity == 1m);
+    }
+
+    [Fact]
+    public async Task AFiguresOnlyLoadValuesAnAccountInPostSplitShares()
+    {
+        var account = await SplitHoldingAsync();
+
+        var overview = await Query().FiguresAsync(Owner, Today, Utc, TestContext.Current.CancellationToken);
+
+        Assert.Equal(1.5m, Assert.Single(overview.Figures[account].Positions).Quantity);
+        Assert.Equal(202.5m, overview.ValueOf(account)[^1].Value);
     }
 }

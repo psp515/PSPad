@@ -13,7 +13,7 @@ public sealed class YahooQuoteClient(HttpClient http, IClock clock)
         var period1 = new DateTimeOffset(from.ToDateTime(TimeOnly.MinValue), TimeSpan.Zero).ToUnixTimeSeconds();
         var period2 = clock.UtcNow.ToUnixTimeSeconds();
         var path = string.Create(CultureInfo.InvariantCulture,
-            $"v8/finance/chart/{Uri.EscapeDataString(symbol)}?period1={period1}&period2={period2}&interval=1d&events=div");
+            $"v8/finance/chart/{Uri.EscapeDataString(symbol)}?period1={period1}&period2={period2}&interval=1d&events=div,split");
 
         try
         {
@@ -38,6 +38,43 @@ public sealed class YahooQuoteClient(HttpClient http, IClock clock)
         {
             throw new QuoteUnavailableException("Yahoo could not be reached.", exception);
         }
+    }
+
+    static List<QuoteSplitView> SplitsOf(JsonElement result, long offset)
+    {
+        var splits = new List<QuoteSplitView>();
+
+        if (!result.TryGetProperty("events", out var events) || events.ValueKind != JsonValueKind.Object
+            || !events.TryGetProperty("splits", out var entries) || entries.ValueKind != JsonValueKind.Object)
+        {
+            return splits;
+        }
+
+        foreach (var entry in entries.EnumerateObject())
+        {
+            var split = entry.Value;
+
+            if (split.ValueKind == JsonValueKind.Object
+                && split.TryGetProperty("date", out var date) && date.ValueKind == JsonValueKind.Number && date.TryGetInt64(out var stamp)
+                && WholeRatioPart(split, "numerator") is { } numerator
+                && WholeRatioPart(split, "denominator") is { } denominator)
+            {
+                var day = DateOnly.FromDateTime(DateTimeOffset.FromUnixTimeSeconds(stamp + offset).UtcDateTime);
+                splits.Add(new QuoteSplitView(day, numerator, denominator));
+            }
+        }
+
+        return [.. splits.OrderBy(split => split.On)];
+    }
+
+    static int? WholeRatioPart(JsonElement split, string name)
+    {
+        if (!split.TryGetProperty(name, out var value) || value.ValueKind != JsonValueKind.Number || !value.TryGetDecimal(out var number))
+        {
+            return null;
+        }
+
+        return number > 0 && number == decimal.Truncate(number) && number <= int.MaxValue ? (int)number : null;
     }
 
     static YahooChart? Parse(JsonElement root)
@@ -97,6 +134,6 @@ public sealed class YahooQuoteClient(HttpClient http, IClock clock)
             latest = new QuoteLatestView(DateTimeOffset.FromUnixTimeSeconds(time.GetInt64()), price.GetDecimal());
         }
 
-        return new YahooChart(currency, closes, latest);
+        return new YahooChart(currency, closes, latest) { Splits = SplitsOf(result, offset) };
     }
 }

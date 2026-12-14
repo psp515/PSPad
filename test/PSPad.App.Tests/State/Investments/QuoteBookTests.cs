@@ -1,5 +1,6 @@
 using PSPad.App.State.Investments;
 using PSPad.Contracts;
+using PSPad.Module.Investments.Instruments;
 using PSPad.Module.Investments.Reading;
 using PSPad.TestInfrastructure;
 
@@ -30,6 +31,16 @@ public class QuoteBookTests
 
         Assert.Empty(_source.QuotesAsked);
         Assert.Equal(10m, prices["AAPL"].Closes[0].Close);
+    }
+
+    [Fact]
+    public async Task SplitsFromTheSeriesReachThePriceHistory()
+    {
+        _source.Series["AAPL.US"] = Series("AAPL.US", Now) with { Splits = [new QuoteSplitView(new DateOnly(2026, 6, 10), 10, 1)] };
+
+        var prices = await Book().PricesAsync(One(), From, false, true, TestContext.Current.CancellationToken);
+
+        Assert.Equal([new StockSplit(new DateOnly(2026, 6, 10), 10, 1)], prices["AAPL"].Splits);
     }
 
     [Fact]

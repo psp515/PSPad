@@ -47,6 +47,8 @@ public sealed class QuoteCache(MongoContext context, YahooQuoteClient yahoo, ICl
             Closes = chart.Closes.Select(close => new QuoteCloseDocument { Date = close.Date, Close = close.Close }).ToList(),
             LatestAt = chart.Latest?.At.UtcDateTime,
             LatestPrice = chart.Latest?.Price,
+            Splits = chart.Splits.Select(split => new QuoteSplitDocument { On = split.On, Numerator = split.Numerator, Denominator = split.Denominator }).ToList(),
+            WithSplits = true,
             FetchedAt = now.UtcDateTime
         };
 
@@ -60,7 +62,8 @@ public sealed class QuoteCache(MongoContext context, YahooQuoteClient yahoo, ICl
     {
         var fetchedAt = new DateTimeOffset(DateTime.SpecifyKind(cached.FetchedAt, DateTimeKind.Utc));
 
-        return from >= cached.From
+        return cached.WithSplits
+            && from >= cached.From
             && DateOnly.FromDateTime(fetchedAt.UtcDateTime) == DateOnly.FromDateTime(now.UtcDateTime)
             && !(refresh && now - fetchedAt > RefreshGrace);
     }
@@ -74,5 +77,8 @@ public sealed class QuoteCache(MongoContext context, YahooQuoteClient yahoo, ICl
                 ? new QuoteLatestView(new DateTimeOffset(DateTime.SpecifyKind(at, DateTimeKind.Utc)), price)
                 : null,
             new DateTimeOffset(DateTime.SpecifyKind(document.FetchedAt, DateTimeKind.Utc)),
-            stale);
+            stale)
+        {
+            Splits = [.. document.Splits.OrderBy(split => split.On).Select(split => new QuoteSplitView(split.On, split.Numerator, split.Denominator))]
+        };
 }

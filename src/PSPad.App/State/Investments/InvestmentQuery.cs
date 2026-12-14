@@ -122,7 +122,8 @@ public sealed class InvestmentQuery(IReplica replica, IInvestmentQuotes quotes)
             .ToList();
         var fx = await quotes.FxAsync(currencies, from.AddDays(-InvestmentImportRates.LeadDays), today, online, ct);
 
-        var byAccount = operations.ToLookup(operation => operation.AccountId);
+        var adjusted = SplitAdjustment.Apply(operations, all, zone);
+        var byAccount = adjusted.ToLookup(operation => operation.AccountId);
         var moves = InternalTransfers.Among(
             accounts.Select(account => (account, (IReadOnlyList<InvestmentOperation>)[.. byAccount[account.Id]])));
         var figures = accounts.ToDictionary(account => account.Id,
@@ -143,6 +144,7 @@ public sealed class InvestmentQuery(IReplica replica, IInvestmentQuotes quotes)
         return new InvestmentOverview(today, from, zone, accounts, operations, instruments, prices, fx, figures, values, portfolio, inPln)
         {
             DisplayCurrency = displayCurrency,
+            Adjusted = adjusted,
         };
     }
 

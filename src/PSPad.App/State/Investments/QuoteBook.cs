@@ -1,5 +1,6 @@
 using PSPad.App.Api;
 using PSPad.Contracts;
+using PSPad.Module.Investments.Instruments;
 using PSPad.Module.Investments.Reading;
 
 namespace PSPad.App.State.Investments;
@@ -48,7 +49,10 @@ public sealed class QuoteBook(IQuoteSource source, IQuoteStore store, TimeProvid
                 group =>
                 {
                     var view = bySymbol[group.First().Symbol];
-                    return new PriceHistory(view.Symbol, view.Currency, WithLatest(view));
+                    return new PriceHistory(view.Symbol, view.Currency, WithLatest(view))
+                    {
+                        Splits = [.. view.Splits.Select(split => new StockSplit(split.On, split.Numerator, split.Denominator))]
+                    };
                 },
                 StringComparer.Ordinal);
     }

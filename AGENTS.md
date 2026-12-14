@@ -44,6 +44,7 @@ Later: annual plans, integrations, print domain (`adr/README.md`).
 | Budgets, expenses, balances, NBP rates | `specs/money-design.md` |
 | Habits and points | `specs/habits-points-design.md` |
 | Budget CSV import | `specs/budget-import-design.md` |
+| Stock splits | `specs/stock-splits-design.md` |
 | Returning a purchase | `specs/budget-returns-design.md` |
 | Docs site pages, screenshots, self-host guide | `specs/docs-site-design.md` |
 | Sharing a budget | `specs/budget-sharing-design.md` |
@@ -76,6 +77,7 @@ Spec vs ADR disagree: ADR wins. Spec vs code disagree: say so, follow neither si
 | 13 | Public snapshots, server-only module | 0056, 0064 |
 | 14 | Money: WASM-safe module, budgets as containers, rate frozen per amount; `Money` and `Currencies` live in Abstractions; investment PLN totals use the PLN actually spent on a currency; a return is an expense entry linked to its purchase | 0059, 0083, 0087, 0091 |
 | 15 | Containers non-root on exact-version-tagged images; central package versions; Dependabot weekly | 0071 |
+| 16 | Stock splits live on the instrument; operations are adjusted when read, never rewritten | 0096 |
 | 16 | Language on `User`, `.resx` per feature, culture-driven formats; Keycloak untouched | 0075 |
 | 17 | Open clients get a data-free sync nudge over SSE, fanned out from commit | 0076 |
 | 18 | End-to-end: Playwright in `test/e2e/` drives the compose stack in Chromium, one Keycloak user per test | 0077 |

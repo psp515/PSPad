@@ -462,4 +462,43 @@
   <data name="ExchangeSoldOther" xml:space="preserve">
     <value>{0} na inną walutę</value>
   </data>
+  <data name="SplitNotApplied" xml:space="preserve">
+    <value>Podział {0} za {1} z {2} nie jest uwzględniony</value>
+  </data>
+  <data name="ApplySplit" xml:space="preserve">
+    <value>Zastosuj</value>
+  </data>
+  <data name="DismissSplit" xml:space="preserve">
+    <value>Odrzuć</value>
+  </data>
+  <data name="RecordSplit" xml:space="preserve">
+    <value>Zapisz podział</value>
+  </data>
+  <data name="SplitDate" xml:space="preserve">
+    <value>Data podziału</value>
+  </data>
+  <data name="NewShares" xml:space="preserve">
+    <value>Nowe akcje</value>
+  </data>
+  <data name="OldShares" xml:space="preserve">
+    <value>Stare akcje</value>
+  </data>
+  <data name="SplitPreview" xml:space="preserve">
+    <value>{0} @ {1} → {2} @ {3}, koszt bez zmian</value>
+  </data>
+  <data name="SplitsCaption" xml:space="preserve">
+    <value>Podziały:</value>
+  </data>
+  <data name="SplitChip" xml:space="preserve">
+    <value>{0} za {1} · {2}</value>
+  </data>
+  <data name="RemoveSplit" xml:space="preserve">
+    <value>Usuń podział</value>
+  </data>
+  <data name="RemoveSplitConfirm" xml:space="preserve">
+    <value>Usunąć podział {0} za {1} z {2}? {3} wróci do liczb sprzed niego.</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
 </root>

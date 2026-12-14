@@ -462,4 +462,43 @@
   <data name="ExchangeSoldOther" xml:space="preserve">
     <value>{0} to another currency</value>
   </data>
+  <data name="SplitNotApplied" xml:space="preserve">
+    <value>Split {0} for {1} on {2} not applied</value>
+  </data>
+  <data name="ApplySplit" xml:space="preserve">
+    <value>Apply</value>
+  </data>
+  <data name="DismissSplit" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="RecordSplit" xml:space="preserve">
+    <value>Record split</value>
+  </data>
+  <data name="SplitDate" xml:space="preserve">
+    <value>Split date</value>
+  </data>
+  <data name="NewShares" xml:space="preserve">
+    <value>New shares</value>
+  </data>
+  <data name="OldShares" xml:space="preserve">
+    <value>Old shares</value>
+  </data>
+  <data name="SplitPreview" xml:space="preserve">
+    <value>{0} @ {1} → {2} @ {3}, cost unchanged</value>
+  </data>
+  <data name="SplitsCaption" xml:space="preserve">
+    <value>Splits:</value>
+  </data>
+  <data name="SplitChip" xml:space="preserve">
+    <value>{0} for {1} · {2}</value>
+  </data>
+  <data name="RemoveSplit" xml:space="preserve">
+    <value>Remove split</value>
+  </data>
+  <data name="RemoveSplitConfirm" xml:space="preserve">
+    <value>Remove split {0} for {1} on {2}? {3} goes back to the figures before it.</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
 </root>

@@ -9,6 +9,7 @@
 @using PSPad.App.Sync
 @using PSPad.Module.Investments.Accounts
 @using PSPad.Module.Investments.Import
+@using PSPad.Module.Investments.Instruments
 @using PSPad.App.Components
 @using PSPad.Module.Investments.Operations
 @using PSPad.Module.Investments.Portfolio
@@ -17,6 +18,7 @@
 @using System.Text.Json
 @inject IDocumentStore<InvestmentAccount> AccountStore
 @inject IDocumentStore<InvestmentOperation> OperationStore
+@inject IDocumentStore<Instrument> InstrumentStore
 @inject IDocumentStore<InvestmentPortfolio> PortfolioStore
 @inject IDocumentStore<MoneyPreferences> PreferencesStore
 @inject IInvestmentQuotes Quotes
@@ -186,6 +188,7 @@ else
     InvestmentAccount? _target;
     IReadOnlyList<InvestmentAccount> _accounts = [];
     IReadOnlyList<InvestmentOperation> _operations = [];
+    IReadOnlyList<Instrument> _instruments = [];
     InvestmentPortfolio? _portfolio;
     string? _fileName;
     string? _fileError;
@@ -242,6 +245,7 @@ else
     {
         _accounts = [.. (await AccountStore.LoadAllAsync(State.UserId, CancellationToken.None)).Where(account => !account.Deleted)];
         _operations = await OperationStore.LoadAllAsync(State.UserId, CancellationToken.None);
+        _instruments = [.. (await InstrumentStore.LoadAllAsync(State.UserId, CancellationToken.None)).Where(instrument => !instrument.Deleted)];
         _portfolio = await PortfolioStore.LoadAsync(InvestmentPortfolio.IdFor(State.UserId), CancellationToken.None);
         var preferences = await PreferencesStore.LoadAsync(MoneyPreferences.IdFor(State.UserId), CancellationToken.None);
         _defaultCurrency = preferences?.DefaultCurrency ?? Currencies.Pln;
@@ -357,7 +361,7 @@ else
     }
 
     void Rebuild() => _preview = InvestmentImportPreviewer.Preview(
-        _file!, _target, _accounts, _operations, _portfolio, Currency, Zone, _rates, _unticked, _tickedDeleted);
+        _file!, _target, _accounts, _operations, _instruments, _portfolio, Currency, Zone, _rates, _unticked, _tickedDeleted);
 
     void Toggle(ImportRowPreview row)
     {

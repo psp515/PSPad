@@ -110,6 +110,7 @@ the old one's status line to point at the new number.
 | [0093](0093-coming-up-looks-one-week-ahead-and-lead-time-is-removed.md) | Coming up looks one week ahead for every task, and the lead time is removed | Active (supersedes the lead-time part of [0053](0053-yearly-repeats-and-lead-time.md)) | 2026-11-20 | domain, today, ui, sync |
 | [0094](0094-points-live-in-tasks-and-a-daily-snapshot-closes-each-day.md) | Habits and points live in the Tasks module, and a daily snapshot closes each day | Active | 2026-12-01 | architecture, domain, modularity, offline, sync |
 | [0095](0095-skipped-occurrence-days-are-stored-beside-completed-days.md) | Skipped occurrence days are stored beside completed days | Active (amends [0007](0007-recurrence-as-template-and-occurrences.md)) | 2026-12-07 | domain, recurrence, today, sync |
+| [0096](0096-a-stock-split-lives-on-the-instrument-and-adjusts-operations-when-read.md) | A stock split lives on the instrument and adjusts operations when read | Active | 2026-12-13 | domain, investments, reading, quotes |
 
 Sourced from AGENTS.md §5 ("Architecture decisions") and the two design
 specs in `specs/` that established and then revised them.

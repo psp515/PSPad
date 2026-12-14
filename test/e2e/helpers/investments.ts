@@ -140,3 +140,24 @@ export async function stubNbpSeries(page: Page, rates: Record<string, number>) {
     return route.fulfill({ json: days });
   });
 }
+
+export type QuoteSplit = { on: string; numerator: number; denominator: number };
+
+export async function stubQuoteSeries(page: Page, symbol: string, currency: string, close: number, splits: QuoteSplit[]) {
+  await page.context().unroute('**/api/investments/quotes**');
+  await page.context().route('**/api/investments/quotes**', route => {
+    const query = new URL(route.request().url()).searchParams;
+    if (query.get('symbol') !== symbol) {
+      return route.fulfill({ status: 404 });
+    }
+    const today = utcToday();
+    const closes: { date: string; close: number }[] = [];
+    for (let day = new Date(`${query.get('from')}T00:00:00Z`); day < today; day = addDays(day, 1)) {
+      closes.push({ date: isoDate(day), close });
+    }
+    const now = new Date().toISOString();
+    return route.fulfill({
+      json: { symbol, currency, closes, latest: { at: now, price: close }, fetchedAt: now, stale: false, splits },
+    });
+  });
+}
