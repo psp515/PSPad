@@ -1,6 +1,7 @@
 using PSPad.Abstractions;
 using PSPad.Module.Investments.Accounts;
 using PSPad.Module.Investments.Import;
+using PSPad.Module.Investments.Portfolio;
 
 namespace PSPad.App.State.Investments;
 
@@ -13,13 +14,34 @@ public sealed class ImportFileList
 
     public IReadOnlyList<ImportFileState> Files => _files;
 
+    public int ExistingAccounts { get; set; }
+
+    public int ExistingInstruments { get; set; }
+
+    public string? LimitError
+    {
+        get
+        {
+            var newAccounts = Importing.SelectMany(file => file.Preview!.NewAccounts).Select(proposal => proposal.AccountNumber)
+                .Distinct(StringComparer.Ordinal).Count();
+            if (ExistingAccounts + newAccounts > InvestmentPortfolio.MaxAccounts)
+            {
+                return InvestmentImportPreviewer.AccountLimit;
+            }
+
+            var newTickers = Importing.SelectMany(file => file.Preview!.NewTickers).Distinct(StringComparer.Ordinal).Count();
+            return InvestmentImportPreviewer.InstrumentLimitOf(ExistingInstruments, newTickers);
+        }
+    }
+
     public IReadOnlyList<ImportFileState> Importing => [.. _files.Where(file => !IsSkipped(file) && file.Ticked > 0)];
 
     public int Ticked => Importing.Sum(file => file.Ticked);
 
     public bool CreatesAccounts => Importing.Any(file => file.Preview!.NewAccounts.Any());
 
-    public bool CanImport => Importing.Count > 0 && !_files.Where(file => !IsSkipped(file)).Any(HoldsBack);
+    public bool CanImport => Importing.Count > 0 && LimitError is null
+        && !_files.Where(file => !IsSkipped(file)).Any(HoldsBack);
 
     public string LandingHref => Importing is [var only] ? $"/investments/{LandingAccountOf(only)}" : "/investments";
 

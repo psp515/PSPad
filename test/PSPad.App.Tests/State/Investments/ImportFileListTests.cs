@@ -231,4 +231,56 @@ public class ImportFileListTests
 
         Assert.Empty(_list.Files);
     }
+
+    [Fact]
+    public void TwoFilesThatEachFitButTogetherPassTheAccountCapHoldTheImportBack()
+    {
+        _list.ExistingAccounts = 31;
+        var first = ImportFiles.Read("11111111", ImportFiles.Deposit(4, 1));
+        var second = ImportFiles.Read("22222222", ImportFiles.Deposit(4, 2));
+        _list.Add(first);
+        _list.Add(second);
+
+        Assert.Null(first.Preview!.LimitError);
+        Assert.Null(second.Preview!.LimitError);
+        Assert.Equal(InvestmentImportPreviewer.AccountLimit, _list.LimitError);
+        Assert.False(_list.CanImport);
+    }
+
+    [Fact]
+    public void AccountsAtTheCapAcrossFilesStillImport()
+    {
+        _list.ExistingAccounts = 30;
+        _list.Add(ImportFiles.Read("11111111", ImportFiles.Deposit(4, 1)));
+        _list.Add(ImportFiles.Read("22222222", ImportFiles.Deposit(4, 2)));
+
+        Assert.Null(_list.LimitError);
+        Assert.True(_list.CanImport);
+    }
+
+    [Fact]
+    public void TwoFilesThatEachFitButTogetherPassTheInstrumentCapHoldTheImportBack()
+    {
+        _list.ExistingInstruments = 499;
+        var first = ImportFiles.Read("11111111", ImportFiles.Purchase(4, 1, "AAA.PL"));
+        var second = ImportFiles.Read("22222222", ImportFiles.Purchase(4, 2, "BBB.PL"));
+        _list.Add(first);
+        _list.Add(second);
+
+        Assert.Null(first.Preview!.LimitError);
+        Assert.Null(second.Preview!.LimitError);
+        Assert.Equal("This import needs 1 more instruments than you can have.", _list.LimitError);
+        Assert.False(_list.CanImport);
+    }
+
+    [Fact]
+    public void ATickerSharedByTwoFilesCountsOnce()
+    {
+        _list.ExistingInstruments = 499;
+        _list.Add(ImportFiles.Read("11111111", ImportFiles.Purchase(4, 1, "AAA.PL")));
+        _list.Add(ImportFiles.Read("22222222", ImportFiles.Purchase(4, 2, "AAA.PL")));
+
+        Assert.Null(_list.LimitError);
+        Assert.True(_list.CanImport);
+    }
 }

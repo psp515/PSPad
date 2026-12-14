@@ -119,7 +119,7 @@ public static class InvestmentImportPreviewer
     static Guid StandInFor(int index) =>
         Guid.Parse($"6e657761-6363-6f75-6e74-{index + 1:x12}");
 
-    static string AccountLimit => $"You can have at most {InvestmentPortfolio.MaxAccounts} investment accounts.";
+    public static string AccountLimit => $"You can have at most {InvestmentPortfolio.MaxAccounts} investment accounts.";
 
     static NewAccountProposal Proposal(XtbFile file, string number)
     {
@@ -221,9 +221,12 @@ public static class InvestmentImportPreviewer
             : null;
     }
 
-    static string? InstrumentLimitOf(InvestmentPortfolio? portfolio, IReadOnlyCollection<string> newTickers)
+    static string? InstrumentLimitOf(InvestmentPortfolio? portfolio, IReadOnlyCollection<string> newTickers) =>
+        InstrumentLimitOf(portfolio?.Tickers.Count ?? 0, newTickers.Count);
+
+    public static string? InstrumentLimitOf(int existing, int added)
     {
-        var excess = (portfolio?.Tickers.Count ?? 0) + newTickers.Count - InvestmentPortfolio.MaxInstruments;
+        var excess = existing + added - InvestmentPortfolio.MaxInstruments;
         return excess > 0
             ? $"This import needs {excess.ToString("N0", CultureInfo.InvariantCulture)} more instruments than you can have."
             : null;

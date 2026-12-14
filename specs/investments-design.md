@@ -285,8 +285,12 @@ both features already use.
   others. A second file with the account number of a file already in the
   list is the file error "This account is already in the list." and is
   skipped, so the same rows are never imported twice; removing the first
-  lets it in. An account's own Import action still takes one file, since its
-  rows all go to that account.
+  lets it in. A new account fed by two files (several accounts in one
+  workbook, or a file that holds one) is created once, with the name and
+  currency of the first file that carries it. The caps of 32 accounts and 500
+  instruments count across all files, new accounts and tickers counted once;
+  past either, the limit error shows and Import stays disabled. An account's own Import action still takes one file, since
+  its rows all go to that account.
 
 ### 4.2 Rows
 

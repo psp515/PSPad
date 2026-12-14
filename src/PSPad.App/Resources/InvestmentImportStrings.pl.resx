@@ -204,6 +204,9 @@
   <data name="OpenAccount" xml:space="preserve">
     <value>Otwórz konto</value>
   </data>
+  <data name="OpenInvestments" xml:space="preserve">
+    <value>Otwórz inwestycje</value>
+  </data>
   <data name="LeaveImport" xml:space="preserve">
     <value>Opuścić import?</value>
   </data>
