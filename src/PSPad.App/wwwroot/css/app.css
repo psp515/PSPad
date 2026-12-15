@@ -2365,7 +2365,9 @@ button.pspad-heatmap-cell:focus-visible {
     color: var(--mud-palette-text-secondary);
 }
 
-.pspad-entry-returned {
+.pspad-entry-returned,
+.pspad-entry-fixed,
+.pspad-fixed-status {
     flex-shrink: 0;
     margin: 0;
 }

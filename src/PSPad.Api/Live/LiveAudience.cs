@@ -2,6 +2,7 @@ using PSPad.Abstractions;
 using PSPad.Module.Money.Balance;
 using PSPad.Module.Money.Budgets;
 using PSPad.Module.Money.Entries;
+using PSPad.Module.Money.FixedCosts;
 using PSPad.Module.Tasks.Lists;
 using PSPad.Module.Tasks.References;
 using PSPad.Module.Tasks.Tasks;
@@ -42,6 +43,9 @@ public sealed class LiveAudience(IContainerMembers containers)
                     break;
                 case BalanceSnapshot snapshot:
                     budgetIds.Add(snapshot.BudgetId);
+                    break;
+                case FixedCost cost:
+                    budgetIds.Add(cost.BudgetId);
                     break;
             }
         }

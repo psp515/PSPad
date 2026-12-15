@@ -11,6 +11,7 @@ public class BudgetTabsTests
     [InlineData("overview", BudgetTabs.Overview)]
     [InlineData("entries", BudgetTabs.Entries)]
     [InlineData("Balance", BudgetTabs.Balance)]
+    [InlineData("fixed", BudgetTabs.Fixed)]
     [InlineData("stats", BudgetTabs.Stats)]
     [InlineData("settings", BudgetTabs.Settings)]
     public void EachTabNameOpensItsView(string? tab, int view) =>

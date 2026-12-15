@@ -109,6 +109,8 @@
     <ReturnPanel ReturnId="@_openReturn" PurchaseId="@_newReturn" OnClose="@ClosePanel" Disabled="@(!_ready)" />
     <HoldingPanel SnapshotId="@_openHolding?.SnapshotId" HoldingId="@_openHolding?.HoldingId"
                   OnClose="@ClosePanel" Disabled="@(!_ready)" />
+    <FixedCostPanel FixedCostId="@_openFixedCost" NewInBudget="@_newFixedCost?.BudgetId" PresetTaskId="@_newFixedCost?.TaskId"
+                    OnClose="@ClosePanel" Disabled="@(!_ready)" />
     <InboxItemPanel ItemId="@_openInboxItem" IsNew="@_newInboxItem" OnClose="@ClosePanel" Disabled="@(!_ready)" />
     <ReferenceItemPanel ItemId="@_openReferenceItem" NewInList="@_newReferenceItemList" OnClose="@ClosePanel" Disabled="@(!_ready)" />
     <InvestmentOperationPanel OperationId="@_openOperation" IsNew="@_newOperation" DefaultAccountId="@_operationAccount"
@@ -147,6 +149,8 @@
     Guid? _openReturn;
     Guid? _newReturn;
     (Guid SnapshotId, Guid? HoldingId)? _openHolding;
+    Guid? _openFixedCost;
+    (Guid BudgetId, Guid? TaskId)? _newFixedCost;
     bool _newGoal;
     Guid? _openInboxItem;
     bool _newInboxItem;
@@ -369,6 +373,8 @@
         _openReturn = EntryQuery.ReturnFrom(Navigation.Uri);
         _newReturn = EntryQuery.NewReturnFrom(Navigation.Uri);
         _openHolding = HoldingQuery.From(Navigation.Uri);
+        _openFixedCost = FixedCostQuery.From(Navigation.Uri);
+        _newFixedCost = FixedCostQuery.NewFrom(Navigation.Uri);
         _openInboxItem = InboxQuery.From(Navigation.Uri);
         _newInboxItem = InboxQuery.IsNew(Navigation.Uri);
         _openReferenceItem = ReferenceQuery.From(Navigation.Uri);

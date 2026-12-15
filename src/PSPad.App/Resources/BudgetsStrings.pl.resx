@@ -933,4 +933,79 @@
   <data name="SaveReturnFailed" xml:space="preserve">
     <value>Nie udało się zapisać zwrotu.</value>
   </data>
+  <data name="TabFixed" xml:space="preserve">
+    <value>Stałe</value>
+  </data>
+  <data name="FixedCost" xml:space="preserve">
+    <value>Koszt stały</value>
+  </data>
+  <data name="AddFixedCost" xml:space="preserve">
+    <value>Dodaj koszt stały</value>
+  </data>
+  <data name="NewFixedCost" xml:space="preserve">
+    <value>Nowy koszt stały</value>
+  </data>
+  <data name="FixedEmpty" xml:space="preserve">
+    <value>Rachunki, które idą za zadaniem. Odhacz zadanie, a kwota trafi do tego budżetu.</value>
+  </data>
+  <data name="FixedSummary.One" xml:space="preserve">
+    <value>{0} koszt stały · miesięcznie: przychody {1} · wydatki {2} · wynik {3} · {4}: zapisano {5} z {0}</value>
+  </data>
+  <data name="FixedSummary.Few" xml:space="preserve">
+    <value>{0} koszty stałe · miesięcznie: przychody {1} · wydatki {2} · wynik {3} · {4}: zapisano {5} z {0}</value>
+  </data>
+  <data name="FixedSummary.Many" xml:space="preserve">
+    <value>{0} kosztów stałych · miesięcznie: przychody {1} · wydatki {2} · wynik {3} · {4}: zapisano {5} z {0}</value>
+  </data>
+  <data name="FixedMonthly" xml:space="preserve">
+    <value>{0} miesięcznie</value>
+  </data>
+  <data name="FixedRecorded" xml:space="preserve">
+    <value>Zapisano {0}</value>
+  </data>
+  <data name="FixedDue" xml:space="preserve">
+    <value>Termin {0}</value>
+  </data>
+  <data name="FixedTaskMissing" xml:space="preserve">
+    <value>Powiązane zadanie już nie istnieje · powiąż inne</value>
+  </data>
+  <data name="FixedFromTask" xml:space="preserve">
+    <value>z „{0}”</value>
+  </data>
+  <data name="FixedChip" xml:space="preserve">
+    <value>Stały</value>
+  </data>
+  <data name="TaskThatPaysIt" xml:space="preserve">
+    <value>Zadanie, które go opłaca</value>
+  </data>
+  <data name="FixedAlreadyLinked" xml:space="preserve">
+    <value>już powiązane · {0} {1}</value>
+  </data>
+  <data name="FixedOneTime" xml:space="preserve">
+    <value>jednorazowe, {0}</value>
+  </data>
+  <data name="FixedInfoExpense" xml:space="preserve">
+    <value>Za każdym odhaczeniem tego zadania {0} PLN zapisuje się jako wydatek z tego dnia. Kwotę jednego miesiąca zmienisz we Wpisach.</value>
+  </data>
+  <data name="FixedInfoIncome" xml:space="preserve">
+    <value>Za każdym odhaczeniem tego zadania {0} PLN zapisuje się jako przychód z tego dnia. Kwotę jednego miesiąca zmienisz we Wpisach.</value>
+  </data>
+  <data name="DeleteFixedCost" xml:space="preserve">
+    <value>Usuń koszt stały</value>
+  </data>
+  <data name="DeleteFixedCostMessage" xml:space="preserve">
+    <value>Usunąć „{0}”? Wpisy, które już zapisał, zostaną.</value>
+  </data>
+  <data name="SaveFixedCostFailed" xml:space="preserve">
+    <value>Nie udało się zapisać kosztu stałego.</value>
+  </data>
+  <data name="DeleteFixedCostFailed" xml:space="preserve">
+    <value>Nie udało się usunąć kosztu stałego.</value>
+  </data>
+  <data name="BudgetViews" xml:space="preserve">
+    <value>Widoki budżetu</value>
+  </data>
+  <data name="NotInBudget" xml:space="preserve">
+    <value>Nie w budżecie</value>
+  </data>
 </root>

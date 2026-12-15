@@ -8,7 +8,7 @@ public static class MongoIndexes
     static readonly string[] AggregateCollections =
     [
         "areas", "tasklists", "todotasks", "goals", "habits", "pointsboards", "pointentries", "pointsdays", "inboxes", "users", "referenceitems", "areaviews", "listviews", "userviews",
-        "budgets", "moneypreferences", "moneyentries", "balancesnapshots",
+        "budgets", "moneypreferences", "moneyentries", "balancesnapshots", "fixedcosts",
         "investmentportfolios", "investmentaccounts", "investmentoperations", "instruments"
     ];
 
@@ -65,7 +65,7 @@ public static class MongoIndexes
                 })
         ], ct);
 
-        foreach (var name in new[] { "moneyentries", "balancesnapshots" })
+        foreach (var name in new[] { "moneyentries", "balancesnapshots", "fixedcosts" })
         {
             await context.Collection<BsonDocument>(name).Indexes.CreateOneAsync(
                 new CreateIndexModel<BsonDocument>(

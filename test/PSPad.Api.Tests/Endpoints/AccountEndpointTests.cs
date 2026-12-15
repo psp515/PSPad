@@ -16,6 +16,7 @@ using PSPad.Module.Money;
 using PSPad.Module.Money.Balance;
 using PSPad.Module.Money.Budgets;
 using PSPad.Module.Money.Entries;
+using PSPad.Module.Money.FixedCosts;
 using PSPad.Module.Money.Preferences;
 using PSPad.Module.Money.Values;
 using PSPad.Module.Presentation.UserViews;
@@ -118,6 +119,8 @@ public class AccountEndpointTests(MongoFixture fixture)
             new RecordExpense(Guid.NewGuid(), userId, Guid.NewGuid(), budgetId, "Rolls", "Food",
                 new Money(3m, "PLN", 1m, day), day, null),
             new StartBalanceMonth(Guid.NewGuid(), userId, budgetId, new YearMonth(2026, 10)),
+            new CreateFixedCost(Guid.NewGuid(), userId, budgetId, Guid.NewGuid(),
+                CategoryKind.Expense, "Rent", "Housing", 100m),
             new CreateInvestmentAccount(Guid.NewGuid(), userId, investmentAccountId, "IKE", "PLN", Broker.Xtb, null),
             new EnsureInstrument(Guid.NewGuid(), userId, "PQR.PL", "Pqr SA"),
             new RecordInvestmentOperation(Guid.NewGuid(), userId, Guid.NewGuid(), investmentAccountId,
@@ -128,7 +131,7 @@ public class AccountEndpointTests(MongoFixture fixture)
         var owned = Builders<BsonDocument>.Filter.Eq("userId", userId);
         string[] collections =
         [
-            "budgets", "moneypreferences", "moneyentries", "balancesnapshots",
+            "budgets", "moneypreferences", "moneyentries", "balancesnapshots", "fixedcosts",
             "investmentportfolios", "investmentaccounts", "investmentoperations", "instruments"
         ];
         foreach (var name in collections)

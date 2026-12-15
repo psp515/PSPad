@@ -6,7 +6,7 @@ import { goTo } from './nav';
 import { escapeRegExp } from './text';
 import { confirm, openFabAction, panel, savePanel } from './panels';
 
-export type BudgetView = 'Overview' | 'Entries' | 'Balance' | 'Stats';
+export type BudgetView = 'Overview' | 'Entries' | 'Balance' | 'Fixed' | 'Stats';
 
 export async function createBudget(page: Page, name: string) {
   await goTo(page, 'Budgets');
@@ -58,6 +58,31 @@ export async function addEntry(
   if (entry.rate) {
     await form.getByRole('spinbutton', { name: 'Rate to PLN', exact: true }).fill(entry.rate);
   }
+  await savePanel(page);
+  await expect(form).toHaveCount(0);
+}
+
+export async function addFixedCost(
+  page: Page,
+  cost: { name: string; category: string; amount: string; task: string },
+) {
+  await page.getByRole('button', { name: 'Fixed cost', exact: true }).first().click();
+  const form = panel(page);
+  await expect(form.getByText('New fixed cost', { exact: true })).toBeVisible();
+  await form.getByRole('textbox', { name: 'Name', exact: true }).fill(cost.name);
+  const category = form.getByRole('combobox', { name: 'Category', exact: true });
+  await category.fill(cost.category);
+  const suggestion = page.getByRole('option', { name: cost.category, exact: true });
+  await suggestion.first().click();
+  await expect(category).toHaveValue(cost.category);
+  await expect(suggestion).toHaveCount(0);
+  await form.getByRole('spinbutton', { name: 'Amount', exact: true }).fill(cost.amount);
+  const task = form.getByRole('combobox', { name: 'Task that pays it', exact: true });
+  await task.fill(cost.task);
+  const option = page.getByRole('option', { name: new RegExp(`^${escapeRegExp(cost.task)}`) });
+  await option.first().click();
+  await expect(task).toHaveValue(cost.task);
+  await expect(option).toHaveCount(0);
   await savePanel(page);
   await expect(form).toHaveCount(0);
 }

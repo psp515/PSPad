@@ -1,0 +1,117 @@
+@using PSPad.App.State
+@using PSPad.Module.Money.Budgets
+@using PSPad.Module.Money.FixedCosts
+@inject IStringLocalizer<BudgetsStrings> T
+@inject IStringLocalizer<TasksStrings> TaskText
+
+<div class="@($"pspad-fixed {Class}")">
+    @if (Rows.Count == 0)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.SyncAlt" Message="@T["FixedEmpty"]" />
+        @if (!ReadOnly)
+        {
+            <div class="d-flex justify-center mt-3">
+                <MudButton Class="pspad-fixed-empty-add" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
+                           StartIcon="@Icons.Material.Filled.Add" OnClick="@OnAdd">@T["FixedCost"]</MudButton>
+            </div>
+        }
+    }
+    else
+    {
+        <MudText Typo="Typo.caption" Class="d-block mb-1 pspad-muted pspad-fixed-caption">@Caption</MudText>
+
+        @foreach (var (kind, title, rows) in Groups)
+        {
+            <section @key="kind" class="pspad-entry-day pspad-fixed-group" aria-label="@title">
+                <div class="d-flex align-baseline px-1 pt-3 pb-1">
+                    <MudText Typo="Typo.subtitle2" HtmlTag="h3" Class="flex-grow-1 pspad-entry-day-title">@title</MudText>
+                    <MudText Typo="Typo.caption" Class="pspad-muted pspad-fixed-group-sum">@T["FixedMonthly", Signed(kind, rows.Sum(row => row.Cost.Amount))]</MudText>
+                </div>
+                <MudPaper Outlined="true" Class="pspad-entry-day-list">
+                    <MudList T="FixedCost" Dense="true" Class="py-0">
+                        @foreach (var row in rows)
+                        {
+                            <MudListItem T="FixedCost" @key="row.Cost.Id" Class="pspad-entry-row pspad-fixed-row" OnClick="@(() => OnOpen.InvokeAsync(row.Cost))">
+                                <div class="d-flex align-center gap-3">
+                                    <span class="@AvatarClass(row)" aria-hidden="true">@Initial(row)</span>
+                                    <div class="d-flex flex-column flex-grow-1 pspad-entry-main">
+                                        <MudText Typo="Typo.body1" Class="pspad-entry-name">@row.Cost.Name</MudText>
+                                        <MudText Typo="Typo.caption" Class="pspad-entry-sub">
+                                            @if (OnOpenCategory.HasDelegate)
+                                            {
+                                                <button type="button" class="pspad-entry-category pspad-entry-category-open" @onclick="@(() => OnOpenCategory.InvokeAsync(row.Cost.Category))" @onclick:stopPropagation="true">@row.Cost.Category</button>
+                                            }
+                                            else
+                                            {
+                                                <span class="pspad-entry-category">@row.Cost.Category</span>
+                                            }
+                                            <span> · </span>
+                                            @if (row.Task is { } task)
+                                            {
+                                                <span class="pspad-fixed-task">@task.Name</span>
+                                                <span class="pspad-fixed-path"> · @Describe(row)</span>
+                                            }
+                                            else
+                                            {
+                                                <MudText Typo="Typo.caption" Color="Color.Warning" HtmlTag="span" Class="pspad-fixed-missing">@T["FixedTaskMissing"]</MudText>
+                                            }
+                                        </MudText>
+                                    </div>
+                                    @if (row.Recorded is { } recorded)
+                                    {
+                                        <MudChip T="string" Class="pspad-fixed-status" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary"
+                                                 Icon="@Icons.Material.Filled.Check">@T["FixedRecorded", FixedCostText.Day(recorded)]</MudChip>
+                                    }
+                                    else if (row.Due is { } due)
+                                    {
+                                        <MudChip T="string" Class="pspad-fixed-status" Size="Size.Small" Variant="Variant.Outlined">@T["FixedDue", FixedCostText.Day(due)]</MudChip>
+                                    }
+                                    <MudText Typo="Typo.body1" Class="@(row.TaskMissing ? "pspad-entry-amount pspad-muted" : "pspad-entry-amount")"
+                                             Color="@(row.TaskMissing || kind == CategoryKind.Expense ? Color.Default : Color.Success)">@Signed(kind, row.Cost.Amount)</MudText>
+                                </div>
+                            </MudListItem>
+                        }
+                    </MudList>
+                </MudPaper>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public FixedCostRows Rows { get; set; } = FixedCostRows.None;
+
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    [Parameter] public bool ReadOnly { get; set; }
+
+    [Parameter] public EventCallback<FixedCost> OnOpen { get; set; }
+
+    [Parameter] public EventCallback<string> OnOpenCategory { get; set; }
+
+    [Parameter] public EventCallback OnAdd { get; set; }
+
+    [Parameter] public string Class { get; set; } = "";
+
+    IEnumerable<(CategoryKind Kind, string Title, IReadOnlyList<FixedCostRow> Rows)> Groups =>
+        new (CategoryKind Kind, string Title, IReadOnlyList<FixedCostRow> Rows)[]
+        {
+            (CategoryKind.Expense, T["Expenses"], Rows.Expenses),
+            (CategoryKind.Income, T["Income"], Rows.Income),
+        }.Where(group => group.Rows.Count > 0);
+
+    string Caption => T.Plural(Rows.Count, "FixedSummary", MoneyText.Amount(Rows.MonthlyIncome), MoneyText.Amount(Rows.MonthlyExpenses),
+        MoneyText.SignedPln(Rows.Net), FixedCostText.Month(Today), Rows.RecordedCount);
+
+    string Describe(FixedCostRow row) =>
+        FixedCostText.Schedule(row.Task!, T, TaskText) is { } schedule ? $"{row.Path} · {schedule}" : row.Path ?? "";
+
+    static string Signed(CategoryKind kind, decimal amount) =>
+        MoneyText.SignedAmount(kind == CategoryKind.Expense ? -amount : amount);
+
+    static string Initial(FixedCostRow row) =>
+        row.Cost.Category.Length == 0 ? "?" : row.Cost.Category[..1].ToUpperInvariant();
+
+    static string AvatarClass(FixedCostRow row) =>
+        $"pspad-entry-avatar {(row.Cost.Kind == CategoryKind.Income ? "pspad-entry-income" : "pspad-entry-expense")}";
+}

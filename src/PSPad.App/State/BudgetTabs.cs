@@ -7,8 +7,9 @@ public static class BudgetTabs
     public const int Balance = 2;
     public const int Stats = 3;
     public const int Settings = 4;
+    public const int Fixed = 5;
 
-    static readonly string[] Names = ["overview", "entries", "balance", "stats", "settings"];
+    static readonly string[] Names = ["overview", "entries", "balance", "stats", "settings", "fixed"];
     static readonly Dictionary<string, string> Aliases = new() { ["month"] = "entries", ["summary"] = "stats" };
 
     public static int IndexOf(string? tab)

@@ -1,0 +1,285 @@
+@using PSPad.Abstractions
+@using PSPad.App.Components
+@using PSPad.App.State
+@using PSPad.App.State.Dispatch
+@using PSPad.App.State.Points
+@using PSPad.Module.Money.Budgets
+@using PSPad.Module.Money.FixedCosts
+@using PSPad.Module.Tasks.Areas
+@using PSPad.Module.Tasks.Lists
+@using PSPad.Module.Tasks.Tasks
+@inject IDocumentStore<Budget> Budgets
+@inject IDocumentStore<FixedCost> Costs
+@inject IDocumentStore<TodoTask> Tasks
+@inject IDocumentStore<TaskList> Lists
+@inject IDocumentStore<Area> Areas
+@inject AppState State
+@inject CommandSender Sender
+@inject ISnackbar Snackbar
+@inject IDialogService Dialogs
+@inject NavigationManager Navigation
+@inject IStringLocalizer<BudgetsStrings> T
+@inject IStringLocalizer<TasksStrings> TaskText
+@inject IStringLocalizer<SharedStrings> Shared
+
+<DetailPanel Open="@(_budget is not null)" Title="@Title" TitleTypo="Typo.body2" Class="pspad-fixed-cost-panel"
+             OnClose="@OnClose" OnSave="@SaveCallback" CanSave="@CanSave" Disabled="@(Disabled || _saving)">
+    <HeaderActions>
+        @if (_cost is not null && !ReadOnly)
+        {
+            <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true" AriaLabel="@Shared["Actions"].Value"
+                     AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Class="pspad-fixed-cost-menu"
+                     Disabled="@(Disabled || _saving)">
+                <MudMenuItem Class="pspad-fixed-cost-delete" Icon="@Icons.Material.Outlined.Delete" IconColor="Color.Error"
+                             OnClick="@DeleteAsync">@Shared["Delete"]</MudMenuItem>
+            </MudMenu>
+        }
+    </HeaderActions>
+    <ChildContent>
+        <div class="d-flex flex-column gap-3 pa-4">
+            <MudToggleGroup T="CategoryKind" Value="@_kind" ValueChanged="@KindChanged" Class="pspad-fixed-cost-kind" Color="Color.Primary"
+                            Outlined="true" Disabled="@ReadOnly">
+                <MudToggleItem Value="CategoryKind.Expense" Text="@T["KindExpense"]" />
+                <MudToggleItem Value="CategoryKind.Income" Text="@T["KindIncome"]" />
+            </MudToggleGroup>
+            <MudTextField T="string" Class="pspad-fixed-cost-name-field" Label="@Shared["Name"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                          MaxLength="@FixedCost.MaxNameLength" @bind-Value="_name" Immediate="true" AutoFocus="@IsNew" Disabled="@ReadOnly" />
+            <MudAutocomplete T="string" Class="pspad-fixed-cost-category-field" Label="@T["Category"]" Variant="Variant.Outlined"
+                             Margin="Margin.Dense" Value="@_category" ValueChanged="@CategoryChanged"
+                             SearchFunc="@SearchCategoriesAsync" CoerceValue="true" DebounceInterval="0"
+                             ResetValueOnEmptyText="false" Disabled="@ReadOnly">
+                <ItemTemplate Context="choice">
+                    @(CategoryChoices.IsNew(Categories, choice) ? T["CreateCategory", choice] : choice)
+                </ItemTemplate>
+            </MudAutocomplete>
+            <MudNumericField T="decimal?" Class="pspad-fixed-cost-amount-field" Label="@T["Amount"]" Variant="Variant.Outlined"
+                             Margin="Margin.Dense" @bind-Value="_amount" Immediate="true" HideSpinButtons="true"
+                             Adornment="Adornment.End" AdornmentText="PLN" Disabled="@ReadOnly" />
+            <MudAutocomplete T="TodoTask" Class="pspad-fixed-cost-task-field" Label="@T["TaskThatPaysIt"]" Variant="Variant.Outlined"
+                             Margin="Margin.Dense" @bind-Value="_task" SearchFunc="@SearchTasksAsync" ToStringFunc="@(task => task?.Name)"
+                             ItemDisabledFunc="@IsTaken" DebounceInterval="0" ResetValueOnEmptyText="true" Disabled="@ReadOnly">
+                <ItemTemplate Context="task">
+                    <div class="d-flex flex-column">
+                        <MudText Typo="Typo.body2">@task.Name</MudText>
+                        <MudText Typo="Typo.caption" Class="pspad-muted">@Describe(task)</MudText>
+                    </div>
+                </ItemTemplate>
+                <ItemDisabledTemplate Context="task">
+                    <div class="d-flex flex-column">
+                        <MudText Typo="Typo.body2">@task.Name</MudText>
+                        <MudText Typo="Typo.caption" Class="pspad-muted">@Describe(task)</MudText>
+                    </div>
+                </ItemDisabledTemplate>
+            </MudAutocomplete>
+            <MudAlert Severity="Severity.Info" Dense="true" Class="pspad-fixed-cost-info">
+                @T[_kind == CategoryKind.Expense ? "FixedInfoExpense" : "FixedInfoIncome", MoneyText.Amount(_amount.GetValueOrDefault())]
+            </MudAlert>
+        </div>
+    </ChildContent>
+</DetailPanel>
+
+@code {
+    [Parameter] public Guid? FixedCostId { get; set; }
+
+    [Parameter] public Guid? NewInBudget { get; set; }
+
+    [Parameter] public Guid? PresetTaskId { get; set; }
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    Budget? _budget;
+    FixedCost? _cost;
+    IReadOnlyList<LinkCandidate> _candidates = [];
+    IReadOnlyDictionary<Guid, FixedCost> _paying = new Dictionary<Guid, FixedCost>();
+    bool _loadedOnce;
+    Guid? _loadedCost;
+    Guid? _loadedBudget;
+    Guid? _loadedTask;
+    CategoryKind _kind = CategoryKind.Expense;
+    string _name = "";
+    string _category = "";
+    decimal? _amount;
+    TodoTask? _task;
+    bool _saving;
+
+    bool IsNew => _cost is null;
+
+    bool ReadOnly => _budget?.IsArchived == true;
+
+    IReadOnlyList<string> Categories => _budget?.CategoriesOf(_kind) ?? [];
+
+    string Title => _cost?.Name ?? T["NewFixedCost"];
+
+    bool CanSave => !ReadOnly && !string.IsNullOrWhiteSpace(_name) && !string.IsNullOrWhiteSpace(_category)
+        && _amount.GetValueOrDefault() > 0 && _task is not null && !IsTaken(_task);
+
+    EventCallback SaveCallback => ReadOnly ? default : EventCallback.Factory.Create(this, SaveAsync);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedOnce && _loadedCost == FixedCostId && _loadedBudget == NewInBudget && _loadedTask == PresetTaskId)
+        {
+            return;
+        }
+
+        _loadedOnce = true;
+        _loadedCost = FixedCostId;
+        _loadedBudget = NewInBudget;
+        _loadedTask = PresetTaskId;
+        await LoadAsync();
+    }
+
+    async Task LoadAsync()
+    {
+        var cost = FixedCostId is null ? null : await Costs.LoadAsync(FixedCostId.Value, CancellationToken.None);
+        _cost = cost is { Deleted: false } ? cost : null;
+        var budgetId = _cost?.BudgetId ?? (FixedCostId is null ? NewInBudget : null);
+        var budget = budgetId is null ? null : await Budgets.LoadAsync(budgetId.Value, CancellationToken.None);
+        _budget = budget is null || !budget.Admits(State.UserId) ? null : budget;
+
+        if (_budget is null)
+        {
+            return;
+        }
+
+        var tasks = await Tasks.LoadAllAsync(State.UserId, CancellationToken.None);
+        var lists = await Lists.LoadAllAsync(State.UserId, CancellationToken.None);
+        _candidates = LinkCandidates.From(tasks, lists,
+            await Areas.LoadAllAsync(State.UserId, CancellationToken.None),
+            new Dictionary<Guid, int>(), State.Today);
+        _paying = (await Costs.LoadAllAsync(State.UserId, CancellationToken.None))
+            .Where(candidate => !candidate.Deleted)
+            .GroupBy(candidate => candidate.TaskId)
+            .ToDictionary(group => group.Key, group => group.First());
+
+        _task = FixedCostTask.Selected(_cost?.TaskId, PresetTaskId, _candidates, tasks, lists);
+        _kind = _cost?.Kind ?? CategoryKind.Expense;
+        _name = _cost?.Name ?? "";
+        _category = _cost?.Category ?? "";
+        _amount = _cost?.Amount;
+    }
+
+    bool IsTaken(TodoTask task) =>
+        _paying.TryGetValue(task.Id, out var paying) && paying.Id != _cost?.Id;
+
+    string Describe(TodoTask task)
+    {
+        if (_paying.TryGetValue(task.Id, out var paying) && paying.Id != _cost?.Id)
+        {
+            return T["FixedAlreadyLinked", paying.Name, MoneyText.SignedAmount(paying.Kind == CategoryKind.Expense ? -paying.Amount : paying.Amount)];
+        }
+
+        var path = _candidates.FirstOrDefault(candidate => candidate.Task.Id == task.Id)?.Path ?? "";
+        return FixedCostText.Schedule(task, T, TaskText) is { } schedule ? $"{path} · {schedule}" : path;
+    }
+
+    void KindChanged(CategoryKind kind) => _kind = kind;
+
+    void CategoryChanged(string? category) => _category = category ?? "";
+
+    Task<IEnumerable<string>> SearchCategoriesAsync(string? text, CancellationToken ct) =>
+        Task.FromResult<IEnumerable<string>>(CategoryChoices.Search(Categories, text));
+
+    Task<IEnumerable<TodoTask>> SearchTasksAsync(string? text, CancellationToken ct) =>
+        Task.FromResult(LinkCandidates.Matching(_candidates, text == _task?.Name ? null : text).Select(candidate => candidate.Task));
+
+    async Task SaveAsync()
+    {
+        if (Disabled || _saving || !CanSave || _budget is null)
+        {
+            return;
+        }
+
+        var name = _name.Trim();
+        var category = _category.Trim();
+        var amount = _amount.GetValueOrDefault();
+        var task = _task!;
+
+        _saving = true;
+        CommandResult result;
+
+        try
+        {
+            result = _cost is null
+                ? await Sender.SendAsync(new CreateFixedCost(Guid.NewGuid(), State.UserId, _budget.Id, task.Id, _kind, name, category, amount))
+                : await SaveExistingAsync(_cost, task, name, category, amount);
+        }
+        finally
+        {
+            _saving = false;
+        }
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["SaveFixedCostFailed"].Value, Severity.Warning);
+            return;
+        }
+
+        await OnClose.InvokeAsync();
+    }
+
+    async Task<CommandResult> SaveExistingAsync(FixedCost cost, TodoTask task, string name, string category, decimal amount)
+    {
+        if (task.Id != cost.TaskId)
+        {
+            var relinked = await Sender.SendAsync(new RelinkFixedCost(Guid.NewGuid(), State.UserId, cost.Id, task.Id));
+            if (!relinked.Accepted)
+            {
+                return relinked;
+            }
+
+            await MoveOntoAsync(FixedCost.IdFor(task.Id));
+        }
+
+        return await Sender.SendAsync(new EditFixedCost(Guid.NewGuid(), State.UserId, FixedCost.IdFor(task.Id), _kind, name, category, amount));
+    }
+
+    async Task MoveOntoAsync(Guid relinkedId)
+    {
+        _cost = await Costs.LoadAsync(relinkedId, CancellationToken.None) ?? _cost;
+        _loadedCost = relinkedId;
+        Navigation.NavigateTo(FixedCostQuery.For(Navigation.Uri, relinkedId), replace: true);
+    }
+
+    async Task DeleteAsync()
+    {
+        if (Disabled || _saving || _cost is null)
+        {
+            return;
+        }
+
+        var parameters = new DialogParameters<ConfirmDialog>
+        {
+            { dialog => dialog.Message, T["DeleteFixedCostMessage", _cost.Name].Value },
+            { dialog => dialog.ConfirmText, Shared["Delete"].Value }
+        };
+        var dialog = await Dialogs.ShowAsync<ConfirmDialog>(T["DeleteFixedCost"], parameters);
+        var confirmed = await dialog.Result;
+        if (confirmed is null || confirmed.Canceled)
+        {
+            return;
+        }
+
+        _saving = true;
+        CommandResult result;
+
+        try
+        {
+            result = await Sender.SendAsync(new DeleteFixedCost(Guid.NewGuid(), State.UserId, _cost.Id));
+        }
+        finally
+        {
+            _saving = false;
+        }
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["DeleteFixedCostFailed"].Value, Severity.Warning);
+            return;
+        }
+
+        await OnClose.InvokeAsync();
+    }
+}

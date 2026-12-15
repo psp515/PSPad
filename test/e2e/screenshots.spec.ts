@@ -96,11 +96,11 @@ async function seed(page: Page) {
 
   await createBudget(page, 'Household');
   await addEntry(page, 'Income', { name: 'Salary', category: 'Salary', amount: '8400' });
-  await addEntry(page, 'Expense', { name: 'Rent', category: 'Housing', amount: '2600' });
+  await addEntry(page, 'Expense', { name: 'Rent', category: 'Home', amount: '2600' });
   await addEntry(page, 'Expense', { name: 'Groceries', category: 'Food', amount: '640' });
-  await addEntry(page, 'Expense', { name: 'Electricity', category: 'Utilities', amount: '210' });
-  await addEntry(page, 'Expense', { name: 'Trains', category: 'Transport', amount: '180' });
-  await addEntry(page, 'Expense', { name: 'Cinema', category: 'Leisure', amount: '35', currency: 'EUR', rate: '4.27' });
+  await addEntry(page, 'Expense', { name: 'Electricity', category: 'Home', amount: '210' });
+  await addEntry(page, 'Expense', { name: 'Trains', category: 'Car', amount: '180' });
+  await addEntry(page, 'Expense', { name: 'Cinema', category: 'Eating Out', amount: '35', currency: 'EUR', rate: '4.27' });
 }
 
 test.describe.configure({ timeout: 600_000 });

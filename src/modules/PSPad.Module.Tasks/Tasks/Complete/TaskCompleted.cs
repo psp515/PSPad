@@ -12,4 +12,6 @@ public sealed record TaskCompleted(
     /// newer completion, which statistics attribute to a goal from the reader's own links instead.
     /// </summary>
     public Guid? GoalId { get; init; }
+
+    public DateOnly? On { get; init; }
 }

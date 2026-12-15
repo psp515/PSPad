@@ -39,6 +39,7 @@ public class CollectionNameTests
         Assert.Equal("moneypreferences", MongoContext.NameOf(typeof(MoneyPreferences)));
         Assert.Equal("moneyentries", MongoContext.NameOf(typeof(MoneyEntry)));
         Assert.Equal("balancesnapshots", MongoContext.NameOf(typeof(BalanceSnapshot)));
+        Assert.Equal("fixedcosts", MongoContext.NameOf(typeof(PSPad.Module.Money.FixedCosts.FixedCost)));
     }
 
     [Fact]

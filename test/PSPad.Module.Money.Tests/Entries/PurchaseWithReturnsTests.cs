@@ -227,7 +227,7 @@ public class PurchaseWithReturnsTests
 
         var staged = CategoryCascade.Rename(budget,
             new RenameCategory(Guid.NewGuid(), Owner, budget.Id, CategoryKind.Expense, "Clothes", "Apparel"),
-            [purchase, returned], Now);
+            [purchase, returned], [], Now);
 
         Assert.Contains(staged, written => written.Aggregate == returned && written.Events.Single() is MoneyEntryRecategorised);
         Assert.Equal("Apparel", returned.Category);
@@ -240,7 +240,7 @@ public class PurchaseWithReturnsTests
 
         var message = Rejection(() => CategoryCascade.Remove(budget,
             new RemoveCategory(Guid.NewGuid(), Owner, budget.Id, CategoryKind.Expense, "Clothes"),
-            [purchase, returned], Now));
+            [purchase, returned], [], Now));
 
         Assert.Equal("That category still has entries.", message);
         Assert.True(returned.Uses(CategoryKind.Expense, "Clothes"));

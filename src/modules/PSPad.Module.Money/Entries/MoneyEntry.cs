@@ -38,6 +38,9 @@ public sealed class MoneyEntry : Aggregate
     [JsonInclude]
     public Guid? ReturnOf { get; private set; }
 
+    [JsonInclude]
+    public Guid? FixedCostId { get; private set; }
+
     [JsonIgnore]
     public bool IsReturn => ReturnOf is not null;
 
@@ -162,10 +165,12 @@ public sealed class MoneyEntry : Aggregate
             case ExpenseRecorded expense:
                 Recorded(expense.AggregateId, expense.UserId, expense.At, CategoryKind.Expense, expense.BudgetId,
                     expense.Name, expense.Category, expense.Money, expense.Date, expense.Note);
+                FixedCostId = expense.FixedCostId;
                 break;
             case IncomeRecorded income:
                 Recorded(income.AggregateId, income.UserId, income.At, CategoryKind.Income, income.BudgetId,
                     income.Name, income.Category, income.Money, income.Date, income.Note);
+                FixedCostId = income.FixedCostId;
                 break;
             case ReturnRecorded returned:
                 Recorded(returned.AggregateId, returned.UserId, returned.At, CategoryKind.Expense, returned.BudgetId,

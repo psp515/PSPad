@@ -9,6 +9,7 @@ using PSPad.Module.Money;
 using PSPad.Module.Money.Balance;
 using PSPad.Module.Money.Budgets;
 using PSPad.Module.Money.Entries;
+using PSPad.Module.Money.FixedCosts;
 using PSPad.Module.Money.Values;
 using PSPad.Module.Tasks.Lists;
 using PSPad.Module.Tasks.References;
@@ -535,6 +536,7 @@ public class MembershipReconcileTests
         await replica.SaveAsync(budget);
         await replica.SaveAsync(EntryIn(budget));
         await replica.SaveAsync(SnapshotIn(budget));
+        await replica.SaveAsync(FixedCostIn(budget));
         var api = new ScriptedApi(new SyncResponse(1, new Dictionary<string, JsonElement[]>(), MemberBudgetIds: []));
 
         await new SyncService(api, replica, new InMemoryOutbox()).SyncAsync(CancellationToken.None);
@@ -542,6 +544,7 @@ public class MembershipReconcileTests
         Assert.Null(await replica.LoadAsync<Budget>(budget.Id));
         Assert.Empty(await replica.LoadAllAsync<MoneyEntry>(Guid.Empty));
         Assert.Empty(await replica.LoadAllAsync<BalanceSnapshot>(Guid.Empty));
+        Assert.Empty(await replica.LoadAllAsync<FixedCost>(Guid.Empty));
     }
 
     [Fact]
@@ -617,16 +620,19 @@ public class MembershipReconcileTests
         await replica.SetOwnerAsync(Me);
         var entry = EntryIn(budget);
         var snapshot = SnapshotIn(budget);
+        var cost = FixedCostIn(budget);
         var api = new ScriptedApi(new SyncResponse(2, new Dictionary<string, JsonElement[]>
         {
             ["moneyentries"] = [Serialize(entry)],
-            ["balancesnapshots"] = [Serialize(snapshot)]
+            ["balancesnapshots"] = [Serialize(snapshot)],
+            ["fixedcosts"] = [Serialize(cost)]
         }, MemberBudgetIds: []));
 
         await new SyncService(api, replica, new InMemoryOutbox()).SyncAsync(CancellationToken.None);
 
         Assert.Null(await replica.LoadAsync<MoneyEntry>(entry.Id));
         Assert.Null(await replica.LoadAsync<BalanceSnapshot>(snapshot.Id));
+        Assert.Null(await replica.LoadAsync<FixedCost>(cost.Id));
     }
 
     [Fact]
@@ -686,6 +692,15 @@ public class MembershipReconcileTests
         entry.ApplyAll(MoneyEntry.Decide(null, budget, new RecordExpense(Guid.NewGuid(), budget.UserId, Guid.NewGuid(),
             budget.Id, "Bread", "Food", new Money(5m, "PLN", 1m, day), day, null), DateTimeOffset.UnixEpoch));
         return entry;
+    }
+
+    static FixedCost FixedCostIn(Budget budget)
+    {
+        var cost = new FixedCost();
+        cost.ApplyAll(FixedCost.Decide(null, budget,
+            new CreateFixedCost(Guid.NewGuid(), budget.UserId, budget.Id, Guid.NewGuid(), CategoryKind.Expense, "Rent",
+                "Housing", 100m), DateTimeOffset.UnixEpoch));
+        return cost;
     }
 
     static BalanceSnapshot SnapshotIn(Budget budget)
