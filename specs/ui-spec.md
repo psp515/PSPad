@@ -1566,11 +1566,12 @@ link to the budget (the name's link covers the card; the Start link sits above
 it); hover outlines it in the primary and tints its chevron.
 `/budgets/{id}/{tab}` (contract: `specs/budget-overview-design.md`) is full
 width with a back arrow to `/budgets`. Its view row is a `MudToggleGroup` of
-five icon tabs (Overview, Entries, Balance, Fixed, Stats; `CheckMark="true"` draws the
-icons, stacked over the labels on a phone) plus a Settings gear; the view lives
-in the URL (`overview` default, `entries`, `balance`, `fixed`, `stats`, `settings`;
-`month` and `summary` are aliases of `entries` and `stats`). On Overview and
-Entries the Expense / Income quick actions sit in the row from 960px, a FAB
+five icon tabs (Overview, Entries, Balance, Fixed, Stats; `CheckMark="true"`
+draws the icons, stacked over the labels on a phone) plus a Settings gear; the
+view lives in the URL (`overview` default, `entries`, `balance`, `fixed`,
+`stats`, `settings`; `month` and `summary` are aliases of `entries` and
+`stats`). On Overview and Entries the Expense / Income quick actions sit in the
+row from 960px, a FAB
 menu below. Overview is the current month at a glance (pace hero, insights,
 where money went, recent entries, net worth); Entries is one month's entries
 with kind, category, search and sort; Stats is a ranged view with averages, a
