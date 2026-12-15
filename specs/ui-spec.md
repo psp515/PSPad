@@ -1571,9 +1571,8 @@ draws the icons, stacked over the labels on a phone) plus a Settings gear; the
 view lives in the URL (`overview` default, `entries`, `balance`, `fixed`,
 `stats`, `settings`; `month` and `summary` are aliases of `entries` and
 `stats`). On Overview and Entries the Expense / Income quick actions sit in the
-row from 960px, a FAB
-menu below. Overview is the current month at a glance (pace hero, insights,
-where money went, recent entries, net worth); Entries is one month's entries
+row from 960px, a FAB menu below. Overview is the current month at a glance
+(pace hero, insights, where money went, recent entries, net worth); Entries is one month's entries
 with kind, category, search and sort; Stats is a ranged view with averages, a
 forecast and monthly charts. The shared `MonthSwitcher` shows on Entries and
 Balance (with Balance's "Month actions" menu) and is one pill, ‹ month ›, the
