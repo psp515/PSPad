@@ -1,5 +1,4 @@
 using PSPad.Abstractions;
-using PSPad.Api.Commands;
 using PSPad.Module.Identity;
 using PSPad.Module.Money.FixedCosts;
 using PSPad.Module.Tasks.Tasks;
@@ -9,8 +8,7 @@ namespace PSPad.Api.FixedCosts;
 public sealed class FixedCostAccrual(
     IDocumentStore<FixedCost> costs,
     IDocumentStore<User> users,
-    CommandDispatcher dispatcher,
-    ILogger<FixedCostAccrual> logger) : IDomainEventHandler
+    FixedCostAccrualQueue queue) : IDomainEventHandler
 {
     public async Task HandleAsync(DomainEventEnvelope envelope, CancellationToken ct)
     {
@@ -33,12 +31,7 @@ public sealed class FixedCostAccrual(
 
         var owner = await users.LoadAsync(cost.UserId, ct);
         var day = AccrualDay.For(on, envelope.Event.At, owner?.TimeZone);
-        var entryId = FixedCost.EntryIdFor(cost.Id, occurrence);
-        var result = await dispatcher.RunAsync(new AccrueFixedCost(entryId, cost.UserId, cost.Id, occurrence, day), ct);
-        if (!result.Accepted)
-        {
-            logger.LogWarning(
-                "Fixed cost {FixedCostId} did not accrue for seq {Seq}: {Rejection}", cost.Id, envelope.Seq, result.Rejection);
-        }
+        queue.Enqueue(new FixedCostAccrualRequest(
+            cost.Id, FixedCost.EntryIdFor(cost.Id, occurrence), cost.UserId, occurrence, day, envelope.Seq));
     }
 }

@@ -137,16 +137,20 @@ projections, replayed from the event marker after a restart (AD-10).
 - Any other event, including an untick, is ignored.
 
 For each, it loads `FixedCost.IdFor(taskId)`. A missing or deleted fixed cost,
-or one whose `LinkedAt` is after the event's `At`, ends there. Otherwise it runs `AccrueFixedCost` through
-`CommandDispatcher.RunAsync` with:
+or one whose `LinkedAt` is after the event's `At`, ends there. Otherwise it
+enqueues a request on `FixedCostAccrualQueue` (unbounded, in memory) and
+returns; it never commits inside the pump. `FixedCostAccrualWorker`, a
+background service, drains the queue and runs `AccrueFixedCost` through
+`CommandDispatcher.RunAsync`, one scope per request, with:
 
 - `UserId` = the fixed cost's `UserId`;
 - `CommandId` = the entry id, so the processed-command check also stops a
   second run;
 - `Day` per §3.4.
 
-A rejection or failure is logged with the event's seq, and the handler moves
-on. The pump's marker keeps an exception for the next start.
+A rejection or failure is logged by the worker with the event's seq, and it
+moves on. A request lost in a crash is recovered when the next start replays
+the log from the marker.
 
 The entry reaches every device of the budget's people through the normal
 commit → SSE nudge → pull (AD-17). Offline, the entry appears after the tick

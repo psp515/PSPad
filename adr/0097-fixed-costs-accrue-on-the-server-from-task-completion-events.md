@@ -31,8 +31,11 @@ fixed cost, enforced by an ordinary load. Tasks gains no field.
 A server-side `IDomainEventHandler` in `PSPad.Api` reacts to `TaskCompleted`
 and to `OccurrenceCompleted` with `Completed = true`. It loads the fixed cost
 by the derived id, skips completions older than the link (`LinkedAt`, since
-the log can be replayed whole), and runs the server-only command `AccrueFixedCost` as the
-budget's owner. That command records a `MoneyEntry` with a deterministic id
+the log can be replayed whole), and hands an accrual request to a dedicated
+unbounded in-memory queue. A background worker drains that queue and runs the
+server-only command `AccrueFixedCost` as the budget's owner, one scope per
+request, so no command commits inside the event pump: a commit publishes to the
+pump's bounded channel, and the pump waiting on itself would deadlock. That command records a `MoneyEntry` with a deterministic id
 built from the fixed cost and the occurrence. An existing document with that
 id, even a deleted one, makes the command a no-op, so replays, untick-and-tick
 and hand deletes never produce a second entry.
@@ -67,6 +70,11 @@ offline tick is dated the day it happened.
   linked. Linking it again is rejected only by the server.
 - Accrual rejections (archived budget, deleted cost) are only logged. Nobody
   is told that a tick recorded nothing.
+- A queued accrual lost in a crash is recovered when the next start replays
+  the log from the marker. The live pump never moves the marker, so every
+  completion since the last start is replayed. A request queued during a
+  startup catch-up whose batch marker was already written is the exception:
+  if the process dies before the worker runs it, that accrual is lost.
 - If this turns out wrong, removing it means dropping one handler, one
   aggregate and one nullable field on `MoneyEntry`. Recorded entries stay
   valid ordinary entries.

@@ -4,7 +4,9 @@ using PSPad.Abstractions;
 using PSPad.Api.FixedCosts;
 using PSPad.Api.Tests.Statistics;
 using PSPad.Api.Tests.Sync;
+using PSPad.Infrastructure.Events;
 using PSPad.Module.Money.Budgets;
+using PSPad.Module.Money.Entries;
 using PSPad.Module.Money.FixedCosts;
 using PSPad.Module.Tasks.Recurrence;
 using PSPad.Module.Tasks.Tasks;
@@ -89,15 +91,88 @@ public class FixedCostAccrualTests(MongoFixture fixture)
         await SendAsync(owner.Client, ct, new SetTaskRecurrence(Guid.NewGuid(), owner.User, taskId, RecurrenceRule.Daily(UtcToday.AddDays(-5))));
 
         await SendAsync(owner.Client, ct,
-            new CompleteOccurrence(Guid.NewGuid(), owner.User, taskId, UtcToday.AddDays(-1), true, UtcToday.AddDays(-1)),
-            new CompleteOccurrence(Guid.NewGuid(), owner.User, taskId, UtcToday, true, UtcToday));
+            new CompleteOccurrence(Guid.NewGuid(), owner.User, taskId, UtcToday.AddDays(-3), true, UtcToday.AddDays(-1)),
+            new CompleteOccurrence(Guid.NewGuid(), owner.User, taskId, UtcToday.AddDays(-2), true, UtcToday));
 
         var entries = await EventuallyAccruedAsync(owner.Client, accrued => accrued.Count >= 2, ct);
         Assert.Equal(2, entries.Count);
         Assert.All(entries, entry => Assert.Equal(FixedCost.IdFor(taskId), CostOf(entry)));
-        Assert.Equal(
-            [UtcToday.AddDays(-1), UtcToday],
-            entries.Select(entry => DateOnly.Parse(entry.GetProperty("date").GetString()!)).Order().ToArray());
+        var datedByEntry = entries.ToDictionary(
+            entry => entry.GetProperty("id").GetGuid(),
+            entry => DateOnly.Parse(entry.GetProperty("date").GetString()!));
+        var cost = FixedCost.IdFor(taskId);
+        Assert.Equal(UtcToday.AddDays(-1), datedByEntry[FixedCost.EntryIdFor(cost, UtcToday.AddDays(-3))]);
+        Assert.Equal(UtcToday, datedByEntry[FixedCost.EntryIdFor(cost, UtcToday.AddDays(-2))]);
+    }
+
+    [Fact]
+    public async Task ReplayingAnAccruedCompletionRecordsNothingMore()
+    {
+        var ct = global::Xunit.TestContext.Current.CancellationToken;
+        await using var factory = new ApiFactory(fixture);
+        var owner = await OwnerAsync(factory, ct);
+        var taskId = await LinkedTaskAsync(owner, ct);
+        await SendAsync(owner.Client, ct, new CompleteTask(Guid.NewGuid(), owner.User, taskId, UtcToday.AddDays(-1)));
+        await EventuallyAccruedAsync(owner.Client, entries => entries.Count > 0, ct);
+
+        using (var scope = factory.Services.CreateScope())
+        {
+            var task = (await scope.ServiceProvider.GetRequiredService<IDocumentStore<TodoTask>>().LoadAsync(taskId, ct))!;
+            var completed = new TaskCompleted(taskId, owner.User, task.CompletedAt!.Value, task.Name, task.ListId, null) { On = UtcToday };
+            var accrual = scope.ServiceProvider.GetServices<IDomainEventHandler>().OfType<FixedCostAccrual>().Single();
+            await accrual.HandleAsync(new DomainEventEnvelope(1, completed), ct);
+            await accrual.HandleAsync(new DomainEventEnvelope(1, completed), ct);
+        }
+
+        var entry = Assert.Single(await AfterASentinelAsync(owner, ct));
+        Assert.Equal(UtcToday.AddDays(-1), DateOnly.Parse(entry.GetProperty("date").GetString()!));
+    }
+
+    [Fact]
+    public async Task ATickHandledWhileTheEventChannelIsFullStillReturnsAndRecords()
+    {
+        var ct = global::Xunit.TestContext.Current.CancellationToken;
+        await using var factory = new ApiFactory(fixture, testServices: services =>
+        {
+            services.AddSingleton(provider => new JammableDispatcher(provider.GetRequiredService<ChannelDomainEventDispatcher>()));
+            services.AddSingleton<IDomainEventDispatcher>(provider => provider.GetRequiredService<JammableDispatcher>());
+        });
+        var owner = await OwnerAsync(factory, ct);
+        var taskId = await LinkedTaskAsync(owner, ct);
+        var jam = factory.Services.GetRequiredService<JammableDispatcher>();
+
+        jam.Jammed = true;
+        try
+        {
+            using var scope = factory.Services.CreateScope();
+            var completed = new TaskCompleted(taskId, owner.User, DateTimeOffset.UtcNow, "Pay rent", owner.ListId, null) { On = UtcToday };
+            var accrual = scope.ServiceProvider.GetServices<IDomainEventHandler>().OfType<FixedCostAccrual>().Single();
+
+            await accrual.HandleAsync(new DomainEventEnvelope(1, completed), ct).WaitAsync(TimeSpan.FromSeconds(5), ct);
+
+            var entries = scope.ServiceProvider.GetRequiredService<IDocumentStore<MoneyEntry>>();
+            var entryId = FixedCost.EntryIdFor(FixedCost.IdFor(taskId), null);
+            await StatisticsFeed.EventuallyAsync(() => entries.LoadAsync(entryId, ct), entry => entry is not null, ct);
+        }
+        finally
+        {
+            jam.Jammed = false;
+        }
+    }
+
+    sealed class JammableDispatcher(ChannelDomainEventDispatcher inner) : IDomainEventDispatcher
+    {
+        public volatile bool Jammed;
+
+        public async Task PublishAsync(IReadOnlyList<DomainEventEnvelope> events, CancellationToken ct)
+        {
+            while (Jammed)
+            {
+                await Task.Delay(50, ct);
+            }
+
+            await inner.PublishAsync(events, ct);
+        }
     }
 
     [Fact]
