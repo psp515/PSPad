@@ -1,6 +1,7 @@
 using PSPad.Module.Money.Balance;
 using PSPad.Module.Money.Budgets;
 using PSPad.Module.Money.Entries;
+using PSPad.Module.Money.FixedCosts;
 using PSPad.Module.Money.Values;
 
 namespace PSPad.Module.Money.Tests;
@@ -74,6 +75,17 @@ internal static class Given
     {
         entry.ApplyAll(MoneyEntry.Decide(entry, budget, new DeleteEntry(Guid.NewGuid(), Owner, entry.Id), Now));
         return entry;
+    }
+
+    public static FixedCost AFixedCost(
+        Budget budget, Guid? taskId = null, string name = "Rent", string category = "Home", decimal amount = 100m,
+        CategoryKind kind = CategoryKind.Expense, DateTimeOffset? at = null)
+    {
+        var cost = new FixedCost();
+        cost.ApplyAll(FixedCost.Decide(null, budget,
+            new CreateFixedCost(Guid.NewGuid(), budget.UserId, budget.Id, taskId ?? Guid.NewGuid(), kind, name, category,
+                amount), at ?? Now));
+        return cost;
     }
 
     static MoneyEntry Recorded(Budget budget, PSPad.Abstractions.ICommand command, DateTimeOffset at)
