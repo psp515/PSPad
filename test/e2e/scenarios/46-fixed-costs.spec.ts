@@ -7,7 +7,7 @@ import {
 import { dayMonth, utcToday } from '../helpers/dates';
 import { createList } from '../helpers/lists';
 import { openInApp } from '../helpers/nav';
-import { closePanel, confirm, panel } from '../helpers/panels';
+import { closePanel, confirm, panel, savePanel } from '../helpers/panels';
 import { phoneViewport } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 import { completeTaskRow, createTasksOn } from '../helpers/tasks';
@@ -18,6 +18,7 @@ test('a fixed cost follows its task: ticking the task records the amount in the 
   const month = today.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
   const list = `Bills ${account.suffix}`;
   const task = `Pay the rent ${account.suffix}`;
+  const landlord = `Pay the landlord ${account.suffix}`;
   const expenses = region(page, 'Expenses');
   const rent = () => entryRow(expenses, 'Rent');
 
@@ -25,7 +26,7 @@ test('a fixed cost follows its task: ticking the task records the amount in the 
   await createArea(page, `Home ${account.suffix}`);
   await createList(page, list);
   const device = await anotherDevice(page);
-  await createTasksOn(device, await idOf(device, 'tasklists', list), [{ name: task, repeatsFrom: today }]);
+  await createTasksOn(device, await idOf(device, 'tasklists', list), [{ name: task, repeatsFrom: today }, { name: landlord, repeatsFrom: today }]);
   await device.dispose();
   await page.reload();
 
@@ -76,9 +77,25 @@ test('a fixed cost follows its task: ticking the task records the amount in the 
     await page.setViewportSize({ width: 1280, height: 800 });
   });
 
+  await test.step('moving the cost to another task and changing its amount saves both', async () => {
+    await rent().click();
+    const form = panel(page);
+    const paidBy = form.getByRole('combobox', { name: 'Task that pays it', exact: true });
+    await expect(paidBy).toHaveValue(task);
+    await form.getByRole('spinbutton', { name: 'Amount', exact: true }).fill('2700');
+    await paidBy.fill(landlord);
+    await page.getByRole('option', { name: new RegExp(`^${landlord}`) }).first().click();
+    await expect(paidBy).toHaveValue(landlord);
+    await savePanel(page);
+    await expect(form).toHaveCount(0);
+    await expect(rent()).toContainText(landlord);
+    await expect(rent()).toContainText('−2,700.00');
+    await expect(rent()).toContainText(`Due ${dayMonth(today)}`);
+  });
+
   await test.step('deleting the fixed cost from its panel empties the view and keeps the recorded entry', async () => {
     await rent().click();
-    await expect(panel(page).getByRole('combobox', { name: 'Task that pays it', exact: true })).toHaveValue(task);
+    await expect(panel(page).getByRole('combobox', { name: 'Task that pays it', exact: true })).toHaveValue(landlord);
     await panel(page).getByRole('button', { name: 'Actions', exact: true }).click();
     await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
     await confirm(page);

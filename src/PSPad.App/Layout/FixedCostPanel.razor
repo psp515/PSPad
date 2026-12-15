@@ -17,6 +17,7 @@
 @inject CommandSender Sender
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
+@inject NavigationManager Navigation
 @inject IStringLocalizer<BudgetsStrings> T
 @inject IStringLocalizer<TasksStrings> TaskText
 @inject IStringLocalizer<SharedStrings> Shared
@@ -144,8 +145,8 @@
         }
 
         var tasks = await Tasks.LoadAllAsync(State.UserId, CancellationToken.None);
-        _candidates = LinkCandidates.From(tasks,
-            await Lists.LoadAllAsync(State.UserId, CancellationToken.None),
+        var lists = await Lists.LoadAllAsync(State.UserId, CancellationToken.None);
+        _candidates = LinkCandidates.From(tasks, lists,
             await Areas.LoadAllAsync(State.UserId, CancellationToken.None),
             new Dictionary<Guid, int>(), State.Today);
         _paying = (await Costs.LoadAllAsync(State.UserId, CancellationToken.None))
@@ -153,8 +154,7 @@
             .GroupBy(candidate => candidate.TaskId)
             .ToDictionary(group => group.Key, group => group.First());
 
-        var taskId = _cost?.TaskId ?? PresetTaskId;
-        _task = _candidates.FirstOrDefault(candidate => candidate.Task.Id == taskId)?.Task;
+        _task = FixedCostTask.Selected(_cost?.TaskId, PresetTaskId, _candidates, tasks, lists);
         _kind = _cost?.Kind ?? CategoryKind.Expense;
         _name = _cost?.Name ?? "";
         _category = _cost?.Category ?? "";
@@ -229,9 +229,18 @@
             {
                 return relinked;
             }
+
+            await MoveOntoAsync(FixedCost.IdFor(task.Id));
         }
 
         return await Sender.SendAsync(new EditFixedCost(Guid.NewGuid(), State.UserId, FixedCost.IdFor(task.Id), _kind, name, category, amount));
+    }
+
+    async Task MoveOntoAsync(Guid relinkedId)
+    {
+        _cost = await Costs.LoadAsync(relinkedId, CancellationToken.None) ?? _cost;
+        _loadedCost = relinkedId;
+        Navigation.NavigateTo(FixedCostQuery.For(Navigation.Uri, relinkedId), replace: true);
     }
 
     async Task DeleteAsync()
