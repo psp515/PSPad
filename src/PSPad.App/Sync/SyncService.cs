@@ -37,6 +37,7 @@ public sealed class SyncService(ISyncApi api, IReplica replica, IOutbox outbox)
         ["moneypreferences"] = typeof(Module.Money.Preferences.MoneyPreferences),
         ["moneyentries"] = typeof(Module.Money.Entries.MoneyEntry),
         ["balancesnapshots"] = typeof(Module.Money.Balance.BalanceSnapshot),
+        ["fixedcosts"] = typeof(Module.Money.FixedCosts.FixedCost),
         ["investmentportfolios"] = typeof(Module.Investments.Portfolio.InvestmentPortfolio),
         ["investmentaccounts"] = typeof(Module.Investments.Accounts.InvestmentAccount),
         ["investmentoperations"] = typeof(Module.Investments.Operations.InvestmentOperation),
@@ -353,6 +354,13 @@ public sealed class SyncService(ISyncApi api, IReplica replica, IOutbox outbox)
             removed++;
         }
 
+        foreach (var cost in (await replica.LoadAllAsync<Module.Money.FixedCosts.FixedCost>(Guid.Empty))
+                     .Where(cost => cost.UserId != me && !held.Contains(cost.BudgetId)))
+        {
+            await replica.RemoveAsync(cost.Id);
+            removed++;
+        }
+
         return removed;
     }
 
@@ -371,6 +379,13 @@ public sealed class SyncService(ISyncApi api, IReplica replica, IOutbox outbox)
                      .Where(snapshot => snapshot.BudgetId == budgetId))
         {
             await replica.RemoveAsync(snapshot.Id);
+            removed++;
+        }
+
+        foreach (var cost in (await replica.LoadAllAsync<Module.Money.FixedCosts.FixedCost>(Guid.Empty))
+                     .Where(cost => cost.BudgetId == budgetId))
+        {
+            await replica.RemoveAsync(cost.Id);
             removed++;
         }
 

@@ -12,6 +12,7 @@ using PSPad.Module.Investments.Portfolio;
 using PSPad.Module.Money.Balance;
 using PSPad.Module.Money.Budgets;
 using PSPad.Module.Money.Entries;
+using PSPad.Module.Money.FixedCosts;
 using PSPad.Module.Money.Preferences;
 using PSPad.Module.Presentation.AreaViews;
 using PSPad.Module.Presentation.ListViews;
@@ -131,6 +132,9 @@ public sealed class SyncReader(MongoContext context)
                 Owned<BalanceSnapshot>(userId) |
                 Builders<BalanceSnapshot>.Filter.In(snapshot => snapshot.BudgetId, memberBudgetIds),
                 WholeOrNone(Builders<BalanceSnapshot>.Filter.In(snapshot => snapshot.BudgetId, wholeBudgets), wholeBudgets)),
+            await Read("fixedcosts",
+                Owned<FixedCost>(userId) | Builders<FixedCost>.Filter.In(cost => cost.BudgetId, memberBudgetIds),
+                WholeOrNone(Builders<FixedCost>.Filter.In(cost => cost.BudgetId, wholeBudgets), wholeBudgets)),
             await Read("investmentportfolios", Owned<InvestmentPortfolio>(userId)),
             await Read("investmentaccounts", Owned<InvestmentAccount>(userId)),
             await Read("investmentoperations", Owned<InvestmentOperation>(userId)),
