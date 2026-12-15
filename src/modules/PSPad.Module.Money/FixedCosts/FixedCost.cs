@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using PSPad.Abstractions;
 using PSPad.Module.Money.Budgets;
+using PSPad.Module.Money.Entries;
+using PSPad.Module.Money.Values;
 
 namespace PSPad.Module.Money.FixedCosts;
 
@@ -40,6 +42,50 @@ public sealed class FixedCost : Aggregate
         }
 
         return new Guid(bytes);
+    }
+
+    public static Guid EntryIdFor(Guid fixedCostId, DateOnly? occurrence)
+    {
+        var bytes = fixedCostId.ToByteArray();
+        var day = BitConverter.GetBytes(occurrence?.DayNumber ?? 0);
+        for (var index = 0; index < day.Length; index++)
+        {
+            bytes[index] ^= day[index];
+        }
+
+        bytes[15] ^= 0x5A;
+        return new Guid(bytes);
+    }
+
+    public static IReadOnlyList<(Aggregate Aggregate, IReadOnlyList<DomainEvent> Events)> Accrue(
+        FixedCost? cost, Budget? budget, MoneyEntry? existing, AccrueFixedCost command, DateTimeOffset at)
+    {
+        if (existing is not null)
+        {
+            return [];
+        }
+
+        var live = RequireLive(cost);
+        var owner = BudgetAccess.Writable(budget ?? throw new DomainRejectedException("That budget does not exist.",
+            Unrecoverable: true));
+        var money = new Money(live.Amount, Currencies.Pln, 1m, command.Day);
+        var entryId = EntryIdFor(live.Id, command.Occurrence);
+        DomainEvent recorded = live.Kind == CategoryKind.Income
+            ? new IncomeRecorded(entryId, owner.UserId, at, owner.Id, live.Name, live.Category, money, command.Day, null)
+                { FixedCostId = live.Id }
+            : new ExpenseRecorded(entryId, owner.UserId, at, owner.Id, live.Name, live.Category, money, command.Day, null)
+                { FixedCostId = live.Id };
+
+        var entry = new MoneyEntry();
+        entry.ApplyAll([recorded]);
+
+        var categoryEvents = Budget.Decide(owner,
+            new AddCategory(command.CommandId, command.UserId, owner.Id, live.Kind, live.Category), at);
+        owner.ApplyAll(categoryEvents);
+
+        return categoryEvents.Count == 0
+            ? [(entry, [recorded])]
+            : [(owner, categoryEvents), (entry, [recorded])];
     }
 
     public bool Uses(CategoryKind kind, string category) =>
