@@ -80,7 +80,7 @@ public sealed class FixedCost : Aggregate
         entry.ApplyAll([recorded]);
 
         var categoryEvents = Budget.Decide(owner,
-            new AddCategory(command.CommandId, command.UserId, owner.Id, live.Kind, live.Category), at);
+            new AddCategory(command.CommandId, owner.UserId, owner.Id, live.Kind, live.Category), at);
         owner.ApplyAll(categoryEvents);
 
         return categoryEvents.Count == 0

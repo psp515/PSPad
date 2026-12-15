@@ -95,6 +95,19 @@ public class AccrueFixedCostTests
     }
 
     [Fact]
+    public void AccruingNeedsNoMembershipOfTheCommandUser()
+    {
+        var budget = ABudget();
+        var cost = AFixedCost(budget, category: "Rent");
+        var stranger = new AccrueFixedCost(Guid.NewGuid(), Stranger, cost.Id, null, TenthOfNovember);
+        var staged = FixedCost.Accrue(cost, budget, null, stranger, Now);
+
+        Assert.Equal(cost.Id, Accrued(staged).FixedCostId);
+        budget.ApplyAll(staged.Single(item => item.Aggregate is Budget).Events);
+        Assert.Contains("Rent", budget.ExpenseCategories);
+    }
+
+    [Fact]
     public void ADeletedFixedCostRejects()
     {
         var budget = ABudget();
