@@ -91,6 +91,9 @@ public sealed class FixedCost : Aggregate
     public bool Uses(CategoryKind kind, string category) =>
         !Deleted && Kind == kind && string.Equals(Category, category.Trim(), StringComparison.OrdinalIgnoreCase);
 
+    public static IReadOnlyList<DomainEvent> Relabel(FixedCost cost, string category, DateTimeOffset at) =>
+        cost.Category == category ? [] : [new FixedCostRecategorised(cost.Id, cost.UserId, at, category)];
+
     public static IReadOnlyList<DomainEvent> Decide(FixedCost? cost, Budget? budget, ICommand command, DateTimeOffset at)
     {
         switch (command)
@@ -148,6 +151,9 @@ public sealed class FixedCost : Aggregate
                 Name = edited.Name;
                 Category = edited.Category;
                 Amount = edited.Amount;
+                break;
+            case FixedCostRecategorised recategorised:
+                Category = recategorised.Category;
                 break;
             case FixedCostDeleted:
                 Deleted = true;
