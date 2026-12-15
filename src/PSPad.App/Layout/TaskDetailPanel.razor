@@ -705,7 +705,7 @@
         if (_task.IsRecurring)
         {
             await Sender.SendAsync(new CompleteOccurrence(
-                Guid.NewGuid(), State.UserId, _task.Id, State.Today, completed));
+                Guid.NewGuid(), State.UserId, _task.Id, State.Today, completed, State.Today));
         }
         else if (completed)
         {

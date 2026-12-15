@@ -152,7 +152,7 @@ public sealed class TodoTask : Aggregate
                     ? []
                     : [new TaskCompleted(
                         completing.Id, grant.OwnerId, at,
-                        completing.Name, completing.ListId, completing.DueOn)];
+                        completing.Name, completing.ListId, completing.DueOn) { On = complete.On }];
 
             case ReopenTask reopen:
                 var reopening = Require(task, grant);
@@ -268,7 +268,7 @@ public sealed class TodoTask : Aggregate
 
                 var ticked = new OccurrenceCompleted(
                     ticking.Id, grant.OwnerId, at, occurrence.Day, occurrence.Completed,
-                    ticking.Name, ticking.ListId);
+                    ticking.Name, ticking.ListId) { On = occurrence.On };
 
                 return occurrence.Completed && ticking.SkippedDays.Contains(occurrence.Day)
                     ? [new OccurrenceSkipped(

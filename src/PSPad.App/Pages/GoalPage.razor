@@ -258,7 +258,7 @@ else
             }
 
             await Sender.SendAsync(new CompleteOccurrence(
-                Guid.NewGuid(), State.UserId, task.Id, State.Today, !task.CompletedDays.Contains(State.Today)));
+                Guid.NewGuid(), State.UserId, task.Id, State.Today, !task.CompletedDays.Contains(State.Today), State.Today));
         }
         else if (task.CompletedAt is null)
         {
