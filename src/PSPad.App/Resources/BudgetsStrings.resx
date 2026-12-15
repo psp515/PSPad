@@ -933,4 +933,76 @@
   <data name="SaveReturnFailed" xml:space="preserve">
     <value>Couldn't save the return.</value>
   </data>
+  <data name="TabFixed" xml:space="preserve">
+    <value>Fixed</value>
+  </data>
+  <data name="FixedCost" xml:space="preserve">
+    <value>Fixed cost</value>
+  </data>
+  <data name="AddFixedCost" xml:space="preserve">
+    <value>Add fixed cost</value>
+  </data>
+  <data name="NewFixedCost" xml:space="preserve">
+    <value>New fixed cost</value>
+  </data>
+  <data name="FixedEmpty" xml:space="preserve">
+    <value>Bills that follow a task. Tick the task and the amount lands in this budget.</value>
+  </data>
+  <data name="FixedSummary.One" xml:space="preserve">
+    <value>{0} fixed cost · a month: income {1} · expenses {2} · net {3} · {4}: {5} of {0} recorded</value>
+  </data>
+  <data name="FixedSummary.Few" xml:space="preserve">
+    <value>{0} fixed costs · a month: income {1} · expenses {2} · net {3} · {4}: {5} of {0} recorded</value>
+  </data>
+  <data name="FixedSummary.Many" xml:space="preserve">
+    <value>{0} fixed costs · a month: income {1} · expenses {2} · net {3} · {4}: {5} of {0} recorded</value>
+  </data>
+  <data name="FixedMonthly" xml:space="preserve">
+    <value>{0} a month</value>
+  </data>
+  <data name="FixedRecorded" xml:space="preserve">
+    <value>Recorded {0}</value>
+  </data>
+  <data name="FixedDue" xml:space="preserve">
+    <value>Due {0}</value>
+  </data>
+  <data name="FixedTaskMissing" xml:space="preserve">
+    <value>The linked task no longer exists · link another</value>
+  </data>
+  <data name="FixedFromTask" xml:space="preserve">
+    <value>from “{0}”</value>
+  </data>
+  <data name="FixedChip" xml:space="preserve">
+    <value>Fixed</value>
+  </data>
+  <data name="TaskThatPaysIt" xml:space="preserve">
+    <value>Task that pays it</value>
+  </data>
+  <data name="FixedAlreadyLinked" xml:space="preserve">
+    <value>already linked · {0} {1}</value>
+  </data>
+  <data name="FixedOneTime" xml:space="preserve">
+    <value>one-time, {0}</value>
+  </data>
+  <data name="FixedInfoExpense" xml:space="preserve">
+    <value>Each time this task is ticked, {0} PLN is recorded as an expense on that day. Change the amount of one month in Entries.</value>
+  </data>
+  <data name="FixedInfoIncome" xml:space="preserve">
+    <value>Each time this task is ticked, {0} PLN is recorded as an income on that day. Change the amount of one month in Entries.</value>
+  </data>
+  <data name="DeleteFixedCost" xml:space="preserve">
+    <value>Delete fixed cost</value>
+  </data>
+  <data name="DeleteFixedCostMessage" xml:space="preserve">
+    <value>Delete “{0}”? Entries it already recorded stay.</value>
+  </data>
+  <data name="SaveFixedCostFailed" xml:space="preserve">
+    <value>Couldn't save the fixed cost.</value>
+  </data>
+  <data name="DeleteFixedCostFailed" xml:space="preserve">
+    <value>Couldn't delete the fixed cost.</value>
+  </data>
+  <data name="BudgetViews" xml:space="preserve">
+    <value>Budget views</value>
+  </data>
 </root>

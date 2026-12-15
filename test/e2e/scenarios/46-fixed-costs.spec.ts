@@ -1,0 +1,90 @@
+import { expect, test } from '../fixtures/accounts';
+import { anotherDevice, idOf } from '../helpers/api';
+import { createArea } from '../helpers/areas';
+import {
+  addFixedCost, budgetIdFromUrl, createBudget, entryRow, region, showView, viewToggle,
+} from '../helpers/budgets';
+import { dayMonth, utcToday } from '../helpers/dates';
+import { createList } from '../helpers/lists';
+import { openInApp } from '../helpers/nav';
+import { closePanel, confirm, panel } from '../helpers/panels';
+import { phoneViewport } from '../helpers/shell';
+import { signIn } from '../helpers/sign-in';
+import { completeTaskRow, createTasksOn } from '../helpers/tasks';
+import { daySection, goToMyDay } from '../helpers/today';
+
+test('a fixed cost follows its task: ticking the task records the amount in the budget', async ({ page, account }) => {
+  const today = utcToday();
+  const month = today.toLocaleString('en-US', { month: 'long', timeZone: 'UTC' });
+  const list = `Bills ${account.suffix}`;
+  const task = `Pay the rent ${account.suffix}`;
+  const expenses = region(page, 'Expenses');
+  const rent = () => entryRow(expenses, 'Rent');
+
+  await signIn(page, account);
+  await createArea(page, `Home ${account.suffix}`);
+  await createList(page, list);
+  const device = await anotherDevice(page);
+  await createTasksOn(device, await idOf(device, 'tasklists', list), [{ name: task, repeatsFrom: today }]);
+  await device.dispose();
+  await page.reload();
+
+  await createBudget(page, `Household ${account.suffix}`);
+  const budgetId = budgetIdFromUrl(page);
+
+  await test.step('an empty Fixed view explains what a fixed cost is', async () => {
+    await showView(page, 'Fixed');
+    await expect(page).toHaveURL(new RegExp(`/budgets/${budgetId}/fixed$`));
+    await expect(page.getByText('Bills that follow a task. Tick the task and the amount lands in this budget.')).toBeVisible();
+  });
+
+  await test.step('a fixed cost linked to a task lists under Expenses, due on the task day', async () => {
+    await addFixedCost(page, { name: 'Rent', category: 'Home', amount: '2600', task });
+    await expect(rent()).toContainText('−2,600.00');
+    await expect(rent()).toContainText(task);
+    await expect(rent()).toContainText(`Due ${dayMonth(today)}`);
+    await expect(page.getByText(
+      `1 fixed cost · a month: income 0.00 · expenses 2,600.00 · net −2,600.00 PLN · ${month}: 0 of 1 recorded`)).toBeVisible();
+  });
+
+  await test.step('ticking the task records the expense, marked Fixed in Entries and Recorded in Fixed', async () => {
+    await goToMyDay(page);
+    await completeTaskRow(page, task);
+    await expect(daySection(page, 'completed')).toContainText(task);
+    await openInApp(page, `/budgets/${budgetId}/entries`);
+    await expect(async () => {
+      await expect(entryRow(page, 'Rent')).toBeVisible({ timeout: 3_000 });
+    }).toPass({ timeout: 60_000 });
+    await expect(entryRow(page, 'Rent')).toContainText('Fixed');
+    await expect(entryRow(page, 'Rent')).toContainText(`from “${task}”`);
+    await expect(entryRow(page, 'Rent')).toHaveAccessibleName(/−2,600\.00$/);
+
+    await showView(page, 'Fixed');
+    await expect(rent()).toContainText(`Recorded ${dayMonth(today)}`);
+    await expect(page.getByText(`${month}: 1 of 1 recorded`, { exact: false })).toBeVisible();
+  });
+
+  await test.step('on a phone the views fit as icons and the add button adds a fixed cost', async () => {
+    await page.setViewportSize(phoneViewport);
+    const views = page.getByRole('group', { name: 'Budget views', exact: true });
+    await expect.poll(() => views.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
+    await expect(viewToggle(page, 'Fixed')).toHaveAttribute('aria-label', 'Fixed');
+    await expect(viewToggle(page, 'Fixed')).toHaveText('', { useInnerText: true });
+    await page.getByRole('button', { name: 'Add fixed cost', exact: true }).click();
+    await expect(panel(page).getByText('New fixed cost', { exact: true })).toBeVisible();
+    await closePanel(page);
+    await page.setViewportSize({ width: 1280, height: 800 });
+  });
+
+  await test.step('deleting the fixed cost from its panel empties the view and keeps the recorded entry', async () => {
+    await rent().click();
+    await expect(panel(page).getByRole('combobox', { name: 'Task that pays it', exact: true })).toHaveValue(task);
+    await panel(page).getByRole('button', { name: 'Actions', exact: true }).click();
+    await page.getByRole('menuitem', { name: 'Delete', exact: true }).click();
+    await confirm(page);
+    await expect(panel(page)).toHaveCount(0);
+    await expect(page.getByText('Bills that follow a task. Tick the task and the amount lands in this budget.')).toBeVisible();
+    await showView(page, 'Entries');
+    await expect(entryRow(page, 'Rent')).toBeVisible();
+  });
+});
