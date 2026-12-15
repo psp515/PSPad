@@ -61,6 +61,18 @@ public class FixedCostTests
     }
 
     [Fact]
+    public void ASecondFixedCostForTheSameTaskIsUnrecoverable()
+    {
+        var budget = ABudget();
+        var existing = AFixedCost(budget);
+
+        var rejection = Assert.Throws<DomainRejectedException>(() =>
+            FixedCost.Decide(existing, budget, Create(budget, existing.TaskId), Now));
+
+        Assert.True(rejection.Unrecoverable);
+    }
+
+    [Fact]
     public void CreatingOverADeletedOneRevivesIt()
     {
         var budget = ABudget();
@@ -211,6 +223,7 @@ public class FixedCostTests
             new RelinkFixedCost(Guid.NewGuid(), Owner, cost.Id, other.TaskId), Now));
 
         Assert.Equal("That task already pays a fixed cost.", rejection.Message);
+        Assert.True(rejection.Unrecoverable);
     }
 
     [Fact]

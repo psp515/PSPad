@@ -102,7 +102,7 @@ public sealed class FixedCost : Aggregate
                 var owner = BudgetAccess.Writable(BudgetAccess.To(budget, create.UserId));
                 if (cost is { Deleted: false })
                 {
-                    throw new DomainRejectedException("That task already pays a fixed cost.");
+                    throw new DomainRejectedException("That task already pays a fixed cost.", Unrecoverable: true);
                 }
 
                 return [new FixedCostCreated(IdFor(create.TaskId), owner.UserId, at, owner.Id, create.TaskId, create.Kind,

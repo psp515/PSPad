@@ -40,7 +40,7 @@ public static class FixedCostCascade
 
         if (target is { Deleted: false })
         {
-            throw new DomainRejectedException("That task already pays a fixed cost.");
+            throw new DomainRejectedException("That task already pays a fixed cost.", Unrecoverable: true);
         }
 
         var removed = new FixedCostDeleted(moving.Id, moving.UserId, at);

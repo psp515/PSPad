@@ -75,6 +75,7 @@ public class FixedCostCommandTests(MongoFixture fixture)
 
         Assert.False(result.Accepted);
         Assert.Equal("That task already pays a fixed cost.", result.Rejection);
+        Assert.True(result.Unrecoverable);
     }
 
     [Fact]
