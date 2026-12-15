@@ -30,7 +30,8 @@ fixed cost, enforced by an ordinary load. Tasks gains no field.
 
 A server-side `IDomainEventHandler` in `PSPad.Api` reacts to `TaskCompleted`
 and to `OccurrenceCompleted` with `Completed = true`. It loads the fixed cost
-by the derived id and runs the server-only command `AccrueFixedCost` as the
+by the derived id, skips completions older than the link (`LinkedAt`, since
+the log can be replayed whole), and runs the server-only command `AccrueFixedCost` as the
 budget's owner. That command records a `MoneyEntry` with a deterministic id
 built from the fixed cost and the occurrence. An existing document with that
 id, even a deleted one, makes the command a no-op, so replays, untick-and-tick

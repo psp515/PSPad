@@ -61,6 +61,7 @@ nothing of budgets.
 | `Name` | Trimmed, 1–64 characters (`ContentLimits.Name`). |
 | `Category` | A category name of that kind (`CategoryName`). |
 | `Amount` | `decimal`, > 0, at most 2 decimal places, PLN. Stored as `Decimal128`. |
+| `LinkedAt` | When the task was linked: set by create, revive and relink. A completion before it never accrues. |
 | `Deleted` | Soft delete. |
 
 Collection `fixedcosts`, synced like `moneyentries`: owned by the budget's
@@ -98,6 +99,9 @@ fixed cost uses the name, the same way it is for a live entry.
   untick-and-tick or a reopened task never records twice.
 - If a document with that id exists, live or deleted, the command is a
   no-op. Deleting a recorded entry by hand is final for that completion.
+- A completion whose event `At` is earlier than the fixed cost's `LinkedAt`
+  is skipped by the bridge: a full replay of the event log (a statistics
+  version bump, `adr/0037`) must not accrue ticks from before the link.
 - A missing or deleted fixed cost, a missing budget or an archived budget
   rejects the command. The rejection is logged and nothing is recorded.
 - The entry: `Kind`, `Name`, `Category` from the fixed cost; `Money` =
@@ -132,8 +136,8 @@ projections, replayed from the event marker after a restart (AD-10).
 - `OccurrenceCompleted` with `Completed = true` → occurrence `Day`.
 - Any other event, including an untick, is ignored.
 
-For each, it loads `FixedCost.IdFor(taskId)`. A missing or deleted fixed cost
-ends there. Otherwise it runs `AccrueFixedCost` through
+For each, it loads `FixedCost.IdFor(taskId)`. A missing or deleted fixed cost,
+or one whose `LinkedAt` is after the event's `At`, ends there. Otherwise it runs `AccrueFixedCost` through
 `CommandDispatcher.RunAsync` with:
 
 - `UserId` = the fixed cost's `UserId`;
@@ -239,7 +243,8 @@ reader can see:
   - ticking a one-time task records one entry; ticking an occurrence records
     one;
   - untick plus tick records nothing more;
-  - a replay of the event log records nothing more;
+  - a replay of the event log records nothing more, and a completion from
+    before the link records nothing;
   - a list member without budget access ticks and the entry is recorded;
   - `On` decides the date over a late `At`;
   - sync pulls `fixedcosts` for owner and member.
