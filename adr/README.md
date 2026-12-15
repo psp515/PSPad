@@ -111,6 +111,7 @@ the old one's status line to point at the new number.
 | [0094](0094-points-live-in-tasks-and-a-daily-snapshot-closes-each-day.md) | Habits and points live in the Tasks module, and a daily snapshot closes each day | Active | 2026-12-01 | architecture, domain, modularity, offline, sync |
 | [0095](0095-skipped-occurrence-days-are-stored-beside-completed-days.md) | Skipped occurrence days are stored beside completed days | Active (amends [0007](0007-recurrence-as-template-and-occurrences.md)) | 2026-12-07 | domain, recurrence, today, sync |
 | [0096](0096-a-stock-split-lives-on-the-instrument-and-adjusts-operations-when-read.md) | A stock split lives on the instrument and adjusts operations when read | Active | 2026-12-13 | domain, investments, reading, quotes |
+| [0097](0097-fixed-costs-accrue-on-the-server-from-task-completion-events.md) | Fixed costs accrue on the server from task completion events | Active (amends [0059](0059-money-is-its-own-wasm-safe-module.md)) | 2026-12-15 | architecture, modularity, money, domain, events, sync |
 
 Sourced from AGENTS.md §5 ("Architecture decisions") and the two design
 specs in `specs/` that established and then revised them.

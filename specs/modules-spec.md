@@ -142,10 +142,11 @@ authentication mechanics (Keycloak/JWT live in `PSPad.Infrastructure` and
 base for every total (`adr/0059`, `specs/money-design.md`).
 
 **Owns.** `Budget` (categories inside, archived and never deleted),
-`MoneyEntry`, `BalanceSnapshot` (holdings inside), `MoneyPreferences`; the
+`MoneyEntry`, `BalanceSnapshot` (holdings inside), `MoneyPreferences`,
+`FixedCost` (a task id, never a Tasks type: `adr/0097`); the
 `Money` value with its frozen rate, `RateSuggestion`, `MonthTotals`,
 `BalanceTotals` and `MoneySummary`. Collections `budgets`, `moneyentries`,
-`balancesnapshots` and `moneypreferences`.
+`balancesnapshots`, `moneypreferences` and `fixedcosts`.
 
 **Must not.** Reference anything but `PSPad.Abstractions` (it is WASM-safe,
 like Tasks). Call NBP or any network: the NBP lookup lives in `PSPad.Api`.

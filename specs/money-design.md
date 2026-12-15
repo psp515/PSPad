@@ -26,7 +26,8 @@ Out (each its own issue):
 
 - Public snapshots of money. Never.
 - Investment detail (units, buy price, gain on the asset itself).
-- Recurring expenses, budget limits, imports from bank files.
+- Budget limits, imports from bank files. Recurring expenses that follow a
+  task: `specs/fixed-costs-design.md`.
 - Statistics projections of money events.
 
 ## 2. Module
