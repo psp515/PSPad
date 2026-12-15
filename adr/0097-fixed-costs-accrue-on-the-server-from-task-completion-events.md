@@ -35,8 +35,8 @@ the log can be replayed whole), and hands an accrual request to a dedicated
 unbounded in-memory queue. A background worker drains that queue and runs the
 server-only command `AccrueFixedCost` as the budget's owner, one scope per
 request, so no command commits inside the event pump: a commit publishes to the
-pump's bounded channel, and the pump waiting on itself would deadlock. That command records a `MoneyEntry` with a deterministic id
-built from the fixed cost and the occurrence. An existing document with that
+pump's bounded channel, and the pump waiting on itself would deadlock. That
+command records a `MoneyEntry` with a deterministic id built from the fixed cost and the occurrence. An existing document with that
 id, even a deleted one, makes the command a no-op, so replays, untick-and-tick
 and hand deletes never produce a second entry.
 
@@ -68,6 +68,19 @@ offline tick is dated the day it happened.
   keep it.
 - A person who can't open the budget can't tell that a task is already
   linked. Linking it again is rejected only by the server.
+- That "already pays" rejection is unrecoverable: it is surfaced once and
+  dropped, so it never jams the outbox. The person's own device may keep the
+  locally created fixed cost. It never records anything, and they can delete
+  it. Known limitation.
+- Money can't check that the person linking can see the task. A budget writer
+  who knows a task id can link it. They would learn the days it is ticked and
+  block its owner from linking it. Accepted for now; a server-side task-access
+  check is the follow-up.
+- The `LinkedAt` guard compares the server commit time, so an offline tick made
+  before the link but synced after it still records.
+- A tick still queued when its cost is relinked or deleted records nothing.
+- A rejected accrual (for example an archived budget) is not marked processed,
+  so a later full replay after unarchiving can back-fill it.
 - Accrual rejections (archived budget, deleted cost) are only logged. Nobody
   is told that a tick recorded nothing.
 - A queued accrual lost in a crash is recovered when the next start replays

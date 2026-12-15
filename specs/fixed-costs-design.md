@@ -227,8 +227,10 @@ reader can see:
   budget name under it. Clicking opens `FixedCostPanel` for it.
 - A fixed cost in a budget the reader can't open isn't in their replica, so
   the row reads "Not in a budget". Saving there is rejected by the server
-  ("That task already pays a fixed cost."), and the rejection is surfaced as
-  usual.
+  ("That task already pays a fixed cost."). That rejection is unrecoverable:
+  it is surfaced once and dropped, so the outbox never jams. The person's own
+  device may keep the locally created fixed cost, which never records
+  anything, and they can delete it. Known limitation.
 
 ## 6. Testing
 
