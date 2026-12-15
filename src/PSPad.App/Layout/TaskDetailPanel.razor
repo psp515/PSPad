@@ -6,6 +6,8 @@
 @using PSPad.App.State.Points
 @using PSPad.App.Components.Points
 @using PSPad.Module.Tasks.Points
+@using PSPad.Module.Money.Budgets
+@using PSPad.Module.Money.FixedCosts
 @using PSPad.Module.Presentation.AreaViews
 @using PSPad.Module.Presentation.ListViews
 @using PSPad.Module.Tasks.Areas
@@ -20,6 +22,9 @@
 @inject IDocumentStore<AreaView> Views
 @inject IDocumentStore<ListView> ListViews
 @inject IDocumentStore<Goal> Goals
+@inject IDocumentStore<Budget> BudgetStore
+@inject IDocumentStore<FixedCost> CostStore
+@inject NavigationManager Navigation
 @inject AppState State
 @inject CommandSender Sender
 @inject IDialogService Dialogs
@@ -105,6 +110,8 @@
             {
                 <PointsRow Value="@PointsValue" Disabled="@Disabled" OnChosen="@LinkPointsAsync" OnCustom="@CustomPointsAsync"
                            OnClear="@UnlinkPointsAsync" />
+                <BudgetRow Cost="@_cost" BudgetName="@(_budgets.FirstOrDefault(budget => budget.Id == _cost?.BudgetId)?.Name ?? "")"
+                           Budgets="@_writableBudgets" Disabled="@Disabled" OnPick="@PickBudget" OnOpen="@OpenCost" />
             }
 
             <GoalRow Goals="@_goals" Value="@GoalId" ValueChanged="@LinkGoalAsync" Disabled="@Disabled" />
@@ -293,6 +300,8 @@
         var listViews = await ListViews.LoadAllAsync(State.UserId, CancellationToken.None);
         var goals = await Goals.LoadAllAsync(State.UserId, CancellationToken.None);
         var linked = await PointsQ.LinkedAsync();
+        var cost = task is null ? null : await CostStore.LoadAsync(FixedCost.IdFor(task.Id), CancellationToken.None);
+        var budgets = BudgetOrder.For(await BudgetStore.LoadAllAsync(State.UserId, CancellationToken.None), State.UserId);
 
         // A reload started later has already read newer documents; letting this one land would show the task as it was before the last command.
         if (reload != _reload)
@@ -302,6 +311,9 @@
 
         _task = task;
         _linked = linked;
+        _cost = cost is { Deleted: false } ? cost : null;
+        _budgets = budgets;
+        _writableBudgets = [.. budgets.Where(budget => !budget.Deleted && !budget.IsArchived)];
 
         if (_nameFocused && task is not null && _nameEdit?.TaskId != task.Id)
         {
@@ -599,6 +611,14 @@
     }
 
     IReadOnlyDictionary<Guid, int> _linked = new Dictionary<Guid, int>();
+
+    FixedCost? _cost;
+    IReadOnlyList<Budget> _budgets = [];
+    IReadOnlyList<Budget> _writableBudgets = [];
+
+    void PickBudget(Guid budgetId) => Navigation.NavigateTo(FixedCostQuery.ForNew(Navigation.Uri, budgetId, _task!.Id));
+
+    void OpenCost() => Navigation.NavigateTo(FixedCostQuery.For(Navigation.Uri, _cost!.Id));
 
     int? PointsValue => _task is not null && _linked.TryGetValue(_task.Id, out var points) ? points : null;
 

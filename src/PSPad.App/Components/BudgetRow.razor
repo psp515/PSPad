@@ -1,0 +1,46 @@
+@using PSPad.Module.Money.Values
+@using PSPad.App.State
+@using PSPad.Module.Money.Budgets
+@using PSPad.Module.Money.FixedCosts
+@inject IStringLocalizer<BudgetsStrings> T
+
+@if (Cost is not null)
+{
+    <div class="pspad-property-row pspad-task-budget d-flex align-center">
+        <MudButton Class="pspad-property-activator" FullWidth="true" Disabled="@Disabled" Variant="Variant.Text"
+                   Color="Color.Default" OnClick="@OnOpen">
+            <MudIcon Icon="@Icons.Material.Outlined.AccountBalanceWallet" Size="Size.Small" Class="mr-3" />
+            <MudText Typo="Typo.body2" Class="pspad-property-label">@T["Budget"]</MudText>
+            <div class="d-flex flex-column">
+                <MudText Typo="Typo.body2" Class="pspad-property-value">
+                    @($"{MoneyText.Signed(Cost.Kind, Cost.Amount, Currencies.Pln)} · {Cost.Name}")
+                </MudText>
+                <MudText Typo="Typo.caption" Class="pspad-muted">@BudgetName</MudText>
+            </div>
+        </MudButton>
+    </div>
+}
+else if (Budgets.Count > 0)
+{
+    <PropertyRow Class="pspad-task-budget" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Label="@T["Budget"]"
+                 Value="@T["NotInBudget"].Value" HasValue="false" Disabled="@Disabled">
+        @foreach (var budget in Budgets)
+        {
+            <MudMenuItem OnClick="@(() => OnPick.InvokeAsync(budget.Id))">@budget.Name</MudMenuItem>
+        }
+    </PropertyRow>
+}
+
+@code {
+    [Parameter] public FixedCost? Cost { get; set; }
+
+    [Parameter] public string BudgetName { get; set; } = "";
+
+    [Parameter] public IReadOnlyList<Budget> Budgets { get; set; } = [];
+
+    [Parameter] public bool Disabled { get; set; }
+
+    [Parameter] public EventCallback<Guid> OnPick { get; set; }
+
+    [Parameter] public EventCallback OnOpen { get; set; }
+}

@@ -5,12 +5,12 @@ import {
   addFixedCost, budgetIdFromUrl, createBudget, entryRow, region, showView, viewToggle,
 } from '../helpers/budgets';
 import { dayMonth, utcToday } from '../helpers/dates';
-import { createList } from '../helpers/lists';
+import { createList, openList } from '../helpers/lists';
 import { openInApp } from '../helpers/nav';
 import { closePanel, confirm, panel, savePanel } from '../helpers/panels';
 import { phoneViewport } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
-import { completeTaskRow, createTasksOn } from '../helpers/tasks';
+import { completeTaskRow, createTasksOn, openTask } from '../helpers/tasks';
 import { daySection, goToMyDay } from '../helpers/today';
 
 test('a fixed cost follows its task: ticking the task records the amount in the budget', async ({ page, account }) => {
@@ -19,6 +19,7 @@ test('a fixed cost follows its task: ticking the task records the amount in the 
   const list = `Bills ${account.suffix}`;
   const task = `Pay the rent ${account.suffix}`;
   const landlord = `Pay the landlord ${account.suffix}`;
+  const electricity = `Pay electricity ${account.suffix}`;
   const expenses = region(page, 'Expenses');
   const rent = () => entryRow(expenses, 'Rent');
 
@@ -26,7 +27,7 @@ test('a fixed cost follows its task: ticking the task records the amount in the 
   await createArea(page, `Home ${account.suffix}`);
   await createList(page, list);
   const device = await anotherDevice(page);
-  await createTasksOn(device, await idOf(device, 'tasklists', list), [{ name: task, repeatsFrom: today }, { name: landlord, repeatsFrom: today }]);
+  await createTasksOn(device, await idOf(device, 'tasklists', list), [{ name: task, repeatsFrom: today }, { name: landlord, repeatsFrom: today }, { name: electricity }]);
   await device.dispose();
   await page.reload();
 
@@ -103,5 +104,33 @@ test('a fixed cost follows its task: ticking the task records the amount in the 
     await expect(page.getByText('Bills that follow a task. Tick the task and the amount lands in this budget.')).toBeVisible();
     await showView(page, 'Entries');
     await expect(entryRow(page, 'Rent')).toBeVisible();
+  });
+
+  await test.step('the task panel links a task to a fixed cost and shows it afterwards', async () => {
+    await page.getByRole('link', { name: `Home ${account.suffix}`, exact: true }).click();
+    await openList(page, list);
+    await openTask(page, electricity);
+    const budgetRow = () => panel(page).getByRole('button', { name: /^Budget/ }).first();
+    await expect(budgetRow()).toContainText('Not in a budget');
+    await budgetRow().click();
+    await page.getByRole('menuitem', { name: `Household ${account.suffix}`, exact: true }).click();
+    const form = panel(page);
+    await expect(form.getByText('New fixed cost', { exact: true })).toBeVisible();
+    await expect(form.getByRole('combobox', { name: 'Task that pays it', exact: true })).toHaveValue(electricity);
+    await form.getByRole('textbox', { name: 'Name', exact: true }).fill('Electricity');
+    const category = form.getByRole('combobox', { name: 'Category', exact: true });
+    await category.fill('Home');
+    await page.getByRole('option', { name: 'Home', exact: true }).first().click();
+    await form.getByRole('spinbutton', { name: 'Amount', exact: true }).fill('210');
+    await savePanel(page);
+    await expect(form).toHaveCount(0);
+    await openTask(page, electricity);
+    await expect(async () => {
+      await expect(budgetRow()).toContainText('−210.00 PLN · Electricity', { timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
+    await expect(budgetRow()).toContainText(`Household ${account.suffix}`);
+    await closePanel(page);
+    await openInApp(page, `/budgets/${budgetId}/fixed`);
+    await expect(entryRow(expenses, 'Electricity')).toContainText('−210.00');
   });
 });

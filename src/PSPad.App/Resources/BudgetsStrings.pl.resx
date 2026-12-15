@@ -1005,4 +1005,7 @@
   <data name="BudgetViews" xml:space="preserve">
     <value>Widoki budżetu</value>
   </data>
+  <data name="NotInBudget" xml:space="preserve">
+    <value>Nie w budżecie</value>
+  </data>
 </root>
