@@ -297,7 +297,7 @@ both features already use.
 | XTB `Type` | Kind | Notes |
 |---|---|---|
 | `Stock purchase` | Buy | quantity and price from the comment |
-| `Stock sell` | Sell | quantity and price from the comment |
+| `Stock sell`, `Stocks/ETF sale` | Sell | quantity and price from the comment; XTB names some sells `Stocks/ETF sale` (Dec 2026), buys keep `Stock purchase` |
 | `Deposit`, `IKZE deposit` | Deposit | |
 | `Withdrawal` | Withdrawal | |
 | `IKE deposit` | TransferIn (+) / TransferOut (−) | type Ike |

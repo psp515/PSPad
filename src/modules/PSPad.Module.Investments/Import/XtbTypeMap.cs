@@ -8,6 +8,7 @@ public static class XtbTypeMap
     {
         ["Stock purchase"] = (XtbRowKind.Buy, XtbRowKind.Buy),
         ["Stock sell"] = (XtbRowKind.Sell, XtbRowKind.Sell),
+        ["Stocks/ETF sale"] = (XtbRowKind.Sell, XtbRowKind.Sell),
         ["Deposit"] = (XtbRowKind.Deposit, XtbRowKind.Deposit),
         ["IKZE deposit"] = (XtbRowKind.Deposit, XtbRowKind.Deposit),
         ["Withdrawal"] = (XtbRowKind.Withdrawal, XtbRowKind.Withdrawal),
