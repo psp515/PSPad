@@ -87,6 +87,7 @@ public class XtbParserTests
     [Theory]
     [InlineData("Stock purchase", -1.0, XtbRowKind.Buy)]
     [InlineData("stock sell", 1.0, XtbRowKind.Sell)]
+    [InlineData("Stocks/ETF sale", 1.0, XtbRowKind.Sell)]
     [InlineData("Deposit", 1.0, XtbRowKind.Deposit)]
     [InlineData("IKZE deposit", 1.0, XtbRowKind.Deposit)]
     [InlineData("Withdrawal", -1.0, XtbRowKind.Withdrawal)]
@@ -198,6 +199,18 @@ public class XtbParserTests
             "Dividend from foreign company on PL market", "ASB.PL", "ASB.PL", Time, 14.20, "1", "ASB.PL USD 0.35/ SHR", "IKE", null)).Rows);
 
         Assert.Equal(XtbRowKind.Dividend, row.Kind);
+        Assert.Empty(row.Errors);
+    }
+
+    [Fact]
+    public void AStocksEtfSaleIsASellWithQuantityAndPriceFromTheComment()
+    {
+        var row = Assert.Single(ParseRows(XtbSheets.Row(
+            "Stocks/ETF sale", "LPP", "LPP.PL", Time, 1862.40, "1", "CLOSE BUY LPP.PL 0.06 @ 31040.00", "IKE", "9")).Rows);
+
+        Assert.Equal(XtbRowKind.Sell, row.Kind);
+        Assert.Equal(0.06m, row.Quantity);
+        Assert.Equal(31040.00m, row.Price);
         Assert.Empty(row.Errors);
     }
 
