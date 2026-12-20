@@ -98,6 +98,9 @@ test('the phone bottom bar is a pill with a filled active link', async ({ page, 
   expect(fill).toBe(await rgb(page, await rootVariable(page, '--mud-palette-primary')));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+  const fab = await page.getByRole('button', { name: 'New budget', exact: true }).boundingBox();
+  const bar = await bottomNav(page).boundingBox();
+  expect(fab!.y + fab!.height).toBeLessThan(bar!.y);
 });
 
 for (const [label, viewport] of [['desktop', desktop], ['phone', phoneViewport]] as const) {
