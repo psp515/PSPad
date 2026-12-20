@@ -483,6 +483,9 @@ Task sections, top to bottom, each hidden when empty:
 5. **Completed · N** — a collapsed `MudExpansionPanel` on today and future
    days. On a past day it is the only section, a plain open section with
    "Nothing completed on Wed, 7 Oct." when empty.
+6. **Skipped · N** — a collapsed `MudExpansionPanel` under Completed on
+   today and future days, each row with Undo skip. On a past day it is a
+   plain open section after Missed.
 
 Each section is one `RowGroup` of `TaskRow`s with `pspad-row-ledger`, a
 size container: when the group is at least 560px wide a row is one line

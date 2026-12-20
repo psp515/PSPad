@@ -90,6 +90,9 @@
   <data name="Missed" xml:space="preserve">
     <value>Przegapione</value>
   </data>
+  <data name="SkippedCount" xml:space="preserve">
+    <value>Pominięte · {0}</value>
+  </data>
   <data name="Skipped" xml:space="preserve">
     <value>Pominięte</value>
   </data>

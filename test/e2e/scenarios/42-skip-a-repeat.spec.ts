@@ -25,12 +25,15 @@ test('a repeat can be skipped today and past days show what was missed', async (
   await goToMyDay(page);
   await expect(daySection(page, 'anytime')).toContainText(task);
 
-  await test.step('skipping today moves the repeat from any time to skipped', async () => {
+  await test.step('skipping today moves the repeat from any time to a folded skipped group', async () => {
     await openTask(page, task);
     await panel(page).getByRole('button', { name: 'Skip today', exact: true }).click();
     await closeTask(page);
     await expect(daySection(page, 'anytime')).not.toContainText(task);
-    await expect(daySection(page, 'skipped')).toContainText(task);
+    await expect(daySection(page, 'skipped')).toContainText('Skipped · 1');
+    await expect(daySection(page, 'skipped').getByText(task, { exact: true })).toBeHidden();
+    await daySection(page, 'skipped').getByText('Skipped · 1', { exact: true }).click();
+    await expect(daySection(page, 'skipped').getByText(task, { exact: true })).toBeVisible();
   });
 
   await test.step('undoing the skip in My Day brings it back to any time', async () => {
