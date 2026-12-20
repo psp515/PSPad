@@ -60,6 +60,9 @@
   <data name="DefaultCurrency" xml:space="preserve">
     <value>Default currency</value>
   </data>
+  <data name="HomeBudget" xml:space="preserve">
+    <value>Budget on My Day</value>
+  </data>
   <data name="Theme" xml:space="preserve">
     <value>Theme</value>
   </data>
