@@ -14,7 +14,7 @@ export function bootSplash(page: Page) {
 }
 
 export function bottomNav(page: Page) {
-  return page.getByRole('navigation', { name: 'Main', exact: true });
+  return page.getByRole('navigation', { name: 'Main', exact: true }).filter({ visible: true });
 }
 
 export function topBar(page: Page) {

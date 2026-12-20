@@ -201,13 +201,21 @@ button.pspad-heatmap-cell:focus-visible {
     }
 }
 
-.pspad-bottom-nav {
-    height: 72px;
+.pspad-bottom-nav.mud-appbar {
+    left: 12px;
+    right: 12px;
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: auto;
+    height: 68px;
+    border-radius: 34px;
+    background-color: var(--mud-palette-appbar-background);
+    border: 1px solid var(--pspad-line);
 }
 
 .pspad-bottom-nav .mud-toolbar {
     height: 100%;
     padding: 0;
+    min-height: 0;
 }
 
 .pspad-bottom-nav-slots {
@@ -216,14 +224,18 @@ button.pspad-heatmap-cell:focus-visible {
     width: 100%;
     height: 100%;
     align-items: center;
+    justify-items: center;
 }
 
 .pspad-tab.mud-button-root {
     flex-direction: column;
     min-width: 0;
-    height: 100%;
-    border-radius: 0;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border-radius: 28px;
     text-transform: none;
+    color: var(--mud-palette-text-secondary);
 }
 
 .pspad-tab .mud-button-label {
@@ -235,22 +247,22 @@ button.pspad-heatmap-cell:focus-visible {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 56px;
-    height: 32px;
-    border-radius: 16px;
-}
-
-.pspad-tab-active .pspad-tab-icon {
-    background: var(--mud-palette-primary-hover);
+    width: 32px;
+    height: 24px;
 }
 
 .pspad-tab-label {
-    font-size: 12px;
+    font-size: 11px;
     line-height: 1;
 }
 
+.pspad-tab.mud-button-root.pspad-tab-active {
+    background-color: var(--mud-palette-primary);
+    color: var(--mud-palette-primary-text);
+}
+
 .pspad-tab-active .pspad-tab-label {
-    font-weight: 700;
+    font-weight: 600;
 }
 
 .pspad-tab-myday {
@@ -260,18 +272,27 @@ button.pspad-heatmap-cell:focus-visible {
     justify-content: flex-end;
     gap: 4px;
     height: 100%;
-    padding-bottom: 10px;
+    padding-bottom: 8px;
     box-sizing: border-box;
+    color: var(--mud-palette-text-secondary);
 }
 
-/* Raised half out of the bar so My Day reads as the app's centre, not one tab of five. */
+.pspad-tab-myday.pspad-tab-active {
+    color: var(--mud-palette-text-primary);
+}
+
 .pspad-tab-myday .pspad-myday-fab {
-    margin-top: -28px;
-    box-shadow: 0 0 0 4px var(--mud-palette-surface), var(--mud-elevation-6);
+    width: 58px;
+    height: 58px;
+    margin-top: -30px;
+    box-shadow: 0 0 0 4px var(--mud-palette-background), var(--mud-elevation-6);
+    background-color: var(--pspad-raised);
+    color: var(--mud-palette-primary);
 }
 
 .pspad-tab-myday.pspad-tab-active .pspad-myday-fab {
-    box-shadow: 0 0 0 4px var(--mud-palette-primary-hover), var(--mud-elevation-6);
+    background-color: var(--mud-palette-primary);
+    color: var(--mud-palette-primary-text);
 }
 
 :root {
@@ -492,7 +513,7 @@ button.pspad-heatmap-cell:focus-visible {
 
 @media (max-width: 959.98px) {
     .pspad-content {
-        padding-bottom: calc(96px + 72px);
+        padding-bottom: calc(96px + 82px + env(safe-area-inset-bottom));
     }
 
     .pspad-fab {
