@@ -3,7 +3,7 @@ import { confirm, openFabAction, panel, savePanel } from './panels';
 import { shellMenu } from './shell';
 
 export async function openNewArea(page: Page) {
-  await shellMenu(page).getByText('New area', { exact: true }).click();
+  await shellMenu(page).getByRole('button', { name: 'New area', exact: true }).click();
 }
 
 export async function createArea(page: Page, name: string) {

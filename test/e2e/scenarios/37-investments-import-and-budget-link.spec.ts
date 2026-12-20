@@ -1,8 +1,8 @@
 import { expect, test } from '../fixtures/accounts';
 import { createBudget, region, showView } from '../helpers/budgets';
-import { openInvestments, statementErrorRow, stubQuotes, xtbAccount, xtbStatement } from '../helpers/investments';
+import { openXtbImport, statementErrorRow, stubQuotes, xtbAccount, xtbStatement } from '../helpers/investments';
 import { panel } from '../helpers/panels';
-import { desktopViewport, phoneViewport, shellMenu } from '../helpers/shell';
+import { desktopViewport, phoneViewport } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 
 test.use({ serviceWorkers: 'block' });
@@ -15,9 +15,7 @@ test('an XTB export imports into a new account, lists its wrong row, and the acc
   await stubQuotes(page);
 
   await test.step('the import reads the file on the device and lists the row it cannot import, with its number and reason', async () => {
-    await openInvestments(page);
-    await shellMenu(page).getByRole('link', { name: 'Import from XTB' }).click();
-    await expect(page.getByRole('heading', { name: 'Import from XTB', exact: true })).toBeVisible();
+    await openXtbImport(page);
     await page.locator('input[type=file]').setInputFiles(xtbStatement());
     await expect(page.getByText(`Account ${xtbAccount} · 5 rows`)).toBeVisible();
     await expect(page.getByText('Rows with errors (1)')).toBeVisible();

@@ -15,12 +15,6 @@
   <data name="InvestmentsTitle" xml:space="preserve">
     <value>Inwestycje</value>
   </data>
-  <data name="CollapseInvestments" xml:space="preserve">
-    <value>Zwiń inwestycje</value>
-  </data>
-  <data name="ExpandInvestments" xml:space="preserve">
-    <value>Rozwiń inwestycje</value>
-  </data>
   <data name="ImportFromXtb" xml:space="preserve">
     <value>Import z XTB</value>
   </data>

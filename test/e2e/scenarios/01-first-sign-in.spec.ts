@@ -119,7 +119,7 @@ test('a fresh user signs in and finds their way around the shell', async ({ page
     await expect(menu).toContainText(account.displayName);
     await expect(menu).toContainText(account.email);
     await expect(menu.getByRole('link')).toHaveText([
-      'My Day', 'Inbox', 'Goals', 'Habits', 'Statistics', 'List snapshots', 'Budgets', 'Investments', 'Import from XTB',
+      'My Day', 'Inbox', 'Goals', 'Habits', 'Statistics', 'List snapshots', 'Budgets', 'Portfolio',
       'Areas', 'Personal', 'Work', 'Home', 'Settings', 'App info',
     ]);
     await expect(menu.getByRole('searchbox')).toHaveCount(0);
@@ -136,8 +136,8 @@ test('a fresh user signs in and finds their way around the shell', async ({ page
     await createBudgetOn(device, personal);
     await device.send('ArchiveBudget', { budgetId: await createBudgetOn(device, archived) });
     await device.send('DeleteArea', { areaId: await idOf(device, 'areas', 'Home') });
-    await expect(menu.getByRole('link', { name: personal, exact: true })).toBeVisible();
-    await expect(menu.getByRole('link', { name: archived })).toHaveCount(0);
+    await expect(menu.getByRole('link', { name: 'Budgets 1', exact: true })).toBeVisible();
+    await expect(menu.getByRole('link', { name: personal })).toHaveCount(0);
     await expect(menu.getByRole('link', { name: 'Home', exact: true })).toHaveCount(0);
 
     await collapseGroup(page, 'areas');
@@ -146,13 +146,10 @@ test('a fresh user signs in and finds their way around the shell', async ({ page
     await expandGroup(page, 'areas');
     await expect(menu.getByRole('link', { name: 'Work', exact: true })).toBeVisible();
 
-    await menu.getByText('New area', { exact: true }).click();
+    await menu.getByRole('button', { name: 'New area', exact: true }).click();
     await expect(panel(page).getByPlaceholder('Area name')).toBeVisible();
     await closePanel(page);
-    await menu.getByText('New budget', { exact: true }).click();
-    await expect(panel(page).getByPlaceholder('Budget name')).toBeVisible();
-    await expect(page).toHaveURL(/^[^?]*\/\?/);
-    await closePanel(page);
+    await expect(menu.getByText('New budget', { exact: true })).toHaveCount(0);
   });
 
   await test.step('App info names the version, the licence and the links, and an unknown address says so', async () => {

@@ -53,7 +53,7 @@ test('the desktop drawer groups Money and Areas and lists no budgets', async ({ 
   });
 
   await test.step('Money links sit in the drawer', async () => {
-    await expect(nav.getByRole('link', { name: 'Budgets', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: /^Budgets( \d+)?$/ })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Portfolio', exact: true })).toBeVisible();
   });
 
@@ -62,7 +62,7 @@ test('the desktop drawer groups Money and Areas and lists no budgets', async ({ 
   });
 
   await test.step('Budgets and Portfolio open their pages', async () => {
-    await nav.getByRole('link', { name: 'Budgets', exact: true }).click();
+    await nav.getByRole('link', { name: /^Budgets( \d+)?$/ }).click();
     await expect(page).toHaveURL(/\/budgets$/);
     await expect(page.getByRole('heading', { name: 'Budgets', exact: true })).toBeVisible();
     await nav.getByRole('link', { name: 'Portfolio', exact: true }).click();

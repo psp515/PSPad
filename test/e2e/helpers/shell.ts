@@ -34,11 +34,11 @@ export async function openAccountDrawer(page: Page) {
   }).toPass({ timeout: 20_000 });
 }
 
-export async function collapseGroup(page: Page, group: 'areas' | 'budgets') {
+export async function collapseGroup(page: Page, group: 'areas') {
   await shellMenu(page).getByRole('button', { name: `Collapse ${group}`, exact: true }).click();
 }
 
-export async function expandGroup(page: Page, group: 'areas' | 'budgets') {
+export async function expandGroup(page: Page, group: 'areas') {
   await shellMenu(page).getByRole('button', { name: `Expand ${group}`, exact: true }).click();
 }
 

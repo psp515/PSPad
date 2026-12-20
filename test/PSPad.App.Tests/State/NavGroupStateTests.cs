@@ -38,6 +38,6 @@ public class NavGroupStateTests
         var reloaded = new NavGroupState(js);
         await reloaded.LoadAsync();
         Assert.False(reloaded.IsExpanded(NavGroupState.Areas));
-        Assert.True(reloaded.IsExpanded(NavGroupState.Budgets));
+        Assert.True(reloaded.IsExpanded("budgets"));
     }
 }

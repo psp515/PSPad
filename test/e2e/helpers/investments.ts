@@ -53,6 +53,12 @@ export async function openInvestments(page: Page, path = '/investments') {
   await expect(page.getByRole('heading', { name: 'Investments', exact: true })).toBeVisible();
 }
 
+export async function openXtbImport(page: Page) {
+  await openInvestments(page);
+  await page.getByRole('link', { name: 'Import from XTB', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Import from XTB', exact: true })).toBeVisible();
+}
+
 export const tradesAccount = '20000001';
 export const plansAccount = '20000002';
 export const dollarAccount = '20000003';

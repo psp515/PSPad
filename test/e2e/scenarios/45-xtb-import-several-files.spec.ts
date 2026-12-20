@@ -1,25 +1,17 @@
-import { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/accounts';
 import {
-  openInvestments, plansAccount, stubQuotes, tradesAccount, xtbAccount, xtbProductStatement, xtbStatement,
+  openXtbImport, plansAccount, stubQuotes, tradesAccount, xtbAccount, xtbProductStatement, xtbStatement,
 } from '../helpers/investments';
-import { shellMenu } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 
 test.use({ serviceWorkers: 'block' });
-
-async function openImport(page: Page) {
-  await openInvestments(page);
-  await shellMenu(page).getByRole('link', { name: 'Import from XTB' }).click();
-  await expect(page.getByRole('heading', { name: 'Import from XTB', exact: true })).toBeVisible();
-}
 
 test('several XTB files import at once, each with its own preview, and a second file for the same account is refused', async ({ page, account }) => {
   await signIn(page, account);
   await stubQuotes(page);
 
   await test.step('two files for two accounts show two previews and one Import button for all their operations', async () => {
-    await openImport(page);
+    await openXtbImport(page);
     await page.locator('input[type=file]').setInputFiles([xtbStatement('ike.xlsx'), xtbProductStatement('trades.xlsx')]);
     await expect(page.getByText('ike.xlsx', { exact: true })).toBeVisible();
     await expect(page.getByText('trades.xlsx', { exact: true })).toBeVisible();
@@ -46,7 +38,7 @@ test('several XTB files import at once, each with its own preview, and a second 
   });
 
   await test.step('picking again adds to the list, a second file for the same account is refused, and removing the first lets it in', async () => {
-    await openImport(page);
+    await openXtbImport(page);
     const picker = page.locator('input[type=file]');
     await picker.setInputFiles(xtbStatement('first.xlsx'));
     await expect(page.getByText(`Account ${xtbAccount} · 5 rows`)).toBeVisible();

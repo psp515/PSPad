@@ -5,12 +5,10 @@
 @using PSPad.Module.Money.Budgets
 @using PSPad.Module.Tasks.Areas
 @inject SidebarCounts Counts
-@inject NavigationManager Navigation
 @inject IStringLocalizer<ShellStrings> T
 @inject IStringLocalizer<SharedStrings> S
 @inject IStringLocalizer<ListsStrings> ListText
 @inject IStringLocalizer<PointsStrings> HabitText
-@inject IStringLocalizer<InvestmentsStrings> InvestmentStrings
 @inject InvestmentQuery InvestmentData
 @inject SyncCoordinator Coordinator
 @inject AppState State
@@ -40,66 +38,28 @@
         </MudNavLink>
     </MudNavMenu>
 
-    <MudDivider Class="my-2" Style="flex-grow:0" />
-
-    <MudNavMenu>
-        @GroupHeader(NavGroupState.Budgets, S["Budgets"], T["CollapseBudgets"], T["ExpandBudgets"], BudgetLinks.Index, ActiveBudgets.Count)
-        @if (Groups.IsExpanded(NavGroupState.Budgets))
-        {
-            @foreach (var budget in ActiveBudgets)
-            {
-                <MudNavLink @key="budget.Id" Href="@BudgetLinks.For(budget.Id)"
-                            Icon="@Icons.Material.Outlined.AccountBalanceWallet">
-                    <span class="d-flex align-center gap-2">
-                        <span class="flex-grow-1">@budget.Name</span>
-                        @if (budget.IsShared)
-                        {
-                            <MudIcon Class="pspad-budget-shared" Icon="@Icons.Material.Outlined.People" Size="Size.Small"
-                                     aria-label="@(budget.UserId == UserId ? T["BudgetShared"].Value : T["BudgetSharedWithYou"].Value)" />
-                        }
-                    </span>
-                </MudNavLink>
-            }
-
-            <MudNavLink Icon="@Icons.Material.Outlined.Add" Class="pspad-new-budget"
-                        Disabled="@Disabled" OnClick="@OnNewBudgetClick">
-                @T["NewBudget"]
-            </MudNavLink>
-        }
+    <MudNavMenu Class="pspad-nav-section">
+        <MudText Typo="Typo.caption" Class="pspad-nav-label">@T["Money"]</MudText>
+        <MudNavLink Href="@BudgetLinks.Index" Icon="@Icons.Material.Outlined.AccountBalanceWallet">
+            @S["Budgets"]@(Count(ActiveBudgets.Count))
+        </MudNavLink>
+        <MudNavLink Href="@InvestmentLinks.Index" Icon="@Icons.Material.Outlined.ShowChart">
+            @T["NavPortfolio"]@(Count(OpenAccounts.Count))
+        </MudNavLink>
     </MudNavMenu>
 
-    <MudDivider Class="my-2" Style="flex-grow:0" />
-
-    <MudNavMenu Class="pspad-nav-investments">
-        @GroupHeader(NavGroupState.Investments, InvestmentStrings["InvestmentsTitle"], InvestmentStrings["CollapseInvestments"],
-            InvestmentStrings["ExpandInvestments"], InvestmentLinks.Index, OpenAccounts.Count)
-        @if (Groups.IsExpanded(NavGroupState.Investments))
-        {
-            @foreach (var account in OpenAccounts)
-            {
-                var share = _investments?.ProfitShare(account.Id);
-                <MudNavLink @key="account.Id" Href="@InvestmentLinks.For(account.Id)" Icon="@Icons.Material.Outlined.ShowChart">
-                    <span class="d-flex align-center gap-2">
-                        <span>@account.Name</span>
-                        @if (share is not null)
-                        {
-                            <span class="@($"pspad-nav-profit {InvestmentText.Tone(share)}")">@InvestmentText.Percent(share)</span>
-                        }
-                    </span>
-                </MudNavLink>
-            }
-
-            <MudNavLink Icon="@Icons.Material.Outlined.Add" Class="pspad-nav-investments-import" Href="@InvestmentLinks.ForImport(null)">
-                @InvestmentStrings["ImportFromXtb"]
-            </MudNavLink>
-        }
-    </MudNavMenu>
-
-    <MudDivider Class="my-2" Style="flex-grow:0" />
-
-    <MudNavMenu>
-        @GroupHeader(NavGroupState.Areas, S["Areas"], T["CollapseAreas"], T["ExpandAreas"], AreaLinks.Overview, Areas.Count)
-        @if (Groups.IsExpanded(NavGroupState.Areas))
+    <MudNavMenu Class="pspad-nav-section">
+        <div class="d-flex align-center pspad-nav-group">
+            <MudLink Href="@AreaLinks.Overview" Typo="Typo.caption" Class="pspad-nav-label flex-grow-1">
+                @(AreasExpanded ? S["Areas"].Value : T["GroupCollapsedHeader", S["Areas"].Value, Areas.Count].Value)
+            </MudLink>
+            <MudIconButton Size="Size.Small"
+                           Icon="@(AreasExpanded ? Icons.Material.Outlined.ExpandMore : Icons.Material.Outlined.ChevronRight)"
+                           aria-label="@(AreasExpanded ? T["CollapseAreas"].Value : T["ExpandAreas"].Value)"
+                           aria-expanded="@(AreasExpanded ? "true" : "false")"
+                           OnClick="@(() => Groups.SetAsync(NavGroupState.Areas, !AreasExpanded))" />
+        </div>
+        @if (AreasExpanded)
         {
             @if (!AreasLoaded)
             {
@@ -126,10 +86,10 @@
                 </MudNavLink>
             }
 
-            <MudNavLink Icon="@Icons.Material.Outlined.Add" Class="pspad-new-area"
-                        Disabled="@Disabled" OnClick="@OnNewAreaClick">
+            <MudButton Variant="Variant.Text" FullWidth="true" StartIcon="@Icons.Material.Outlined.Add" Class="pspad-nav-action"
+                       Disabled="@Disabled" OnClick="@OnNewAreaClick">
                 @T["NewArea"]
-            </MudNavLink>
+            </MudButton>
         }
     </MudNavMenu>
 
@@ -178,6 +138,8 @@
     IReadOnlyList<Budget> ActiveBudgets =>
         [.. BudgetOrder.For(Budgets, UserId).Where(budget => !budget.IsArchived)];
 
+    bool AreasExpanded => Groups.IsExpanded(NavGroupState.Areas);
+
     protected override void OnInitialized()
     {
         Counts.Changed += OnCountsChanged;
@@ -210,38 +172,9 @@
 
     protected override Task OnInitializedAsync() => Groups.LoadAsync();
 
-    RenderFragment GroupHeader(string group, string label, string collapseLabel, string expandLabel, string? href, int count) =>
-        @<div class="d-flex align-center px-4 pt-2 pb-1 pspad-nav-group">
-            @if (href is null)
-            {
-                <MudText Typo="Typo.caption" Class="pspad-nav-caption pspad-muted flex-grow-1">
-                    @(Groups.IsExpanded(group) ? label : T["GroupCollapsedHeader", label, count].Value)
-                </MudText>
-            }
-            else
-            {
-                <MudLink Href="@href" Typo="Typo.caption" Class="pspad-nav-caption flex-grow-1">
-                    @(Groups.IsExpanded(group) ? label : T["GroupCollapsedHeader", label, count].Value)
-                </MudLink>
-            }
-            <MudIconButton Size="Size.Small"
-                           Icon="@(Groups.IsExpanded(group) ? Icons.Material.Outlined.ExpandMore : Icons.Material.Outlined.ChevronRight)"
-                           aria-label="@(Groups.IsExpanded(group) ? collapseLabel : expandLabel)"
-                           aria-expanded="@(Groups.IsExpanded(group) ? "true" : "false")"
-                           OnClick="@(() => Groups.SetAsync(group, !Groups.IsExpanded(group)))" />
-        </div>;
-
     void OnCountsChanged() => InvokeAsync(StateHasChanged);
 
     static RenderFragment Count(int count) => count == 0 ? (_ => { }) : @<span class="pspad-nav-count">@count</span>;
-
-    void OnNewBudgetClick()
-    {
-        if (!Disabled)
-        {
-            Navigation.NavigateTo(BudgetQuery.ForNew(Navigation.Uri));
-        }
-    }
 
     Task OnNewAreaClick() => Disabled ? Task.CompletedTask : OnNewArea.InvokeAsync();
 

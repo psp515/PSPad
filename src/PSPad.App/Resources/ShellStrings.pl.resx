@@ -18,26 +18,11 @@
   <data name="AppInfo" xml:space="preserve">
     <value>O aplikacji</value>
   </data>
-  <data name="NewBudget" xml:space="preserve">
-    <value>Nowy budżet</value>
-  </data>
   <data name="NewArea" xml:space="preserve">
     <value>Nowy obszar</value>
   </data>
-  <data name="BudgetShared" xml:space="preserve">
-    <value>Udostępniony</value>
-  </data>
-  <data name="BudgetSharedWithYou" xml:space="preserve">
-    <value>Udostępniony ci</value>
-  </data>
   <data name="GroupCollapsedHeader" xml:space="preserve">
     <value>{0} · {1}</value>
-  </data>
-  <data name="CollapseBudgets" xml:space="preserve">
-    <value>Zwiń budżety</value>
-  </data>
-  <data name="ExpandBudgets" xml:space="preserve">
-    <value>Rozwiń budżety</value>
   </data>
   <data name="CollapseAreas" xml:space="preserve">
     <value>Zwiń obszary</value>
@@ -155,5 +140,8 @@
   </data>
   <data name="NavPortfolio" xml:space="preserve">
     <value>Portfel</value>
+  </data>
+  <data name="Money" xml:space="preserve">
+    <value>Finanse</value>
   </data>
 </root>

@@ -1,9 +1,8 @@
 import { expect, test } from '../fixtures/accounts';
 import {
-  dollarAccount, openInvestments, plansAccount, stubNbpSeries, stubQuotes, tradesAccount, xtbDollarStatement, xtbProductStatement,
+  dollarAccount, openInvestments, openXtbImport, plansAccount, stubNbpSeries, stubQuotes, tradesAccount, xtbDollarStatement, xtbProductStatement,
 } from '../helpers/investments';
 import { confirm } from '../helpers/panels';
-import { shellMenu } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 
 test.use({ serviceWorkers: 'block' });
@@ -16,9 +15,7 @@ test('an XTB file with a second product feeds two new accounts, and the account 
   await stubQuotes(page);
 
   await test.step('the preview groups the rows per target account and proposes an account for each product', async () => {
-    await openInvestments(page);
-    await shellMenu(page).getByRole('link', { name: 'Import from XTB' }).click();
-    await expect(page.getByRole('heading', { name: 'Import from XTB', exact: true })).toBeVisible();
+    await openXtbImport(page);
     await page.locator('input[type=file]').setInputFiles(xtbProductStatement());
     await expect(page.getByText(`Account ${tradesAccount} · 8 rows`)).toBeVisible();
     await expect(page.getByText('Errors · 0')).toBeVisible();
@@ -70,9 +67,7 @@ test('an XTB file with a second product feeds two new accounts, and the account 
 
   await test.step('a USD account shows a second line in the default currency under its value, and a PLN account shows none', async () => {
     await stubNbpSeries(page, { USD: 4 });
-    await openInvestments(page);
-    await shellMenu(page).getByRole('link', { name: 'Import from XTB' }).click();
-    await expect(page.getByRole('heading', { name: 'Import from XTB', exact: true })).toBeVisible();
+    await openXtbImport(page);
     await page.locator('input[type=file]').setInputFiles(xtbDollarStatement());
     await expect(page.getByText(`Account ${dollarAccount} · 1 rows`)).toBeVisible();
     await expect(page.getByText('The file says this account is in this currency.')).toBeVisible();

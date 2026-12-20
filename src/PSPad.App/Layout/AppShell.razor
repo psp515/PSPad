@@ -63,7 +63,7 @@
     <MobileTopBar Email="@_email" DisplayName="@_displayName" UserId="@State.UserId"
                   OnAvatar="@(() => _accountOpen = true)" />
 
-    <MudDrawer Variant="DrawerVariant.Persistent" Open="@_isDesktop" Elevation="1"
+    <MudDrawer Variant="DrawerVariant.Persistent" Open="@_isDesktop" Elevation="1" Width="260px"
                ClipMode="DrawerClipMode.Never" Class="d-none d-md-flex">
         <NavSidebar Areas="@_areas" Budgets="@_budgets" AreasLoaded="@_ready" HasShared="@_hasShared" Email="@_email" DisplayName="@_displayName"
                     UserId="@State.UserId" Disabled="@(!_ready)"
