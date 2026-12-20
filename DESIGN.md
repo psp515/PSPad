@@ -213,8 +213,8 @@ subtitle, "Updated …" with a refresh button on the right.
 raised accent circle; the active slot gets an accent icon, bold label and
 tonal pill.
 
-**Quick actions.** Outlined accent pills of equal width on one row (Task,
-Expense, Income, Inbox).
+**Quick actions.** Outlined accent pills of equal width on one row, two by two on a
+phone (Task, Expense, Income, Inbox).
 
 **Panel tile.** Flat Raised tile with a Line border, a 30px Tint icon tile,
 and a title link with a chevron.

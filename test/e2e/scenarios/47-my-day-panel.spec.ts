@@ -1,3 +1,4 @@
+import { Page } from '@playwright/test';
 import { expect, test } from '../fixtures/accounts';
 import { anotherDevice } from '../helpers/api';
 import { addEntry, createBudget, pickOption } from '../helpers/budgets';
@@ -6,6 +7,7 @@ import { createGoalOn } from '../helpers/goals';
 import { inboxItem, goToInbox } from '../helpers/inbox';
 import { goTo } from '../helpers/nav';
 import { panel, savePanel } from '../helpers/panels';
+import { goToSettings, setLanguage } from '../helpers/settings';
 import { phoneViewport } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 import { dayTile, goToMyDay, quickActions } from '../helpers/today';
@@ -81,5 +83,26 @@ test('My Day adds money and inbox items in place and shows the home budget and g
     expect(overflow).toBeLessThanOrEqual(0);
     const box = (await quickActions(page).boundingBox())!;
     expect(box.x + box.width).toBeLessThanOrEqual(phoneViewport.width);
+    expect(await overflowingQuickActions(page)).toBe(0);
+  });
+
+  await test.step('on a phone the Polish quick action labels fit too', async () => {
+    await goToSettings(page);
+    await setLanguage(page, 'Polski');
+    await page.goto('/');
+    await expect(page.getByRole('heading', { name: 'Mój dzień', exact: true })).toBeVisible();
+    await expect(quickActions(page).getByRole('button', { name: 'Przychód', exact: true })).toBeVisible();
+    expect(await overflowingQuickActions(page)).toBe(0);
+    await page.goto('/settings');
+    await setLanguage(page, 'English');
+    await expect(page.getByRole('heading', { name: 'Settings', exact: true })).toBeVisible();
   });
 });
+
+async function overflowingQuickActions(page: Page) {
+  return quickActions(page).getByRole('button').evaluateAll(
+    (buttons) => buttons.filter((button) => {
+      const label = button.firstElementChild!;
+      return label.scrollWidth > label.clientWidth;
+    }).length);
+}

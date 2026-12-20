@@ -249,7 +249,7 @@ export async function passUtcMidnight(page: Page) {
 }
 
 export function quickActions(page: Page) {
-  return page.getByRole('group', { name: 'Quick actions', exact: true });
+  return page.getByRole('group', { name: /^(Quick actions|Szybkie akcje)$/ });
 }
 
 export function dayTile(page: Page, name: string) {

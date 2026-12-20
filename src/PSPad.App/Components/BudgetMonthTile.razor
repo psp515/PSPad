@@ -16,10 +16,10 @@ else
 {
     <PanelTile Title="@Budget.Name" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Href="@($"/budgets/{Budget.Id}")" Class="pspad-day-budget">
         <MudText Typo="Typo.caption" Class="pspad-muted d-block">@T["BudgetMonthNet", MoneyText.MonthTitle(Month)]</MudText>
-        <MudText Class="@(Totals.Net < 0 ? "pspad-day-budget-net mud-error-text" : "pspad-day-budget-net mud-primary-text")">@MoneyText.SignedPln(Totals.Net)</MudText>
+        <MudText Class="@(_totals.Net < 0 ? "pspad-day-budget-net mud-error-text" : "pspad-day-budget-net mud-primary-text")">@MoneyText.SignedPln(_totals.Net)</MudText>
         <div class="pspad-day-budget-figures">
-            <MoneyFigure Label="@T["Income"]" Text="@MoneyText.Pln(Totals.Income)" />
-            <MoneyFigure Label="@T["Expenses"]" Text="@MoneyText.Pln(Totals.Expenses)" />
+            <MoneyFigure Label="@T["Income"]" Text="@MoneyText.Pln(_totals.Income)" />
+            <MoneyFigure Label="@T["Expenses"]" Text="@MoneyText.Pln(_totals.Expenses)" />
         </div>
     </PanelTile>
 }
@@ -33,5 +33,7 @@ else
 
     YearMonth Month => YearMonth.Of(Today);
 
-    MonthTotals Totals => MonthTotals.For(Entries.Where(entry => entry.BudgetId == Budget!.Id), Month);
+    MonthTotals _totals = null!;
+
+    protected override void OnParametersSet() => _totals = MonthTotals.For(Entries, Month);
 }

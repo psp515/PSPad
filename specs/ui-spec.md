@@ -468,7 +468,7 @@ picks one; `pspad-day` carries
 `pspad-day-tab-tasks` or `pspad-day-tab-schedule`, and the page opens on
 Tasks.
 
-A quick actions row (`DayQuickActions`, group "Quick actions", `pspad-day-actions`) sits above the sections: Task, Expense, Income and Inbox as equal-width outlined accent buttons on one row. Expense and Income show only when a home budget is picked in Settings.
+A quick actions row (`DayQuickActions`, group "Quick actions", `pspad-day-actions`) sits above the sections: Task, Expense, Income and Inbox as equal-width outlined accent buttons on one row from 600px, two by two below 600px. Expense and Income show only when a home budget is picked in Settings.
 
 Task sections, top to bottom, each hidden when empty:
 

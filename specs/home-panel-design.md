@@ -33,7 +33,9 @@ Out:
 ## 2. Quick actions
 
 A `pspad-day-actions` row of four outlined pill `MudButton`s, small, accent
-coloured, icon then label, one line, equal width, gap 8px. It sits under the
+coloured, icon then label, one line, equal width, gap 8px: one row from
+600px; two by two below 600px (two buttons in one row when there is no home
+budget). It sits under the
 Tasks / Schedule / Habits switch on a phone and at the top of the task
 column on a computer; on a phone it shows only with the Tasks tab.
 
@@ -90,14 +92,15 @@ then Income and Expenses as two `MoneyFigure`s side by side. Shown on every
 day; always the current month in the user's zone.
 
 No budget at all: the tile shows title "Budgets", the caption "Track
-spending and income in one place." and a text button "Create a budget"
+spending and income in one place." and a link "Create a budget"
 linking to `/budgets`.
 
 ### 4.2 Goals tile
 
 Title "Goals". Icon `Flag`. Href `/goals`. Body: up to three rows from
-`GoalsDueSoon.Pick(goals, today)` — goals not deleted, status
-`InProgress`, `DueOn` set, ordered by `DueOn` then name, first three. Each
+`GoalsDueSoon.Pick(goals)` — goals not deleted, status `InProgress`,
+`DueOn` set, ordered by `DueOn` then name, first three; overdue goals sort
+first, earliest `DueOn` on top. Each
 row: name (14px, one line, ellipsis) and on the right the caption from
 `GoalsStrings` `PaceOverdue`, `PaceDueToday` or `PaceDaysLeft` for
 `DueOn − today` (overdue in `Color.Error`). A row links to `/goals/{id}`.

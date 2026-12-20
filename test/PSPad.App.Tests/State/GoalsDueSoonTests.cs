@@ -48,4 +48,14 @@ public class GoalsDueSoonTests
 
         Assert.Equal([overdue, a, b], GoalsDueSoon.Pick([late, b, a, overdue]));
     }
+
+    [Fact]
+    public void ADeletedGoalIsLeftOut()
+    {
+        var kept = Make("Run 10k", new DateOnly(2027, 1, 10));
+        var deleted = Make("Move flat", new DateOnly(2027, 1, 1));
+        deleted.ApplyAll(Goal.Decide(deleted, new DeleteGoal(Guid.NewGuid(), Me, deleted.Id), At));
+
+        Assert.Equal([kept], GoalsDueSoon.Pick([deleted, kept]));
+    }
 }
