@@ -247,3 +247,11 @@ export async function passUtcMidnight(page: Page) {
   await page.clock.fastForward(nextMidnight - Date.now() + 90_000);
   await page.clock.fastForward(61_000);
 }
+
+export function quickActions(page: Page) {
+  return page.getByRole('group', { name: 'Quick actions', exact: true });
+}
+
+export function dayTile(page: Page, name: string) {
+  return page.getByRole('region', { name, exact: true });
+}
