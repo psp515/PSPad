@@ -84,6 +84,18 @@ test('a tablet shows an icon rail instead of the drawer', async ({ page, account
   await test.step('the drawer text labels are hidden', async () => {
     await expect(shellMenu(page).getByText('Money', { exact: true })).toBeHidden();
   });
+
+  await test.step('the rail is 76px wide and the page starts beside it', async () => {
+    const rail = await page.getByRole('complementary').filter({ has: nav }).boundingBox();
+    expect(rail!.width).toBe(76);
+    const main = await page.locator('.mud-main-content').boundingBox();
+    expect(main!.x).toBe(76);
+  });
+
+  await test.step('the avatar opens the account drawer with App info', async () => {
+    await nav.getByRole('button', { name: 'Account', exact: true }).click();
+    await expect(shellMenu(page).getByRole('link', { name: 'App info', exact: true })).toBeInViewport();
+  });
 });
 
 test('the phone bottom bar is a pill with a filled active link', async ({ page, account }) => {
