@@ -87,18 +87,7 @@
         "purpose": "Row subheads."
       }
     },
-    "shadows": [
-      {
-        "name": "card-legacy",
-        "value": "0 1px 2px rgba(0,0,0,.06)",
-        "purpose": "Legacy row-group shadow (light); removed as screens are reworked."
-      },
-      {
-        "name": "card-legacy-dark",
-        "value": "0 1px 2px rgba(0,0,0,.3)",
-        "purpose": "Legacy row-group shadow (dark)."
-      }
-    ],
+    "shadows": [],
     "breakpoints": [
       {
         "name": "phone",

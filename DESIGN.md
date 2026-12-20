@@ -171,13 +171,9 @@ width.
 ## Elevation & Depth
 
 Flat, outlined, tonal (confirmed 2026-12-20). A group or card is one tone
-above the ground with a 1px Line border. The incumbent CSS still adds
-`--pspad-card-shadow` (0 1px 2px, 6% light / 30% dark); it goes as screens
-are reworked.
+above the ground with a 1px Line border. `--pspad-card-shadow` is `none` in both themes.
 
 **Shadow Vocabulary**
-- `--pspad-card-shadow` (`0 1px 2px rgba(0,0,0,.06)` light,
-  `0 1px 2px rgba(0,0,0,.3)` dark): legacy, on row groups.
 - MudBlazor elevation on the floating add button only.
 
 **The Flat Tile Rule.** Depth comes from tone and a 1px line, never from a
@@ -216,6 +212,12 @@ subtitle, "Updated …" with a refresh button on the right.
 **Bottom navigation (phone).** Five slots, 72px; the centre slot is a
 raised accent circle; the active slot gets an accent icon, bold label and
 tonal pill.
+
+**Quick actions.** Outlined accent pills of equal width on one row (Task,
+Expense, Income, Inbox).
+
+**Panel tile.** Flat Raised tile with a Line border, a 30px Tint icon tile,
+and a title link with a chevron.
 
 **Week strip.** Seven day circles; today ringed in the accent, the picked
 day filled with contrast text.

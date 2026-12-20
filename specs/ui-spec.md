@@ -468,6 +468,8 @@ picks one; `pspad-day` carries
 `pspad-day-tab-tasks` or `pspad-day-tab-schedule`, and the page opens on
 Tasks.
 
+A quick actions row (`DayQuickActions`, group "Quick actions", `pspad-day-actions`) sits above the sections: Task, Expense, Income and Inbox as equal-width outlined accent buttons on one row. Expense and Income show only when a home budget is picked in Settings.
+
 Task sections, top to bottom, each hidden when empty:
 
 1. **Overdue** (`Color.Error` heading) — on today, and on a future day for
@@ -494,6 +496,11 @@ under the name, so a name is never squeezed out. A task
 there because of a step deadline lists the steps due by the day under its
 row, each with its own tick (`DayStepRow`, `step-deadlines-design.md` §2.5);
 the task's tick still completes the task.
+
+Below the sections a tiles grid (`pspad-day-tiles`) holds `BudgetMonthTile`
+(this month for the home budget) and `GoalsDueTile` (goals due soonest), both
+built on `PanelTile`; it has 1, 2 and 3 columns at under 600px, 600px and up,
+and 1600px and up. See `specs/home-panel-design.md`.
 
 **Schedule** (`Color.Primary` heading, always present) is
 `Components/DayTimeline`, under a muted "Schedule empty for today." /
