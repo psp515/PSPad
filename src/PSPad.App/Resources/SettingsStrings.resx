@@ -144,6 +144,9 @@
   <data name="AccentColour" xml:space="preserve">
     <value>Accent colour</value>
   </data>
+  <data name="AccentAmber" xml:space="preserve">
+    <value>Amber accent</value>
+  </data>
   <data name="AccentGreen" xml:space="preserve">
     <value>Green accent</value>
   </data>

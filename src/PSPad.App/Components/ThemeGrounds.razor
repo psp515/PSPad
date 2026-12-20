@@ -1,0 +1,21 @@
+@using MudBlazor.Utilities
+@using PSPad.App.Theme
+
+<style>@Css</style>
+
+@code {
+    [Parameter, EditorRequired] public MudTheme Theme { get; set; } = default!;
+
+    [Parameter] public bool Dark { get; set; }
+
+    string Css
+    {
+        get
+        {
+            var neutrals = PSPadTheme.NeutralsOf(Theme, Dark);
+            return $":root{{--pspad-raised:{Hex(neutrals.Raised)};--pspad-message-ground:{Hex(neutrals.MessageGround)}}}";
+        }
+    }
+
+    static string Hex(MudColor color) => color.ToString(MudColorOutputFormats.Hex);
+}

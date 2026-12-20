@@ -54,6 +54,7 @@
 @implements IAsyncDisposable
 
 <MudThemeProvider @ref="_themeProvider" Theme="@Preference.Theme" IsDarkMode="@Preference.IsDark" />
+<ThemeGrounds Theme="@Preference.Theme" Dark="@Preference.IsDark" />
 <MudPopoverProvider />
 <MudDialogProvider />
 <MudSnackbarProvider />

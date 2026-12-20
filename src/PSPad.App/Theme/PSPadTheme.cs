@@ -5,13 +5,13 @@ namespace PSPad.App.Theme;
 
 public static class PSPadTheme
 {
-    public const string LightRaised = "#FFFFFF";
-    public const string DarkRaised = "#1B1B1B";
+    const string AmberInk = "#241A06";
 
-    sealed record Shades(string Light, string LightSecondary, string Dark, string DarkSecondary);
+    sealed record Shades(string Light, string LightSecondary, string Dark, string DarkSecondary, string? DarkInk = null);
 
     static readonly Dictionary<Accent, Shades> AccentShades = new()
     {
+        [Accent.Amber] = new("#8A5A00", "#6B4500", "#F2B84B", "#F7CF7F", AmberInk),
         [Accent.Green] = new(Colors.Green.Darken3, Colors.Green.Darken4, Colors.Green.Lighten2, Colors.Green.Lighten4),
         [Accent.Teal] = new(Colors.Teal.Darken3, Colors.Teal.Darken4, Colors.Teal.Lighten2, Colors.Teal.Lighten4),
         [Accent.Blue] = new(Colors.Blue.Darken3, Colors.Blue.Darken4, Colors.Blue.Lighten2, Colors.Blue.Lighten4),
@@ -21,7 +21,6 @@ public static class PSPadTheme
         [Accent.Orange] = new(Colors.DeepOrange.Darken4, Colors.Brown.Darken2, Colors.Orange.Lighten2, Colors.Orange.Lighten4)
     };
 
-    static readonly string LightBackground = Colors.Gray.Lighten4;
     static readonly string DarkText = Colors.Gray.Darken4;
 
     static readonly Dictionary<Accent, MudTheme> Themes =
@@ -33,11 +32,15 @@ public static class PSPadTheme
 
     public static MudTheme ForCustom(string color) => Build(Derive(new MudColor(color)));
 
+    public static Neutrals NeutralsOf(MudTheme theme, bool dark) =>
+        dark ? Neutrals.Dark(theme.PaletteLight.Primary) : Neutrals.Light(theme.PaletteLight.Primary);
+
     public static string Swatch(Accent accent) => AccentShades[accent].Light;
 
     static Shades Derive(MudColor picked)
     {
-        var light = ColorContrast.DeepenUntil(picked, shade => ColorContrast.Ratio(shade, LightBackground) >= 4.5);
+        var ground = Neutrals.Light(picked).Background;
+        var light = ColorContrast.DeepenUntil(picked, shade => ColorContrast.Ratio(shade, ground) >= 4.5);
         var dark = ColorContrast.LightenUntil(picked, shade => ColorContrast.Ratio(shade, DarkText) >= 4.5);
 
         return new(
@@ -49,58 +52,65 @@ public static class PSPadTheme
 
     static string Hex(MudColor color) => color.ToString(MudColorOutputFormats.Hex);
 
-    static MudTheme Build(Shades accent) => new()
+    static MudTheme Build(Shades accent)
     {
-        PaletteLight = new PaletteLight
+        var light = Neutrals.Light(new MudColor(accent.Light));
+        var dark = Neutrals.Dark(new MudColor(accent.Light));
+        var darkInk = accent.DarkInk ?? DarkText;
+
+        return new()
         {
-            Primary = accent.Light,
-            PrimaryContrastText = Colors.Shades.White,
-            Secondary = accent.LightSecondary,
-            SecondaryContrastText = Colors.Shades.White,
-            Error = Colors.Red.Darken2,
-            Warning = Colors.Orange.Darken4,
-            Success = Colors.Green.Darken3,
-            Info = Colors.Blue.Darken2,
-            Background = LightBackground,
-            Surface = Colors.Shades.White,
-            AppbarBackground = Colors.Shades.White,
-            AppbarText = Colors.Gray.Darken4,
-            DrawerBackground = Colors.Shades.White,
-            DrawerText = Colors.Gray.Darken4,
-            DrawerIcon = accent.Light,
-            LinesDefault = Colors.Gray.Darken1,
-            TableLines = Colors.Gray.Darken1,
-            TextPrimary = Colors.Gray.Darken4,
-            TextSecondary = Colors.Gray.Darken2,
-            ActionDefault = Colors.Gray.Darken2
-        },
-        PaletteDark = new PaletteDark
-        {
-            Primary = accent.Dark,
-            PrimaryContrastText = Colors.Gray.Darken4,
-            Secondary = accent.DarkSecondary,
-            SecondaryContrastText = Colors.Gray.Darken4,
-            Error = Colors.Red.Lighten2,
-            Warning = Colors.Orange.Lighten2,
-            Success = Colors.Green.Lighten2,
-            Info = Colors.Blue.Lighten2,
-            Background = "#121212",
-            Surface = "#1E1E1E",
-            AppbarBackground = "#272727",
-            AppbarText = Colors.Gray.Lighten3,
-            DrawerBackground = "#1E1E1E",
-            DrawerText = Colors.Gray.Lighten3,
-            DrawerIcon = accent.Dark,
-            LinesDefault = Colors.Gray.Darken1,
-            TableLines = Colors.Gray.Darken1,
-            TextPrimary = Colors.Gray.Lighten3,
-            TextSecondary = Colors.Gray.Lighten1,
-            ActionDefault = Colors.Gray.Lighten1
-        },
-        LayoutProperties = new LayoutProperties
-        {
-            DefaultBorderRadius = "12px",
-            DrawerWidthLeft = "260px"
-        }
-    };
+            PaletteLight = new PaletteLight
+            {
+                Primary = accent.Light,
+                PrimaryContrastText = Colors.Shades.White,
+                Secondary = accent.LightSecondary,
+                SecondaryContrastText = Colors.Shades.White,
+                Error = Colors.Red.Darken3,
+                Warning = Colors.DeepOrange.Darken3,
+                Success = Colors.Green.Darken3,
+                Info = Colors.Blue.Darken2,
+                Background = light.Background,
+                Surface = light.Surface,
+                AppbarBackground = light.Appbar,
+                AppbarText = light.TextPrimary,
+                DrawerBackground = light.Surface,
+                DrawerText = light.TextPrimary,
+                DrawerIcon = accent.Light,
+                LinesDefault = Colors.Gray.Darken1,
+                TableLines = Colors.Gray.Darken1,
+                TextPrimary = light.TextPrimary,
+                TextSecondary = light.TextSecondary,
+                ActionDefault = light.TextSecondary
+            },
+            PaletteDark = new PaletteDark
+            {
+                Primary = accent.Dark,
+                PrimaryContrastText = darkInk,
+                Secondary = accent.DarkSecondary,
+                SecondaryContrastText = darkInk,
+                Error = "#F28B82",
+                Warning = Colors.DeepOrange.Lighten2,
+                Success = Colors.Green.Lighten2,
+                Info = Colors.Blue.Lighten2,
+                Background = dark.Background,
+                Surface = dark.Surface,
+                AppbarBackground = dark.Appbar,
+                AppbarText = dark.TextPrimary,
+                DrawerBackground = dark.Surface,
+                DrawerText = dark.TextPrimary,
+                DrawerIcon = accent.Dark,
+                LinesDefault = Colors.Gray.Darken1,
+                TableLines = Colors.Gray.Darken1,
+                TextPrimary = dark.TextPrimary,
+                TextSecondary = dark.TextSecondary,
+                ActionDefault = dark.TextSecondary
+            },
+            LayoutProperties = new LayoutProperties
+            {
+                DefaultBorderRadius = "12px",
+                DrawerWidthLeft = "260px"
+            }
+        };
+    }
 }

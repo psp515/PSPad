@@ -2,6 +2,7 @@ namespace PSPad.App.Theme;
 
 public enum Accent
 {
+    Amber,
     Green,
     Teal,
     Blue,

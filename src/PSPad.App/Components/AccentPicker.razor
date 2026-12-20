@@ -43,7 +43,7 @@
     {
         var parameters = new DialogParameters<AccentColorDialog>
         {
-            { dialog => dialog.Initial, Preference.CustomColor ?? PSPadTheme.Swatch(Preference.Accent == Accent.Custom ? Accent.Green : Preference.Accent) }
+            { dialog => dialog.Initial, Preference.CustomColor ?? PSPadTheme.Swatch(Preference.Accent == Accent.Custom ? Accent.Amber : Preference.Accent) }
         };
         var options = new DialogOptions
         {

@@ -130,10 +130,10 @@ test('search finds a task, statistics count it, settings change the look and sig
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     const accents = page.getByRole('group', { name: 'Accent colour' });
-    await expect(accents.getByRole('button', { name: 'Green accent' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(accents.getByRole('button', { name: 'Amber accent' })).toHaveAttribute('aria-pressed', 'true');
     await accents.getByRole('button', { name: 'Purple accent' }).click();
     await expect(accents.getByRole('button', { name: 'Purple accent' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(accents.getByRole('button', { name: 'Green accent' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(accents.getByRole('button', { name: 'Amber accent' })).toHaveAttribute('aria-pressed', 'false');
     await accents.getByRole('button', { name: 'Custom accent' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();

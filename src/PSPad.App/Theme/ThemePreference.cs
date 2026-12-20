@@ -14,11 +14,11 @@ public sealed class ThemePreference(IJSRuntime js)
 
     public ThemeMode Mode { get; private set; } = ThemeMode.System;
 
-    public Accent Accent { get; private set; } = Accent.Green;
+    public Accent Accent { get; private set; } = Accent.Amber;
 
     public string? CustomColor { get; private set; }
 
-    public MudTheme Theme { get; private set; } = PSPadTheme.For(Accent.Green);
+    public MudTheme Theme { get; private set; } = PSPadTheme.For(Accent.Amber);
 
     public bool IsDark => Mode switch
     {
@@ -36,8 +36,8 @@ public sealed class ThemePreference(IJSRuntime js)
         Mode = Enum.TryParse<ThemeMode>(await ReadAsync(StorageKey), out var mode) ? mode : ThemeMode.System;
         var storedColor = await ReadAsync(CustomColorKey);
         CustomColor = MudColor.TryParse(storedColor, out _) ? storedColor : null;
-        var accent = Enum.TryParse<Accent>(await ReadAsync(AccentKey), out var stored) ? stored : Accent.Green;
-        Apply(accent == Accent.Custom && CustomColor is null ? Accent.Green : accent);
+        var accent = Enum.TryParse<Accent>(await ReadAsync(AccentKey), out var stored) ? stored : Accent.Amber;
+        Apply(accent == Accent.Custom && CustomColor is null ? Accent.Amber : accent);
 
         await TagDocumentAsync();
         Changed?.Invoke();
