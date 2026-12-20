@@ -99,4 +99,40 @@
   <data name="UndoSkip" xml:space="preserve">
     <value>Undo skip</value>
   </data>
+  <data name="QuickActions" xml:space="preserve">
+    <value>Quick actions</value>
+  </data>
+  <data name="QuickTask" xml:space="preserve">
+    <value>Task</value>
+  </data>
+  <data name="QuickExpense" xml:space="preserve">
+    <value>Expense</value>
+  </data>
+  <data name="QuickIncome" xml:space="preserve">
+    <value>Income</value>
+  </data>
+  <data name="QuickInbox" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="BudgetMonthNet" xml:space="preserve">
+    <value>{0} · net so far</value>
+  </data>
+  <data name="NoBudgetTitle" xml:space="preserve">
+    <value>Budgets</value>
+  </data>
+  <data name="NoBudgetHint" xml:space="preserve">
+    <value>Track spending and income in one place.</value>
+  </data>
+  <data name="CreateBudget" xml:space="preserve">
+    <value>Create a budget</value>
+  </data>
+  <data name="GoalsTile" xml:space="preserve">
+    <value>Goals</value>
+  </data>
+  <data name="Income" xml:space="preserve">
+    <value>Income</value>
+  </data>
+  <data name="Expenses" xml:space="preserve">
+    <value>Expenses</value>
+  </data>
 </root>

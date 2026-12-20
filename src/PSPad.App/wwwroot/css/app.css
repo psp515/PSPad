@@ -3102,7 +3102,7 @@ button.pspad-heatmap-cell:focus-visible {
     flex: none;
 }
 
-.pspad-panel-tile-title.mud-typography {
+.pspad-panel-tile .pspad-panel-tile-title.mud-typography {
     font-size: 14px;
     font-weight: 600;
     color: var(--mud-palette-text-primary);
@@ -3115,4 +3115,68 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-panel-tile-chevron {
     margin-left: auto;
     color: var(--mud-palette-text-secondary);
+}
+
+.pspad-day-actions {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.pspad-day-actions .mud-button-root {
+    border-radius: 999px;
+    text-transform: none;
+    white-space: nowrap;
+    min-width: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+}
+
+.pspad-day-tiles {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+@media (min-width: 600px) {
+    .pspad-day-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1600px) {
+    .pspad-day-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.pspad-day-budget-net.mud-typography {
+    font-size: 22px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    margin: 2px 0 8px;
+}
+
+.pspad-day-budget-figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.pspad-day-goal {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 0;
+}
+
+.pspad-day-goal + .pspad-day-goal { border-top: 1px solid var(--pspad-line); }
+
+.pspad-day-goal .pspad-day-goal-name.mud-typography {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--mud-palette-text-primary);
+    font-size: 14px;
 }
