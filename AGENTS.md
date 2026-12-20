@@ -58,6 +58,7 @@ Later: annual plans, integrations, print domain (`adr/README.md`).
 | Live updates (sync nudges over SSE, proxies) | `specs/live-updates-design.md` |
 | My Day schedule timeline and sections | `specs/my-day-schedule-design.md` |
 | My Day home panel: quick actions, budget and goals tiles | `specs/home-panel-design.md` |
+| Amber look: palette, drawer, icon rail, phone bar, open rows, My Day v2 | `specs/amber-redesign-design.md` |
 | Step deadlines and the step trigger | `specs/step-deadlines-design.md` |
 | Why a decision was made | `adr/README.md` index → the `Active` record |
 

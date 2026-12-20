@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "roboto",
+        "createdAt": "2026-12-20T21:43:07.423Z",
+        "reason": "Roboto is PSPad's self-hosted app font (wwwroot/fonts), recorded in DESIGN.md; MudBlazor default"
+      }
+    ]
+  }
+}
