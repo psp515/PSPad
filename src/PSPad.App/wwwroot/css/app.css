@@ -821,16 +821,17 @@ button.pspad-heatmap-cell:focus-visible {
     background-color: var(--mud-palette-warning);
 }
 
-.pspad-row-group.mud-paper-outlined {
-    border-radius: 12px;
+.pspad-row-group.mud-paper.mud-paper-outlined {
+    border: 0;
+    border-radius: 0;
     overflow: hidden;
-    background-color: var(--pspad-raised);
-    border-color: var(--pspad-line);
-    box-shadow: var(--pspad-card-shadow);
+    background-color: transparent;
+    box-shadow: none;
 }
 
 .pspad-row-group .pspad-row {
     border-radius: 0;
+    padding-block: 13px;
 }
 
 .pspad-row-group .pspad-row + .pspad-row,
@@ -853,7 +854,7 @@ button.pspad-heatmap-cell:focus-visible {
 }
 
 .pspad-row-subhead {
-    padding: 6px 14px;
+    padding: 6px 4px;
     font-size: 11px;
     font-weight: 600;
     letter-spacing: .06em;
@@ -2040,9 +2041,14 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-section-heading.mud-typography {
     font-size: 13px;
     font-weight: 600;
-    letter-spacing: .2px;
+    letter-spacing: .02em;
     line-height: 1.4;
-    margin-bottom: 8px;
+    margin-top: 18px;
+    margin-bottom: 2px;
+}
+
+.pspad-section-heading.mud-typography:first-child {
+    margin-top: 0;
 }
 
 .pspad-section-hint {

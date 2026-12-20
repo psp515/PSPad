@@ -129,15 +129,21 @@ for (const [label, viewport] of [['desktop', desktop], ['phone', phoneViewport]]
     await expect(page.getByRole('dialog').getByRole('button', { name: /^Next month \(/ })).toBeVisible();
     await page.keyboard.press('Escape');
 
-    const row = daySection(page, 'anytime').getByRole('article').first();
-    await expect(row).toBeVisible();
-    const group = row.locator('xpath=..');
-    await expectBorderTop(group, '0px');
+    const group = daySection(page, 'anytime').getByRole('group').first();
+    await expect(group.getByRole('article').first()).toBeVisible();
+    await expectOpen(page, group);
   });
 }
 
-async function expectBorderTop(group: Locator, width: string) {
-  expect(await group.evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe(width);
+async function expectOpen(page: Page, group: Locator) {
+  const style = await group.evaluate((element) => {
+    const computed = getComputedStyle(element);
+    return { border: computed.borderTopWidth, background: computed.backgroundColor, shadow: computed.boxShadow };
+  });
+  const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(style.border).toBe('0px');
+  expect([ground, 'rgba(0, 0, 0, 0)']).toContain(style.background);
+  expect(style.shadow).toBe('none');
 }
 
 test('a fresh account gets the Amber palette', async ({ page, account }) => {
