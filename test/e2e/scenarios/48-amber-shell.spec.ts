@@ -1,0 +1,150 @@
+import { Locator, Page } from '@playwright/test';
+import { expect, test } from '../fixtures/accounts';
+import { anotherDevice, idOf } from '../helpers/api';
+import { createArea } from '../helpers/areas';
+import { createBudget } from '../helpers/budgets';
+import { utcToday } from '../helpers/dates';
+import { createList } from '../helpers/lists';
+import { goTo } from '../helpers/nav';
+import { panel } from '../helpers/panels';
+import { bottomNav, phoneViewport, shellMenu } from '../helpers/shell';
+import { signIn } from '../helpers/sign-in';
+import { createTasksOn } from '../helpers/tasks';
+import { daySection, goToMyDay, quickActions } from '../helpers/today';
+
+const desktop = { width: 1440, height: 900 };
+const tablet = { width: 1100, height: 800 };
+
+function mainNav(page: Page) {
+  return page.getByRole('navigation', { name: 'Main', exact: true }).filter({ visible: true });
+}
+
+async function rgb(page: Page, color: string) {
+  return page.evaluate((value) => {
+    const probe = document.createElement('span');
+    probe.style.color = value.trim();
+    document.body.appendChild(probe);
+    const resolved = getComputedStyle(probe).color;
+    probe.remove();
+    return resolved;
+  }, color);
+}
+
+async function rootVariable(page: Page, name: string) {
+  return page.evaluate((variable) => getComputedStyle(document.documentElement).getPropertyValue(variable), name);
+}
+
+async function setDarkTheme(page: Page) {
+  await goTo(page, 'Settings');
+  await page.getByRole('combobox', { name: 'Theme' }).click();
+  await page.getByRole('option', { name: 'Dark', exact: true }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+}
+
+test('the desktop drawer groups Money and Areas and lists no budgets', async ({ page, account }) => {
+  await page.setViewportSize(desktop);
+  await signIn(page, account);
+  const budget = `Household ${account.suffix}`;
+  await createBudget(page, budget);
+  const nav = shellMenu(page);
+
+  await test.step('a created budget is not listed in the drawer', async () => {
+    await expect(nav.getByRole('link', { name: budget })).toHaveCount(0);
+  });
+
+  await test.step('Money links sit in the drawer', async () => {
+    await expect(nav.getByRole('link', { name: 'Budgets', exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Portfolio', exact: true })).toBeVisible();
+  });
+
+  await test.step('the Areas group ends with New area', async () => {
+    await expect(nav.getByRole('link', { name: 'New area', exact: true }).or(nav.getByRole('button', { name: 'New area', exact: true }))).toBeVisible();
+  });
+
+  await test.step('Budgets and Portfolio open their pages', async () => {
+    await nav.getByRole('link', { name: 'Budgets', exact: true }).click();
+    await expect(page).toHaveURL(/\/budgets$/);
+    await expect(page.getByRole('heading', { name: 'Budgets', exact: true })).toBeVisible();
+    await nav.getByRole('link', { name: 'Portfolio', exact: true }).click();
+    await expect(page).toHaveURL(/\/investments$/);
+  });
+});
+
+test('a tablet shows an icon rail instead of the drawer', async ({ page, account }) => {
+  await page.setViewportSize(tablet);
+  await signIn(page, account);
+  const nav = mainNav(page);
+
+  await test.step('every destination is a rail link', async () => {
+    for (const name of ['My Day', 'Inbox', 'Goals', 'Habits', 'Statistics', 'Budgets', 'Portfolio', 'Areas', 'Settings']) {
+      await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+    }
+  });
+
+  await test.step('the drawer text labels are hidden', async () => {
+    await expect(shellMenu(page).getByText('Money', { exact: true })).toBeHidden();
+  });
+});
+
+test('the phone bottom bar is a pill with a filled active link', async ({ page, account }) => {
+  await signIn(page, account);
+  await page.setViewportSize(phoneViewport);
+  await page.goto('/budgets');
+  await expect(page.getByRole('heading', { name: 'Budgets', exact: true })).toBeVisible();
+  const active = bottomNav(page).getByRole('link', { name: 'Budgets', exact: true });
+
+  await expect(active).toHaveAttribute('aria-current', 'page');
+  const fill = await active.evaluate((link) => getComputedStyle(link).backgroundColor);
+  expect(fill).toBe(await rgb(page, await rootVariable(page, '--mud-palette-primary')));
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});
+
+for (const [label, viewport] of [['desktop', desktop], ['phone', phoneViewport]] as const) {
+  test(`My Day on a ${label} has inline quick actions and open rows`, async ({ page, account }) => {
+    await page.setViewportSize(desktop);
+    await signIn(page, account);
+    await createArea(page, `Errands ${account.suffix}`);
+    await createList(page, `Town ${account.suffix}`);
+    const device = await anotherDevice(page);
+    const listId = await idOf(device, 'tasklists', `Town ${account.suffix}`);
+    await createTasksOn(device, listId, [{ name: `Post a letter ${account.suffix}`, until: utcToday() }]);
+    await device.dispose();
+    await page.reload();
+    await goToMyDay(page);
+    await page.setViewportSize(viewport);
+
+    await expect(page.getByRole('heading', { name: 'My Day', level: 1 })).toBeVisible();
+
+    const add = page.getByRole('button', { name: 'Add task', exact: true });
+    await expect(add).toHaveCount(1);
+    await expect(quickActions(page).getByRole('button', { name: 'Add task', exact: true })).toHaveCount(1);
+    await add.click();
+    await expect(panel(page).getByText('New task', { exact: true })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    const pick = page.getByRole('button', { name: /^Pick a date/ });
+    await expect(pick.first()).toBeVisible();
+    await pick.first().click();
+    await expect(page.getByRole('dialog').getByRole('button', { name: /^Next month \(/ })).toBeVisible();
+    await page.keyboard.press('Escape');
+
+    const row = daySection(page, 'anytime').getByRole('article').first();
+    await expect(row).toBeVisible();
+    const group = row.locator('xpath=..');
+    await expectBorderTop(group, '0px');
+  });
+}
+
+async function expectBorderTop(group: Locator, width: string) {
+  expect(await group.evaluate((element) => getComputedStyle(element).borderTopWidth)).toBe(width);
+}
+
+test('a fresh account gets the Amber palette', async ({ page, account }) => {
+  await signIn(page, account);
+  await setDarkTheme(page);
+
+  expect(await rgb(page, await rootVariable(page, '--mud-palette-primary'))).toBe(await rgb(page, '#f2b84b'));
+  const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(ground).not.toBe('rgb(18, 18, 18)');
+});
