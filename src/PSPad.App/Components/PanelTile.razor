@@ -1,0 +1,27 @@
+<MudPaper Outlined="true" Class="@($"pspad-panel-tile {Class}")" role="region" aria-label="@Title">
+    <div class="pspad-panel-tile-head">
+        <span class="pspad-panel-tile-icon" aria-hidden="true"><MudIcon Icon="@Icon" Size="Size.Small" Color="Color.Primary" /></span>
+        @if (Href is null)
+        {
+            <MudText Class="pspad-panel-tile-title">@Title</MudText>
+        }
+        else
+        {
+            <MudLink Href="@Href" Underline="Underline.None" Class="pspad-panel-tile-title pspad-panel-tile-link">@Title</MudLink>
+            <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="pspad-panel-tile-chevron" aria-hidden="true" />
+        }
+    </div>
+    @ChildContent
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Icon { get; set; } = "";
+
+    [Parameter] public string? Href { get; set; }
+
+    [Parameter] public string Class { get; set; } = "";
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}
