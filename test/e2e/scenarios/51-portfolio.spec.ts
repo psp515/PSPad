@@ -44,7 +44,7 @@ test('an empty Portfolio offers Import from XTB and Add account and says what it
   const addAccount = empty.getByRole('button', { name: 'Add account', exact: true });
 
   await test.step('the header reads Portfolio and the empty state says what to do first', async () => {
-    await expect(page.getByText('Investment accounts', { exact: true })).toBeVisible();
+    await expect(page.getByText('Investment accounts', { exact: true }).filter({ visible: true })).toBeVisible();
     await expect(empty).toContainText('Import an XTB statement to see your positions, profit and dividends.');
     await expect(importLink).toBeVisible();
     await expect(addAccount).toBeVisible();
@@ -124,7 +124,7 @@ test('Portfolio with accounts shows a figure strip, view links, account chips, o
   const views = page.getByRole('navigation', { name: 'Portfolio views' });
 
   await test.step('the figure strip shows value, total profit and net deposits in ink, profit in the success colour', async () => {
-    await expect(page.getByText('2 accounts', { exact: true })).toBeVisible();
+    await expect(page.getByText('2 accounts', { exact: true }).filter({ visible: true })).toBeVisible();
     const value = summary.getByRole('group', { name: 'Value', exact: true });
     const profit = summary.getByRole('group', { name: 'Total profit', exact: true });
     await expect(value).toContainText('3,120.00 PLN');
@@ -208,7 +208,7 @@ test('Portfolio with accounts shows a figure strip, view links, account chips, o
   await test.step('an account opens as its own page: its name with a back arrow, currency and broker, cash, no chips', async () => {
     await accountChips(page).getByRole('link', { name: 'Growth', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Growth', exact: true, level: 1 })).toBeVisible();
-    await expect(page.getByText('PLN · XTB', { exact: true })).toBeVisible();
+    await expect(page.getByText('PLN · XTB', { exact: true }).filter({ visible: true })).toBeVisible();
     await expect(accountChips(page)).toHaveCount(0);
     await expect(summary.getByRole('group', { name: 'Cash', exact: true })).toContainText('500.00 PLN');
     await expect(page.getByRole('button', { name: 'Add operation', exact: true })).toHaveCount(0);
