@@ -595,12 +595,12 @@ button.pspad-heatmap-cell:focus-visible {
 }
 
 .pspad-welcome {
-    --pspad-welcome-bg: #F5F5F5;
+    --pspad-welcome-bg: #F6F3EE;
     --pspad-welcome-surface: #FFFFFF;
-    --pspad-welcome-text: #212121;
-    --pspad-welcome-muted: #616161;
-    --pspad-welcome-lines: #E0E0E0;
-    --pspad-welcome-primary: #4E7A5E;
+    --pspad-welcome-text: #1D1B16;
+    --pspad-welcome-muted: #696359;
+    --pspad-welcome-lines: color-mix(in srgb, var(--pspad-welcome-text) 14%, transparent);
+    --pspad-welcome-primary: #8A5A00;
     --pspad-welcome-on-primary: #FFFFFF;
 
     position: relative;
@@ -628,13 +628,13 @@ button.pspad-heatmap-cell:focus-visible {
 }
 
 [data-theme="dark"] .pspad-welcome {
-    --pspad-welcome-bg: #121212;
-    --pspad-welcome-surface: #1E1E1E;
-    --pspad-welcome-text: #EEEEEE;
-    --pspad-welcome-muted: #BDBDBD;
-    --pspad-welcome-lines: #2C2C2C;
-    --pspad-welcome-primary: #8FBF9F;
-    --pspad-welcome-on-primary: #121212;
+    --pspad-welcome-bg: #0E0D0B;
+    --pspad-welcome-surface: #161512;
+    --pspad-welcome-text: #F1EEE9;
+    --pspad-welcome-muted: #B6B2AA;
+    --pspad-welcome-lines: color-mix(in srgb, var(--pspad-welcome-text) 14%, transparent);
+    --pspad-welcome-primary: #F2B84B;
+    --pspad-welcome-on-primary: #241A06;
 }
 
 .pspad-welcome-content {
