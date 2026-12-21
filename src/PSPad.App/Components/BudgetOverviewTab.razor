@@ -1,73 +1,127 @@
+@using System.Globalization
 @using PSPad.App.State
+@using PSPad.App.Theme
 @using PSPad.Module.Money.Balance
 @using PSPad.Module.Money.Entries
 @using PSPad.Module.Money.Reading
 @inject IStringLocalizer<BudgetsStrings> T
 
-<div class="@($"pspad-overview {Class}")">
-    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mb-2 pspad-overview-day">@T["OverviewDay", MoneyText.MonthTitle(Pace.Month), Pace.Day, Pace.DaysInMonth]</MudText>
-    <MudGrid Spacing="4">
-        <MudItem xs="12" md="8">
-            <MoneyHero Class="pspad-overview-hero" HeadlineClass="pspad-overview-net" Label="@T["NetSoFar"]"
-                       Text="@MoneyText.SignedPln(Pace.Totals.Net)" Negative="@(Pace.Totals.Net < 0)">
-                <ChildContent>
-                    <div class="d-flex flex-column pspad-overview-income">
-                        <MoneyFigure Label="@T["Income"]" Text="@MoneyText.Pln(Pace.Totals.Income)" />
+<div class="@($"pspad-budget-overview {Class}".Trim())">
+    <div class="pspad-budget-overview-main">
+        <section class="pspad-budget-hero">
+            <div class="pspad-budget-hero-figures">
+                <Figure Size="FigureSize.Hero" Class="pspad-budget-hero-net" Label="@T["NetSoFar"]" Value="@MoneyText.SignedPln(Pace.Totals.Net)"
+                        Tone="@NetTone" />
+                <Figure Size="FigureSize.Row" Class="pspad-budget-hero-income" Label="@T["Income"]" Value="@MoneyText.Pln(Pace.Totals.Income)">
+                    <MetaContent>
                         @if (Pace.ExpectedIncomeByNow is { } incomeByNow)
                         {
-                            <MudText Typo="Typo.caption" Class="pspad-muted pspad-overview-income-usual">@T["UsualByNow", MoneyText.Pln(incomeByNow)]</MudText>
+                            <span class="pspad-budget-hero-meta">@T["UsualByNow", MoneyText.Pln(incomeByNow)]</span>
                         }
-                    </div>
-                    <div class="d-flex flex-column pspad-overview-expenses">
-                        <MoneyFigure Label="@T["Expenses"]" Text="@MoneyText.Pln(Pace.Totals.Expenses)" />
+                    </MetaContent>
+                </Figure>
+                <Figure Size="FigureSize.Row" Class="pspad-budget-hero-expenses" Label="@T["Expenses"]" Value="@MoneyText.Pln(Pace.Totals.Expenses)">
+                    <MetaContent>
                         @if (Pace.Totals.Returned > 0)
                         {
-                            <MudText Typo="Typo.caption" Class="pspad-muted pspad-overview-expenses-returned">@T["AfterReturned", MoneyText.Pln(Pace.Totals.Returned)]</MudText>
+                            <span class="pspad-budget-hero-meta">@T["AfterReturned", MoneyText.Pln(Pace.Totals.Returned)]</span>
                         }
                         @if (Pace.ExpectedExpensesByNow is { } expensesByNow)
                         {
                             var delta = Pace.Totals.Expenses - expensesByNow;
-                            <MudText Typo="Typo.caption" Color="@(delta > 0 ? Color.Error : Color.Default)"
-                                     Class="@(delta > 0 ? "pspad-overview-expenses-delta" : "pspad-muted pspad-overview-expenses-delta")">@T["VsUsualByNow", MoneyText.SignedPln(delta)]</MudText>
+                            <span class="@(delta > 0 ? "pspad-budget-hero-meta pspad-budget-over" : "pspad-budget-hero-meta")">@T["VsUsualByNow", MoneyText.SignedPln(delta)]</span>
                         }
-                    </div>
-                    @if (!Pace.Usual.IsEmpty)
-                    {
-                        <div class="d-flex flex-column pspad-overview-expected">
-                            <MoneyFigure Label="@T["ExpectedMonthEnd"]" Text="@($"≈ {MoneyText.Pln(Pace.Usual.Expenses)}")" />
-                            <MudText Typo="Typo.caption" Class="pspad-muted pspad-overview-expected-caption">@T.Plural(Pace.Usual.SampledMonths, "AvgOfLast")</MudText>
-                        </div>
-                    }
-                </ChildContent>
-                <Footer>
-                    @if (Pace.Usual.IsEmpty)
-                    {
-                        <MudText Typo="Typo.body2" Class="pspad-muted pspad-overview-no-usual">@T["AveragesAppear"]</MudText>
-                    }
-                    else if (Pace.ShareOfUsualSpent is { } share)
-                    {
-                        <div class="d-flex flex-column gap-1">
-                            <MudProgressLinear Class="pspad-overview-pace" Color="@(share > 1 ? Color.Error : Color.Primary)" Rounded="true"
-                                               Min="0" Max="100" Value="@Math.Min(100d, (double)(share * 100))" UserAttributes="@HiddenFromReaders" />
-                            <MudText Typo="Typo.caption" Class="pspad-muted pspad-overview-pace-caption">@T["SpentOfUsual", MoneyText.Percent(share), MoneyText.Percent(Pace.ShareOfMonthPassed)]</MudText>
-                        </div>
-                    }
-                    @if (Pace.Totals.ExpensesByCategory.Count > 0)
-                    {
-                        <CategoryBar Class="mt-2" Totals="@Pace.Totals.ExpensesByCategory" />
-                    }
-                </Footer>
-            </MoneyHero>
-        </MudItem>
-        <MudItem xs="12" md="4">
-            <MudPaper Outlined="true" Class="pa-3 pspad-overview-insights" role="region" aria-label="@T["WorthALook"].Value">
-                <SectionHeading Title="@T["WorthALook"]" Count="@(Found.Count == 0 ? null : Found.Count)" />
-                @if (Found.Count == 0)
+                    </MetaContent>
+                </Figure>
+                @if (!Pace.Usual.IsEmpty)
                 {
-                    <MudText Typo="Typo.body2" Class="pspad-muted pspad-overview-quiet">@T["NothingUnusual"]</MudText>
+                    <Figure Size="FigureSize.Row" Class="pspad-budget-hero-expected" Label="@T["ExpectedMonthEnd"]"
+                            Value="@($"≈ {MoneyText.Pln(Pace.Usual.Expenses)}")" Meta="@T.Plural(Pace.Usual.SampledMonths, "AvgOfLast")" />
                 }
-                else
+            </div>
+            @if (Pace.Usual.IsEmpty)
+            {
+                <p class="pspad-budget-pace-sentence">@T["AveragesAppear"]</p>
+            }
+            else if (Pace.ShareOfUsualSpent is { } share)
+            {
+                <div class="pspad-budget-pace" aria-hidden="true">
+                    <span class="@(share > 1 ? "pspad-budget-pace-fill pspad-budget-pace-over" : "pspad-budget-pace-fill")"
+                          style="@($"width:{Percent(Math.Min(1m, share))}%")"></span>
+                    <span class="pspad-budget-pace-now" style="@($"left:{Percent(Pace.ShareOfMonthPassed)}%")"></span>
+                </div>
+                <p class="pspad-budget-pace-sentence">@T["SpentOfUsual", MoneyText.Percent(share), MoneyText.Percent(Pace.ShareOfMonthPassed)]</p>
+            }
+        </section>
+
+        @QuickActions
+
+        <section class="pspad-budget-section" aria-label="@T["WhereMoneyWent"].Value">
+            <SectionHeading Title="@T["WhereMoneyWent"]" Hint="@(Spent.Count == 0 ? null : T["TapCategoryHint"].Value)"
+                            Count="@(Spent.Count == 0 ? null : Spent.Count)" />
+            @if (Spent.Count == 0)
+            {
+                <EmptyState Inline="true" Message="@T["NoExpensesYetIn", MoneyText.MonthTitle(Pace.Month)]" />
+            }
+            else
+            {
+                <div class="pspad-budget-rows">
+                    @for (var index = 0; index < Spent.Count; index++)
+                    {
+                        var category = Spent[index];
+                        <BudgetCategoryRow @key="category.Category" Name="@category.Category" Amount="@MoneyText.Pln(category.Spent)"
+                                           Swatch="@_swatches[index]" Meta="@DeltaText(category)" Over="@(category.Delta > 0)"
+                                           Share="@((double)category.Spent / CategoryMax)" OnOpen="@OnOpenCategory" />
+                    }
+                </div>
+            }
+        </section>
+
+        <section class="pspad-budget-section pspad-budget-recent" aria-label="@T["RecentEntries"].Value">
+            <SectionHeading Title="@T["RecentEntries"]" Hint="@T["ByTimeRecorded"]" />
+            @if (Recent.Count == 0)
+            {
+                <EmptyState Inline="true" Message="@T["NoEntriesYet"]" />
+            }
+            else
+            {
+                <MudList T="MoneyEntry" Dense="true" Class="py-0 pspad-budget-recent-list">
+                    @foreach (var entry in Recent)
+                    {
+                        <EntryRow @key="entry.Id" Entry="@entry" Recorded="@MoneyText.Recorded(entry.RecordedAt, Zone, Today, T)" Returns="@_returns.Of(entry)" OnOpen="@OnOpenEntry" />
+                    }
+                </MudList>
+            }
+            <MudLink Class="pspad-budget-all-entries" Href="@EntriesHref" Typo="Typo.body2"
+                     OnClick="@OnOpenEntries">@T["AllEntriesOf", MoneyText.MonthTitle(Pace.Month)]</MudLink>
+        </section>
+    </div>
+
+    <div class="pspad-budget-overview-side">
+        <PanelTile Class="pspad-budget-net-worth" Title="@T["NetWorth"]" Icon="@Icons.Material.Outlined.ShowChart" Href="@BalanceHref">
+            @if (Latest is { } latest)
+            {
+                var totals = BalanceTotals.For(Snapshots, latest.Month);
+                <Figure Class="pspad-budget-net-worth-figure" Label="@MoneyText.MonthTitle(latest.Month)"
+                        Value="@MoneyText.Pln(BalanceTotals.NetWorthOf(latest))"
+                        Meta="@(totals.Change is { } change ? T["ChangeVsMonth", MoneyText.SignedPln(change), MoneyText.MonthTitle(totals.Previous!.Month)].Value : null)" />
+            }
+            @if (Balance.Snapshot is null)
+            {
+                <p class="pspad-budget-tile-sentence">@(Latest is null && ReadOnly ? T["NoBalanceYet"] : T["MonthHasNoBalance", MoneyText.MonthTitle(Pace.Month)])</p>
+                @if (!ReadOnly)
                 {
+                    <MudButton Class="pspad-budget-start-month" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
+                               OnClick="@OnStartMonth">@T["StartMonth", MoneyText.MonthTitle(Pace.Month)]</MudButton>
+                }
+            }
+        </PanelTile>
+
+        @if (Found.Count > 0)
+        {
+            <PanelTile Class="pspad-budget-insights" Title="@T["WorthALook"]" Icon="@Icons.Material.Outlined.NotificationsNone">
+                <Trail><span class="pspad-section-count">@Found.Count</span></Trail>
+                <ChildContent>
                     <MudList T="Insight" Dense="true" Class="py-0">
                         @foreach (var insight in Found)
                         {
@@ -94,84 +148,13 @@
                             }
                         }
                     </MudList>
-                }
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" md="5">
-            <MudPaper Outlined="true" Class="pa-3 pspad-overview-categories" role="region" aria-label="@T["WhereMoneyWent"].Value">
-                <SectionHeading Title="@T["WhereMoneyWent"]" Hint="@T["TapCategoryHint"]" />
-                @if (Spent.Count == 0)
-                {
-                    <MudText Typo="Typo.body2" Class="pspad-muted pspad-overview-no-expenses">@T["NoExpensesYetIn", MoneyText.MonthTitle(Pace.Month)]</MudText>
-                }
-                else
-                {
-                    <MudStack Spacing="2">
-                        @foreach (var category in Spent)
-                        {
-                            <div @key="category.Category" class="pspad-category-pace">
-                                <div class="d-flex align-center gap-2 mb-1">
-                                    <MudButton Class="pspad-category-open" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
-                                               OnClick="@(() => OnOpenCategory.InvokeAsync(category.Category))">@category.Category</MudButton>
-                                    <MudSpacer />
-                                    @if (category.Delta is { } delta)
-                                    {
-                                        <MudText Typo="Typo.caption" Color="@(delta > 0 ? Color.Error : Color.Default)" Class="@(delta > 0 ? "pspad-category-delta" : "pspad-muted pspad-category-delta")">@MoneyText.SignedPln(delta)</MudText>
-                                    }
-                                    <MudText Typo="Typo.body2" Class="pspad-money-value pspad-category-spent">@MoneyText.Pln(category.Spent)</MudText>
-                                </div>
-                                <MudProgressLinear Color="Color.Primary" Rounded="true" Min="0" Max="@CategoryMax" Value="@((double)category.Spent)" UserAttributes="@HiddenFromReaders" />
-                            </div>
-                        }
-                    </MudStack>
-                }
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" md="4">
-            <MudPaper Outlined="true" Class="pa-3 pspad-overview-recent" role="region" aria-label="@T["RecentEntries"].Value">
-                <SectionHeading Title="@T["RecentEntries"]" Hint="@T["ByTimeRecorded"]" />
-                @if (Recent.Count == 0)
-                {
-                    <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoEntriesYet"]</MudText>
-                }
-                else
-                {
-                    <MudList T="MoneyEntry" Dense="true" Class="py-0">
-                        @foreach (var entry in Recent)
-                        {
-                            <EntryRow @key="entry.Id" Entry="@entry" Recorded="@MoneyText.Recorded(entry.RecordedAt, Zone, Today, T)" Returns="@_returns.Of(entry)" OnOpen="@OnOpenEntry" />
-                        }
-                    </MudList>
-                }
-                <MudButton Class="mt-2 pspad-overview-all-entries" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
-                           OnClick="@OnOpenEntries">@T["AllEntriesOf", MoneyText.MonthTitle(Pace.Month)]</MudButton>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="12" md="3">
-            <MudPaper Outlined="true" Class="pa-3 pspad-overview-net-worth" role="region" aria-label="@T["NetWorth"].Value">
-                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="pspad-overview-net-worth-label">@(Latest is { } latest ? T["NetWorthMonth", MoneyText.MonthTitle(latest.Month)] : T["NetWorth"])</MudText>
-                <MudText Typo="Typo.h6" Color="Color.Primary" Class="pspad-money-value">@(Latest is { } value ? MoneyText.Pln(BalanceTotals.NetWorthOf(value)) : "—")</MudText>
-                @if (Latest is { } current && BalanceTotals.For(Snapshots, current.Month).Change is { } change)
-                {
-                    <MudText Typo="Typo.caption" Color="@(change < 0 ? Color.Error : Color.Default)" Class="pspad-overview-net-worth-change">@T["ChangeVsMonth", MoneyText.SignedPln(change), MoneyText.MonthTitle(BalanceTotals.For(Snapshots, current.Month).Previous!.Month)]</MudText>
-                }
-                @if (Balance.Snapshot is null)
-                {
-                    <MudText Typo="Typo.body2" Class="pspad-muted mt-2 pspad-overview-no-balance">@(Latest is null && ReadOnly ? T["NoBalanceYet"] : T["MonthHasNoBalance", MoneyText.MonthTitle(Pace.Month)])</MudText>
-                    @if (!ReadOnly)
-                    {
-                        <MudButton Class="mt-1 pspad-overview-start-month" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
-                                   OnClick="@OnStartMonth">@T["StartMonth", MoneyText.MonthTitle(Pace.Month)]</MudButton>
-                    }
-                }
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
+                </ChildContent>
+            </PanelTile>
+        }
+    </div>
 </div>
 
 @code {
-    static readonly Dictionary<string, object> HiddenFromReaders = new() { ["aria-hidden"] = "true" };
-
     [Parameter, EditorRequired] public MonthPace Pace { get; set; } = default!;
 
     [Parameter] public bool ReadOnly { get; set; }
@@ -186,6 +169,12 @@
 
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
 
+    [Parameter, EditorRequired] public string EntriesHref { get; set; } = "";
+
+    [Parameter, EditorRequired] public string BalanceHref { get; set; } = "";
+
+    [Parameter] public RenderFragment? QuickActions { get; set; }
+
     [Parameter] public EventCallback<string> OnOpenCategory { get; set; }
 
     [Parameter] public EventCallback<MoneyEntry> OnOpenEntry { get; set; }
@@ -195,6 +184,8 @@
     [Parameter] public EventCallback OnStartMonth { get; set; }
 
     PurchaseReturns _returns = new([]);
+
+    IReadOnlyList<string> _swatches = [];
 
     IReadOnlyList<Insight> Found => Insights.For(Pace);
 
@@ -208,7 +199,27 @@
 
     BalanceSnapshot? Latest => BalanceTotals.Latest(Snapshots, Pace.Month);
 
-    protected override void OnParametersSet() => _returns = new PurchaseReturns(Entries);
+    FigureTone NetTone => Pace.Totals.Net switch
+    {
+        > 0 => FigureTone.Positive,
+        < 0 => FigureTone.Negative,
+        _ => FigureTone.Default
+    };
+
+    protected override void OnParametersSet()
+    {
+        _returns = new PurchaseReturns(Entries);
+        _swatches = CategorySwatches.Css([.. Spent.Select(category => category.Category)], MoneySummary.Other);
+    }
+
+    string? DeltaText(CategoryPace category) => category.Delta switch
+    {
+        null => null,
+        0m => T["AsUsual"].Value,
+        { } delta => T["VsUsual", MoneyText.SignedPln(delta)].Value
+    };
+
+    static string Percent(decimal share) => (share * 100).ToString("0.##", CultureInfo.InvariantCulture);
 
     static string Kind(InsightKind kind) => kind switch
     {

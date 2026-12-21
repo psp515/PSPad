@@ -19,7 +19,12 @@
 @inject IStringLocalizer<BudgetsStrings> T
 @implements IDisposable
 
-<PageHeading Title="@Shared["Budgets"]" Subtitle="@Subtitle" Icon="@Icons.Material.Outlined.AccountBalanceWallet" />
+<PageHeading Title="@Shared["Budgets"]" Subtitle="@Subtitle" Icon="@Icons.Material.Outlined.AccountBalanceWallet">
+    <Actions>
+        <MudButton Class="pspad-budgets-new" Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+                   OnClick="@AddBudget">@T["NewBudget"]</MudButton>
+    </Actions>
+</PageHeading>
 
 <div class="d-flex justify-end mb-3">
     <MudSwitch T="bool" @bind-Value="_showArchived" Color="Color.Primary" Class="pspad-show-archived"
@@ -32,12 +37,7 @@
 }
 else if (_budgets.Count == 0)
 {
-    <MudGrid Spacing="4">
-        <MudItem xs="12" sm="6" lg="4">
-            <EmptyState Icon="@Icons.Material.Outlined.AccountBalanceWallet" Message="@T["NoBudgetsYet"]"
-                        CreateText="@T["CreateBudget"]" OnCreate="@AddBudget" />
-        </MudItem>
-    </MudGrid>
+    <EmptyState Icon="@Icons.Material.Outlined.AccountBalanceWallet" Message="@T["NoBudgetsYet"]" />
 }
 else
 {
@@ -51,12 +51,7 @@ else
     </MudGrid>
 }
 
-<MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" OnClick="@AddBudget"
-        UserAttributes="@FabAttributes" />
-
 @code {
-    Dictionary<string, object> FabAttributes => new() { ["aria-label"] = T["NewBudget"].Value };
-
     [CascadingParameter(Name = "SyncRevision")] public int SyncRevision { get; set; }
 
     bool _loaded;

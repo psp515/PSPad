@@ -170,8 +170,7 @@ test('a balance month is started by hand, valued at NBP\'s rate, deleted, and st
       .toHaveAccessibleName(`${monthTitle(previousMonth)} 300.00 PLN 0.00 PLN 8,400.00 PLN 8,700.00 PLN`);
     await showView(page, 'Overview');
     const worth = region(page, 'Net worth');
-    await expect(worth).toContainText(`Net worth · ${monthTitle(today)}`);
-    await expect(worth).toContainText('8,700.00 PLN');
+    await expect(figure(worth, monthTitle(today))).toContainText('8,700.00 PLN');
     await expect(worth).toContainText(`0.00 PLN vs ${monthTitle(previousMonth)}`);
   });
 

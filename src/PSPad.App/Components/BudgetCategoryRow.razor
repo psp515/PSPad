@@ -1,0 +1,38 @@
+@using System.Globalization
+
+<button type="button" class="@($"pspad-budget-category {Class}".Trim())" @onclick="@(() => OnOpen.InvokeAsync(Name))">
+    <span class="pspad-budget-category-head">
+        <span class="pspad-budget-category-swatch" style="@($"background:{Swatch}")" aria-hidden="true"></span>
+        <span class="pspad-budget-category-name">@Name</span>
+        <span class="pspad-budget-category-figures">
+            <span class="pspad-budget-category-amount">@Amount</span>
+            @if (!string.IsNullOrEmpty(Meta))
+            {
+                <span class="@(Over ? "pspad-budget-category-meta pspad-budget-category-over" : "pspad-budget-category-meta")">@Meta</span>
+            }
+        </span>
+    </span>
+    <span class="pspad-budget-category-track" aria-hidden="true">
+        <span class="pspad-budget-category-fill" style="@($"width:{Percent}%;background:{Swatch}")"></span>
+    </span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Amount { get; set; } = "";
+
+    [Parameter, EditorRequired] public string Swatch { get; set; } = "";
+
+    [Parameter] public string? Meta { get; set; }
+
+    [Parameter] public bool Over { get; set; }
+
+    [Parameter] public double Share { get; set; }
+
+    [Parameter] public EventCallback<string> OnOpen { get; set; }
+
+    [Parameter] public string Class { get; set; } = "";
+
+    string Percent => (Math.Clamp(Share, 0d, 1d) * 100).ToString("0.##", CultureInfo.InvariantCulture);
+}

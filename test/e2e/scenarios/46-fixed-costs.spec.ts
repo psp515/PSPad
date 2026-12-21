@@ -2,7 +2,7 @@ import { expect, test } from '../fixtures/accounts';
 import { anotherDevice, idOf } from '../helpers/api';
 import { createArea } from '../helpers/areas';
 import {
-  addFixedCost, budgetIdFromUrl, createBudget, entryRow, region, showView, viewToggle,
+  addFixedCost, budgetIdFromUrl, budgetViews, createBudget, entryRow, region, showView, viewToggle,
 } from '../helpers/budgets';
 import { dayMonth, utcToday } from '../helpers/dates';
 import { createList, openList } from '../helpers/lists';
@@ -66,12 +66,13 @@ test('a fixed cost follows its task: ticking the task records the amount in the 
     await expect(page.getByText(`${month}: 1 of 1 recorded`, { exact: false })).toBeVisible();
   });
 
-  await test.step('on a phone the views fit as icons and the add button adds a fixed cost', async () => {
+  await test.step('on a phone the views read as text tabs and the add button adds a fixed cost', async () => {
     await page.setViewportSize(phoneViewport);
-    const views = page.getByRole('group', { name: 'Budget views', exact: true });
-    await expect.poll(() => views.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
-    await expect(viewToggle(page, 'Fixed')).toHaveAttribute('aria-label', 'Fixed');
-    await expect(viewToggle(page, 'Fixed')).toHaveText('', { useInnerText: true });
+    await expect(budgetViews(page).getByRole('link')).toHaveText(['Overview', 'Entries', 'Balance', 'Fixed', 'Stats']);
+    await expect(viewToggle(page, 'Fixed')).toHaveAttribute('aria-current', 'page');
+    await expect(viewToggle(page, 'Fixed')).toBeInViewport();
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
     await page.getByRole('button', { name: 'Add fixed cost', exact: true }).click();
     await expect(panel(page).getByText('New fixed cost', { exact: true })).toBeVisible();
     await closePanel(page);

@@ -1,13 +1,13 @@
 import { expect, test } from '../fixtures/accounts';
 import { anotherDevice } from '../helpers/api';
 import {
-  addEntry, budgetIdFromUrl, digitsOf, entryRow, figure, lastDayOf, longDay, monthOf, ordinal, pickOption, recordOn, region,
-  showView, stubNbp, viewToggle,
+  addEntry, budgetIdFromUrl, budgetViews, digitsOf, entryRow, figure, lastDayOf, longDay, monthOf, openBudgetSettings, ordinal,
+  pickOption, recordOn, region, showView, stubNbp, viewToggle,
 } from '../helpers/budgets';
 import { monthButton, monthTitle, utcToday } from '../helpers/dates';
 import { closeFilterChip } from '../helpers/lists';
 import { goTo } from '../helpers/nav';
-import { closePanel, deleteFromPanel, openFabAction, panel, savePanel } from '../helpers/panels';
+import { closePanel, deleteFromPanel, panel, savePanel } from '../helpers/panels';
 import { signIn } from '../helpers/sign-in';
 import { syncNow } from '../helpers/sync';
 
@@ -23,7 +23,8 @@ test('a budget sums a month in PLN, reads it on the overview and lists its entri
   await test.step('Budgets starts empty, and a new budget waits for its name and opens on this month', async () => {
     await goTo(page, 'Budgets');
     await expect(page.getByText('0 budgets · 0 archived · totals in PLN').filter({ visible: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Create budget' }).click();
+    await expect(page.getByText('No budgets yet.')).toBeVisible();
+    await page.getByRole('button', { name: 'New budget' }).click();
     const add = panel(page).getByRole('button', { name: 'Add budget' });
     const name = panel(page).getByPlaceholder('Budget name');
     await expect(add).toBeDisabled();
@@ -32,8 +33,8 @@ test('a budget sums a month in PLN, reads it on the overview and lists its entri
     await name.fill(budget);
     await add.click();
     await expect(page.getByRole('heading', { name: budget, exact: true })).toBeVisible();
-    await expect(page.getByText(`${monthTitle(today)} · day ${today.getUTCDate()} of ${daysInMonth}`)).toBeVisible();
-    await expect(viewToggle(page, 'Overview')).toBeChecked();
+    await expect(page.getByText(`${monthTitle(today)} · day ${today.getUTCDate()} of ${daysInMonth}`).filter({ visible: true })).toBeVisible();
+    await expect(viewToggle(page, 'Overview')).toHaveAttribute('aria-current', 'page');
     await expect(page.getByRole('group', { name: 'Month', exact: true })).toHaveCount(0);
     await expect(page.getByText('Averages appear after a full month of entries.')).toBeVisible();
   });
@@ -46,7 +47,7 @@ test('a budget sums a month in PLN, reads it on the overview and lists its entri
   await expect(entryRow(page, 'Salary')).toContainText('EUR');
 
   await showView(page, 'Overview');
-  const net = figure(page, 'Net so far').getByRole('heading');
+  const net = figure(page, 'Net so far');
   await expect.poll(async () => digitsOf(await net.innerText())).toBe('34080');
   await expect(figure(page, 'Income')).toContainText('425.00 PLN');
   await expect(figure(page, 'Expenses')).toContainText('84.20 PLN');
@@ -95,7 +96,7 @@ test('a budget sums a month in PLN, reads it on the overview and lists its entri
     await expect(freelance).toHaveCount(payday.getUTCDate() >= today.getUTCDate() ? 1 : 0);
 
     const went = region(page, 'Where money went');
-    await expect(went.getByRole('button')).toHaveText(['Food', 'Car']);
+    await expect(went.getByRole('button')).toHaveText([/^Food/, /^Car/]);
     await expect(went).toContainText('784.20 PLN');
     await expect(went).toContainText('20.00 PLN');
 
@@ -120,7 +121,7 @@ test('a budget sums a month in PLN, reads it on the overview and lists its entri
     await expect(page.getByRole('option')).toHaveCount(1);
     await closeFilterChip(page, 'Car');
     await showView(page, 'Overview');
-    await region(page, 'Recent entries').getByRole('button', { name: `All ${monthTitle(today)} entries` }).click();
+    await region(page, 'Recent entries').getByRole('link', { name: `All ${monthTitle(today)} entries` }).click();
     await expect(page).toHaveURL(new RegExp(`/budgets/${budgetId}/entries$`));
   });
 
@@ -217,37 +218,36 @@ test('a budget sums a month in PLN, reads it on the overview and lists its entri
     await expect(page).toHaveURL(new RegExp(`/budgets/${budgetId}/balance$`));
     await expect(page.getByRole('group', { name: 'Month', exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Expense', exact: true })).toHaveCount(0);
-    const settings = page.getByRole('button', { name: 'Budget settings' });
-    await expect(settings).toHaveAttribute('aria-pressed', 'false');
-    await settings.click();
+    await openBudgetSettings(page);
     await expect(page).toHaveURL(new RegExp(`/budgets/${budgetId}/settings$`));
-    await expect(settings).toHaveAttribute('aria-pressed', 'true');
-    for (const view of ['Overview', 'Entries', 'Balance', 'Stats'] as const) {
-      await expect(viewToggle(page, view)).not.toBeChecked();
+    await expect(budgetViews(page).getByRole('link')).toHaveCount(5);
+    for (const view of ['Overview', 'Entries', 'Balance', 'Fixed', 'Stats'] as const) {
+      await expect(viewToggle(page, view)).not.toHaveAttribute('aria-current', 'page');
     }
     await expect(region(page, 'Expense categories').getByRole('button', { name: 'Travel 1 entry' })).toBeVisible();
     await page.goto(`/budgets/${budgetId}/month`);
-    await expect(viewToggle(page, 'Entries')).toBeChecked();
+    await expect(viewToggle(page, 'Entries')).toHaveAttribute('aria-current', 'page');
   });
 
-  await test.step('on a phone the add button offers an expense or an income on Entries, and Stats has none', async () => {
+  await test.step('on a phone Entries offers Expense and Income as quick actions, and Stats has none', async () => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await openFabAction(page, 'Add income');
+    const quick = page.getByRole('group', { name: 'Quick actions', exact: true });
+    await expect(quick.getByRole('button')).toHaveText(['Expense', 'Income']);
+    await quick.getByRole('button', { name: 'Income', exact: true }).click();
     await expect(panel(page).getByText('New income', { exact: true })).toBeVisible();
     await closePanel(page);
     await showView(page, 'Stats');
-    await expect(page.getByRole('menu', { name: 'Add entry' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Income', exact: true })).toHaveCount(0);
     await page.setViewportSize({ width: 1280, height: 800 });
   });
 
   await test.step('the overview offers to start this month\'s balance, and then shows its net worth', async () => {
     await showView(page, 'Overview');
     const worth = region(page, 'Net worth');
-    await expect(worth).toContainText('—');
     await expect(worth).toContainText(`${monthTitle(today)} has no balance yet`);
+    await expect(figure(worth, monthTitle(today))).toHaveCount(0);
     await worth.getByRole('button', { name: `Start ${monthTitle(today)}` }).click();
-    await expect(worth).toContainText(`Net worth · ${monthTitle(today)}`);
-    await expect(worth).toContainText('0.00 PLN');
+    await expect(figure(worth, monthTitle(today))).toContainText('0.00 PLN');
     await expect(worth.getByRole('button')).toHaveCount(0);
   });
 

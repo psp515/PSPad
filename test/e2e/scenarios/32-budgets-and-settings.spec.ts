@@ -2,7 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { expect, test } from '../fixtures/accounts';
 import { anotherDevice } from '../helpers/api';
 import {
-  confirmIfAsked, createBudgetOn, entryRow, figure, lastDayOf, monthOf, pickOption, recordOn, region, showView, startBalanceOn,
+  confirmIfAsked, createBudgetOn, entryRow, figure, lastDayOf, monthOf, openBudgetSettings, pickOption, recordOn, region, showView,
+  startBalanceOn,
 } from '../helpers/budgets';
 import { isoMonth, monthButton, monthTitle, utcToday } from '../helpers/dates';
 import { goTo } from '../helpers/nav';
@@ -57,8 +58,8 @@ test('budget cards sum this month, settings edit categories, and an archived bud
     await archived.getByRole('link', { name: old }).click();
     await expect(page.getByRole('heading', { name: old, exact: true })).toBeVisible();
     const worth = region(page, 'Net worth');
-    await expect(worth).toContainText('—');
     await expect(worth).toContainText('No balance yet');
+    await expect(worth.getByRole('group')).toHaveCount(0);
     await expect(worth.getByRole('button')).toHaveCount(0);
     await page.getByRole('link', { name: 'Back to budgets' }).click();
     await expect(page.getByRole('heading', { name: 'Budgets', exact: true })).toBeVisible();
@@ -74,7 +75,7 @@ test('budget cards sum this month, settings edit categories, and an archived bud
   await test.step('settings list both kinds of categories with their use, and add, rename, merge and remove them', async () => {
     await goTo(page, 'Budgets');
     await page.getByRole('link', { name: personal, exact: true }).first().click();
-    await page.getByRole('button', { name: 'Budget settings' }).click();
+    await openBudgetSettings(page);
     await expect(expenses.getByRole('button', { name: 'Eating Out', exact: true })).toBeVisible();
     await expect(incomes.getByRole('button', { name: 'Freelance', exact: true })).toBeVisible();
     await expect(expenses.getByRole('button', { name: 'Food 2 entries' })).toBeVisible();
@@ -128,7 +129,7 @@ test('budget cards sum this month, settings edit categories, and an archived bud
   const renamed = `${personal} home`;
 
   await test.step('Rename in settings renames the budget', async () => {
-    await page.getByRole('button', { name: 'Budget settings' }).click();
+    await openBudgetSettings(page);
     await page.getByRole('button', { name: 'Rename', exact: true }).click();
     const name = panel(page).getByPlaceholder('Budget name');
     await expect(name).toHaveValue(personal);
@@ -177,7 +178,7 @@ test('budget cards sum this month, settings edit categories, and an archived bud
     await expect(page.getByRole('group', { name: renamed, exact: true })).toHaveCount(0);
     await page.getByRole('switch', { name: 'Show archived' }).click();
     await page.getByRole('group', { name: renamed, exact: true }).getByRole('link', { name: renamed }).click();
-    await page.getByRole('button', { name: 'Budget settings' }).click();
+    await openBudgetSettings(page);
     await page.getByRole('button', { name: 'Restore budget' }).click();
     await expect(page.getByText('This budget is archived. It is read-only.')).toHaveCount(0);
     await showView(page, 'Overview');
