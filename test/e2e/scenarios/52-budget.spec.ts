@@ -163,14 +163,15 @@ test('a budget reads as one hero, open category rows and side tiles, with Expens
     await expect(viewToggle(page, 'Overview')).toHaveText('Overview');
     const quick = page.getByRole('group', { name: 'Quick actions', exact: true });
     await expect(quick.getByRole('button')).toHaveText(['Expense', 'Income']);
+    await expect(page.getByRole('button', { name: 'More actions', exact: true })).toBeVisible();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+    await page.evaluate(() => window.scrollTo(0, 0));
     const hero = (await net.boundingBox())!;
     const pills = (await quick.boundingBox())!;
     expect(pills.y).toBeGreaterThan(hero.y + hero.height);
     expect(await background(quick.getByRole('button', { name: 'Expense', exact: true }))).toBe(await primary());
     await expect(page.getByRole('button', { name: 'Expense', exact: true })).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Add entry', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'More actions', exact: true })).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     const bar = (await bottomNav(page).boundingBox())!;
     expect(pills.y + pills.height).toBeLessThan(bar.y);
 
