@@ -146,3 +146,7 @@
         text-align: left;
     }
 }
+
+.pspad-settings .pspad-setting-group > .pspad-section-heading.mud-typography {
+    color: var(--mud-palette-text-secondary);
+}
