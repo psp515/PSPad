@@ -4,10 +4,18 @@
         @if (Href is null)
         {
             <MudText Class="pspad-panel-tile-title">@Title</MudText>
+            @if (Trail is not null)
+            {
+                <span class="pspad-panel-tile-trail">@Trail</span>
+            }
         }
         else
         {
             <MudLink Href="@Href" Underline="Underline.None" Class="pspad-panel-tile-title pspad-panel-tile-link">@Title</MudLink>
+            @if (Trail is not null)
+            {
+                <span class="pspad-panel-tile-trail">@Trail</span>
+            }
             <MudIcon Icon="@Icons.Material.Filled.ChevronRight" Size="Size.Small" Class="pspad-panel-tile-chevron" aria-hidden="true" />
         }
     </div>
@@ -22,6 +30,8 @@
     [Parameter] public string? Href { get; set; }
 
     [Parameter] public string Class { get; set; } = "";
+
+    [Parameter] public RenderFragment? Trail { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
 }

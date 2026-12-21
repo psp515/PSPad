@@ -1,12 +1,12 @@
 import { expect, test } from '../fixtures/accounts';
 import { createArea } from '../helpers/areas';
-import { addDays, isoWeek, monthTitle, shortDate, utcToday } from '../helpers/dates';
+import { addDays, isoWeek, shortDate, utcToday } from '../helpers/dates';
 import { createList, openList } from '../helpers/lists';
 import { signIn } from '../helpers/sign-in';
 import { addTask, closeTask, openTask, taskRow } from '../helpers/tasks';
 import { closePanel, propertyRow } from '../helpers/panels';
 import {
-  dayLabel, daySection, goToMyDay, openNewTaskFromFab, pickCalendarDay, pickWeekDay, setDueDate, setRepeating, swipeWeek, weekDay,
+  dayLabel, daySection, dayTitle, goToMyDay, openNewTaskFromFab, pickCalendarDay, pickWeekDay, setDueDate, setRepeating, swipeWeek, weekDay,
 } from '../helpers/today';
 
 test('an overdue task is marked overdue and the week strip moves the day', async ({ page, account }) => {
@@ -33,8 +33,8 @@ test('an overdue task is marked overdue and the week strip moves the day', async
     await expect(weekDay(page, today)).toHaveAttribute('aria-current', 'date');
     await expect(weekDay(page, today)).toHaveAttribute('aria-pressed', 'true');
     await expect(page.getByRole('button', { name: 'Today', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Pick a date' })).toBeVisible();
-    await expect(page.getByText(`Week ${isoWeek(today)} · ${monthTitle(today)}`, { exact: true })).toBeVisible();
+    await expect(dayTitle(page)).toBeVisible();
+    await expect(page.getByText(new RegExp(`^Today · Week ${isoWeek(today)} · \\d+ to do$`))).toBeVisible();
     await swipeWeek(page, 'left');
     await expect(dayLabel(page, shortDate(addDays(today, 7)))).toBeVisible();
     await expect(weekDay(page, today)).toHaveCount(0);
@@ -48,7 +48,7 @@ test('an overdue task is marked overdue and the week strip moves the day', async
   await expect(dayLabel(page, `Today · ${shortDate(today)}`)).toBeVisible();
 
   const inTwoDays = addDays(today, 2);
-  await page.getByRole('button', { name: 'Pick a date', exact: true }).click();
+  await dayTitle(page).click();
   await pickCalendarDay(page, inTwoDays);
   await expect(dayLabel(page, shortDate(inTwoDays))).toBeVisible();
   await expect(weekDay(page, inTwoDays)).toHaveAttribute('aria-pressed', 'true');

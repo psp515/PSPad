@@ -2,7 +2,20 @@
 @inject PageHeader Header
 @inject IStringLocalizer<SharedStrings> Shared
 
-@if (Title.Length > 0)
+@if (TitleHidden)
+{
+    <h1 class="pspad-sr-only d-none d-md-block">@Title</h1>
+    <div class="d-flex align-center mb-4 pspad-page-heading">
+        @Lead
+        <MudSpacer />
+        <div class="d-none d-md-flex align-center">
+            <SyncStamp Id="@_stampId" />
+            <SyncButton DescribedBy="@_stampId" />
+            @Actions
+        </div>
+    </div>
+}
+else if (Title.Length > 0)
 {
     <div class="d-none d-md-flex align-center mb-5 pspad-page-heading">
         @if (BackHref is not null)
@@ -44,6 +57,10 @@
     [Parameter] public string? IconLabel { get; set; }
 
     [Parameter] public RenderFragment? Actions { get; set; }
+
+    [Parameter] public bool TitleHidden { get; set; }
+
+    [Parameter] public RenderFragment? Lead { get; set; }
 
     readonly string _subtitleId = $"page-subtitle-{Guid.NewGuid():N}";
 

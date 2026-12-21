@@ -22,7 +22,7 @@ test('My Day adds money and inbox items in place and shows the home budget and g
 
   await test.step('with no budget the panel offers to create one and hides money actions', async () => {
     await goToMyDay(page);
-    await expect(quickActions(page).getByRole('button', { name: 'Task', exact: true })).toBeVisible();
+    await expect(quickActions(page).getByRole('button', { name: 'Add task', exact: true })).toBeVisible();
     await expect(quickActions(page).getByRole('button', { name: 'Expense', exact: true })).toHaveCount(0);
     await expect(dayTile(page, 'Budgets').getByRole('link', { name: 'Create a budget' })).toBeVisible();
   });

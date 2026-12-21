@@ -34,7 +34,11 @@
 @inject PointsQuery PointsQ
 @inject IStringLocalizer<PointsStrings> PointsT
 
-<PageHeading Title="@Shared["MyDay"]" />
+<PageHeading Title="@Shared["MyDay"]" TitleHidden="true">
+    <Lead>
+        <DayTitle Day="@_day" Today="@State.Today" ToDo="@ToDo" DayChanged="@GoToAsync" />
+    </Lead>
+</PageHeading>
 
 <div class="pspad-day-bar mb-4">
     <WeekStrip Day="@_day" Today="@State.Today" DayChanged="@GoToAsync" Busy="@_busy" />
@@ -77,19 +81,15 @@ else if (_day < State.Today)
 else
 {
     <div class="@DayClass">
+        <DayQuickActions TaskDay="@_day" BudgetId="@_homeBudget?.Id" />
+
         <div class="pspad-day-tabs" role="tablist">
-                <MudButton Class="pspad-day-tab-tasks-button" Variant="@(_tab == DayTab.Tasks ? Variant.Filled : Variant.Text)"
-                           Color="Color.Primary" Size="Size.Small" OnClick="@(() => _tab = DayTab.Tasks)"
-                           aria-selected="@(_tab == DayTab.Tasks ? "true" : "false")" role="tab">@T["Tasks"]</MudButton>
-                <MudButton Class="pspad-day-tab-schedule-button" Variant="@(_tab == DayTab.Schedule ? Variant.Filled : Variant.Text)"
-                           Color="Color.Primary" Size="Size.Small" OnClick="@(() => _tab = DayTab.Schedule)"
-                           aria-selected="@(_tab == DayTab.Schedule ? "true" : "false")" role="tab">@ScheduleTabText</MudButton>
-                @if (ShowsHabits)
-                {
-                    <MudButton Class="pspad-day-tab-habits-button" Variant="@(_tab == DayTab.Habits ? Variant.Filled : Variant.Text)"
-                               Color="Color.Primary" Size="Size.Small" OnClick="@(() => _tab = DayTab.Habits)"
-                               aria-selected="@(_tab == DayTab.Habits ? "true" : "false")" role="tab">@PointsT["Habits"]</MudButton>
-                }
+            @DayTabButton(DayTab.Tasks, T["Tasks"])
+            @DayTabButton(DayTab.Schedule, ScheduleTabText)
+            @if (ShowsHabits)
+            {
+                @DayTabButton(DayTab.Habits, PointsT["Habits"])
+            }
         </div>
 
         @if (ShowsHabits)
@@ -100,15 +100,6 @@ else
         }
 
         <div class="pspad-day-lists">
-            @if (ShowsHabits)
-            {
-                <div class="pspad-day-habits-card">
-                    <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" Pills="true" />
-                </div>
-            }
-
-            <DayQuickActions TaskDay="@_day" BudgetId="@_homeBudget?.Id" />
-
             @if (_plan.Overdue.Count > 0)
             {
                 <section class="pspad-day-overdue mb-4" aria-label="@T["Overdue"].Value">
@@ -165,8 +156,6 @@ else
                     </MudExpansionPanel>
                 </MudExpansionPanels>
             }
-
-            @DayTiles
         </div>
 
         <section class="pspad-day-schedule mb-4" aria-label="@T["Schedule"].Value">
@@ -179,19 +168,21 @@ else
                          ListNameOf="@(task => NameOf(task.ListId))"
                          OnToggle="@(toggled => ToggleAsync(toggled, _day))" OnOpen="@Open" OnAdd="@AddTaskAt" />
         </section>
+
+        <div class="pspad-day-side">
+            @DayTiles
+        </div>
     </div>
 }
-
-<MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" OnClick="@AddTask"
-        UserAttributes="@FabAttributes" />
 
 @code {
     bool ShowsHabits => _day == State.Today && _points?.Habits.Any(count => count.Habit.ShowOnMyDay) == true;
 
-    Dictionary<string, object> FabAttributes => new() { ["aria-label"] = TaskText["AddTask"].Value };
+    int ToDo => _plan.Overdue.Count + _plan.Scheduled.Count(entry => !IsDone(_byId[entry.TaskId], DayOf(entry))) + _plan.AnyTime.Count;
 
-    void AddTask() =>
-        Navigation.NavigateTo(TaskQuery.ForNewTask(Navigation.Uri, due: _day < State.Today ? State.Today : _day));
+    RenderFragment DayTabButton(DayTab tab, string label) =>
+        @<MudButton Class="@($"pspad-day-tab-button{(_tab == tab ? " pspad-day-tab-button-active" : "")}")" Variant="Variant.Text"
+                    Size="Size.Small" OnClick="@(() => _tab = tab)" aria-selected="@(_tab == tab ? "true" : "false")" role="tab">@label</MudButton>;
 
     void AddTaskAt(TimeOnly time) =>
         Navigation.NavigateTo(TaskQuery.ForNewTask(Navigation.Uri, due: _day, time: time));
@@ -298,6 +289,10 @@ else
     RenderFragment DayTiles =>
         @<div class="pspad-day-tiles">
             <BudgetMonthTile Budget="@_homeBudget" Entries="@_entries" Today="@State.Today" />
+            @if (ShowsHabits)
+            {
+                <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" Pills="true" />
+            }
             <GoalsDueTile Goals="@GoalsDueSoon.Pick(_goals)" Today="@State.Today" />
         </div>;
 

@@ -6,7 +6,7 @@ import { createBudget } from '../helpers/budgets';
 import { utcToday } from '../helpers/dates';
 import { createList } from '../helpers/lists';
 import { goTo } from '../helpers/nav';
-import { panel } from '../helpers/panels';
+import { closePanel, panel } from '../helpers/panels';
 import { bottomNav, phoneViewport, shellMenu } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 import { createTasksOn } from '../helpers/tasks';
@@ -136,7 +136,7 @@ for (const [label, viewport] of [['desktop', desktop], ['phone', phoneViewport]]
     await expect(quickActions(page).getByRole('button', { name: 'Add task', exact: true })).toHaveCount(1);
     await add.click();
     await expect(panel(page).getByText('New task', { exact: true })).toBeVisible();
-    await page.keyboard.press('Escape');
+    await closePanel(page);
 
     const pick = page.getByRole('button', { name: /^Pick a date/ });
     await expect(pick.first()).toBeVisible();

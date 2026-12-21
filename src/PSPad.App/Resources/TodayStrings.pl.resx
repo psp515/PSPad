@@ -66,8 +66,17 @@
   <data name="PickADate" xml:space="preserve">
     <value>Wybierz datę</value>
   </data>
-  <data name="WeekMeta" xml:space="preserve">
-    <value>Tydzień {0} · {1}</value>
+  <data name="WeekNumber" xml:space="preserve">
+    <value>Tydzień {0}</value>
+  </data>
+  <data name="ToDo.One" xml:space="preserve">
+    <value>{0} do zrobienia</value>
+  </data>
+  <data name="ToDo.Few" xml:space="preserve">
+    <value>{0} do zrobienia</value>
+  </data>
+  <data name="ToDo.Many" xml:space="preserve">
+    <value>{0} do zrobienia</value>
   </data>
   <data name="StepsDoneMovedTo" xml:space="preserve">
     <value>„{0}” przeniesione na: {1}</value>

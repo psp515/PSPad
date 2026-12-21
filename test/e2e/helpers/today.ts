@@ -23,8 +23,13 @@ export function daySection(page: Page, section: keyof typeof sections) {
   return page.getByRole('region', typeof name === 'string' ? { name, exact: true } : { name });
 }
 
+export function dayTitle(page: Page) {
+  return page.getByRole('button', { name: /^Pick a date\b/ });
+}
+
 export function dayLabel(page: Page, text: string | RegExp) {
-  return page.getByText(text, { exact: true });
+  const shown = typeof text === 'string' ? `${escapeRegExp(text)}$` : text.source.replace(/^\^/, '');
+  return page.getByRole('button', { name: new RegExp(`^Pick a date, ${shown}`) });
 }
 
 export function dayShown(page: Page, day: Date) {
@@ -153,7 +158,7 @@ export async function setRepeating(page: Page) {
 }
 
 export async function showDay(page: Page, day: Date) {
-  await page.getByRole('button', { name: 'Pick a date', exact: true }).click();
+  await dayTitle(page).click();
   await pickCalendarDay(page, day);
   await expect(dayShown(page, day)).toBeVisible();
 }

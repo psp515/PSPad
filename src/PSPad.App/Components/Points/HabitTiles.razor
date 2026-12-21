@@ -1,3 +1,4 @@
+@using PSPad.App.Components
 @using PSPad.App.State
 @using PSPad.App.State.Dispatch
 @using PSPad.App.State.Points
@@ -10,25 +11,24 @@
 
 @if (Pills)
 {
-    <MudPaper Outlined="true" Class="pa-3 mb-4 pspad-habit-card" role="region" aria-label="@T["Habits"].Value">
-        <div class="d-flex align-center gap-2 mb-2">
-            <MudText Typo="Typo.subtitle2" HtmlTag="h2">@T["Habits"]</MudText>
+    <PanelTile Title="@T["Habits"].Value" Icon="@Icons.Material.Outlined.EventRepeat" Href="/habits" Class="pspad-day-habits-tile">
+        <Trail>
             <MudText Typo="Typo.body2" Color="@ResultColor" Class="pspad-habit-today">@T["TodayChip", PointsText.Signed(TodayResult)]</MudText>
-            <MudSpacer />
-            <MudLink Href="/habits" Typo="Typo.body2" Underline="Underline.None">@T["AllHabits"] ›</MudLink>
-        </div>
-        <div class="d-flex flex-wrap gap-2">
-            @foreach (var count in Shown)
-            {
-                <MudButton @key="count.Habit.Id" Variant="Variant.Text" Size="Size.Small" Class="pspad-habit-pill"
-                           OnClick="@(() => TickAsync(count.Habit))" aria-label="@T["TickHabitNamed", count.Habit.Name].Value">
-                    <span>@count.Habit.Name</span>
-                    <MudText Typo="Typo.body2" Inline="true" Color="@ColorOf(count.Habit)" Class="mx-1">@PointsText.Signed(count.Habit.Points)</MudText>
-                    <span class="pspad-muted">@count.Today×</span>
-                </MudButton>
-            }
-        </div>
-    </MudPaper>
+        </Trail>
+        <ChildContent>
+            <div class="d-flex flex-wrap gap-2">
+                @foreach (var count in Shown)
+                {
+                    <MudButton @key="count.Habit.Id" Variant="Variant.Text" Size="Size.Small" Class="pspad-habit-pill"
+                               OnClick="@(() => TickAsync(count.Habit))" aria-label="@T["TickHabitNamed", count.Habit.Name].Value">
+                        <span>@count.Habit.Name</span>
+                        <MudText Typo="Typo.body2" Inline="true" Color="@ColorOf(count.Habit)" Class="mx-1">@PointsText.Signed(count.Habit.Points)</MudText>
+                        <span class="pspad-muted">@count.Today×</span>
+                    </MudButton>
+                }
+            </div>
+        </ChildContent>
+    </PanelTile>
 }
 else
 {
