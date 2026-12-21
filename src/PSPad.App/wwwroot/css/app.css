@@ -318,6 +318,15 @@ button.pspad-heatmap-cell:focus-visible {
 
 .pspad-top-bar.mud-appbar .mud-toolbar-appbar:has(.pspad-top-back) {
     padding-left: 4px;
+    gap: 6px;
+}
+
+.pspad-top-bar.mud-appbar .mud-toolbar-appbar:has(.pspad-top-back) .pspad-page-icon {
+    display: none;
+}
+
+.pspad-top-bar.mud-appbar .pspad-top-title {
+    flex: 1 1 auto;
 }
 
 .pspad-top-bar ~ .mud-main-content {
@@ -793,6 +802,14 @@ button.pspad-heatmap-cell:focus-visible {
 
 .pspad-muted {
     color: var(--mud-palette-text-secondary) !important;
+}
+
+.pspad-avatar.mud-avatar {
+    color: #FFFFFF;
+}
+
+.pspad-qr-code.mud-paper {
+    background: #FFFFFF;
 }
 
 .pspad-row {

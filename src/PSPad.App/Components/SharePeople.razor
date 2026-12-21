@@ -17,7 +17,7 @@
             {
                 <MudListItem T="string" @key="member.UserId" Class="pspad-share-member">
                     <div class="d-flex align-center gap-3">
-                        <MudAvatar Size="Size.Small" Style="@($"background:{AvatarColor.For(member.UserId)};color:#fff")">
+                        <MudAvatar Size="Size.Small" Class="pspad-avatar" Style="@($"background:{AvatarColor.For(member.UserId)}")">
                             @AvatarColor.InitialsOf(member.DisplayName)
                         </MudAvatar>
                         <div class="flex-grow-1">

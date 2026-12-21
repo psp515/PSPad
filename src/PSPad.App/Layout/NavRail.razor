@@ -10,7 +10,7 @@
 <nav class="pspad-rail" aria-label="@T["MainNavigation"].Value">
     <MudTooltip Text="@Identity" Placement="Placement.Right">
         <MudIconButton Class="pspad-avatar-button pspad-rail-avatar" OnClick="@OnAvatar" aria-label="@S["Account"].Value">
-            <MudAvatar Style="@($"background:{AvatarColor.For(UserId)};color:#FFFFFF")" Size="Size.Medium">
+            <MudAvatar Class="pspad-avatar" Style="@($"background:{AvatarColor.For(UserId)}")" Size="Size.Medium">
                 @AvatarColor.InitialOf(Identity)
             </MudAvatar>
         </MudIconButton>

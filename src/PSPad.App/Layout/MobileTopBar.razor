@@ -28,7 +28,7 @@
     <SyncButton WithStamp="true" />
     @Header.Overflow
     <MudIconButton Class="pspad-avatar-button" OnClick="@OnAvatar" aria-label="@S["Account"].Value">
-        <MudAvatar Style="@($"width:36px;height:36px;background:{AvatarColor.For(UserId)};color:#FFFFFF")">
+        <MudAvatar Class="pspad-avatar" Style="@($"width:36px;height:36px;background:{AvatarColor.For(UserId)}")">
             @AvatarColor.InitialOf(DisplayName.Length > 0 ? DisplayName : Email)
         </MudAvatar>
     </MudIconButton>
