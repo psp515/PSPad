@@ -264,12 +264,16 @@ Settings at the bottom; the active one is filled with the accent.
 
 **Floating bottom bar (phone).** Appbar ground, 1px line, radius 34px,
 five slots (Inbox, Areas, My Day, Budgets, Portfolio). The active side slot
-is a 56px filled accent pill; My Day is a raised 58px circle with a 4px
-ring in the ground colour, accent-filled on My Day.
+is a 56px filled accent pill centred in its slot; My Day is a raised 46px
+circle with a 4px ring in the ground colour, rising 16px above the bar,
+accent-filled on My Day, with its label fully visible under the ring and
+at least 8px between the ring and a neighbouring active pill.
 
-**Buttons.** Primary filled in the accent with contrast text, pill shape;
-outlined pill for the secondary action (Expense beside Income); text
-buttons for inline actions.
+**Buttons.** Sentence case everywhere (`Typography.Button.TextTransform =
+"none"` in the theme; no per-class overrides), verb first. Primary filled
+in the accent with contrast text, pill shape; outlined pill for the
+secondary action (Expense beside Income); text buttons for inline actions.
+At most one filled pill per screen.
 
 **Quick actions (My Day).** Task ("Add task"), Expense, Income, Inbox. On a
 phone one Raised tile of four columns, each a 44px Tint circle with the
@@ -277,17 +281,55 @@ accent icon over a 12.5px label; from 600px 48px Raised pills with a 32px
 Tint circle and the label, wrapping to two rows in a narrow column. They
 replace My Day's floating add button.
 
-**Underline tabs.** My Day below 1280px: Tasks, Schedule · N, Habits; the
-active tab is Ink at weight 600 over a 3px accent underline.
+**View tabs** (`ViewTabs`). Every page with views uses underline tabs
+(My Day below 1280px, a budget, Portfolio, Statistics): `role="tablist"`,
+text only, inactive Ink Muted 500, active Ink 600 over a 3px accent
+underline, an optional " · N" count, an optional trail on the right of the
+row (filter chips). Buttons, or links when each view is a route. The
+segmented `MudToggleGroup` is not used for views.
 
-**Segmented tabs.** Pill track with the active segment tinted (budget
-Overview / Entries / Balance / Fixed / Stats).
+**Filter chip** (`FilterChip`). Ranges and filters (30 days / 90 days /
+Year; 3M / 1Y / All; account chips): 28px pill, 12.5px, Line Strong
+outline; selected is the Tint ground with Ink text; `aria-pressed`.
 
-**Page header.** 12px icon tile (Tint ground, accent icon), title, muted
-subtitle, "Updated …" with a refresh button on the right.
+**Page header** (`PageHeading`). Back arrow only on child pages; a 40px
+Tint icon tile (radius 12px) with the accent icon; title 20px/600 matching
+the navigation label; 12.5px muted subline; on the right, in order: page
+actions, the sync stamp and refresh, an optional `⋮` overflow.
 
-**Panel tile.** Flat Raised tile with a Line border, a 30px Tint icon tile,
-and a title link with a chevron (budget month, habits, goals on My Day).
+**Panel tile** (`PanelTile`). Every non-list surface: flat Raised tile with
+a Line border, a 30px Tint icon tile, an `h2` title (14px/600, Ink), an
+optional trail (count, chips, legend, `⋮`) and a chevron when it links.
+
+**Figures** (`Figure`, `FigureStrip`). Label 12px muted above, value in
+Ink with tabular numerals (hero 32px/700, strip 24px/600, row 14px/500),
+optional 12px meta. Colour only for state (success/error), never the
+accent. A figure strip is one Raised tile split into cells by 1px Lines:
+one row across from 960px, 2×2 below.
+
+**Setting rows** (`SettingGroup`, `SettingRow`). Titled groups (section
+heading) of open rows: label 14.5px over a 12.5px muted hint, the control
+on the right, min-height 56px, a Line between rows; a danger row has its
+label in Overdue Red.
+
+**Empty state** (`EmptyState`). No box, no dashed border: centred,
+max-width 480px, a 48px Tint icon tile, a 20px/600 title, one muted
+sentence, the primary pill and at most one outlined pill, then optional
+body rows. Inside a tile (`Inline`) it is one muted sentence and an
+optional text link; a chart with too little data shows that sentence, not
+empty axes.
+
+**Charts** (`ChartTheme`). One helper builds MudChart options and palettes
+from the theme: single series in the accent; a comparison series in Ink
+Muted; diverging success above zero and error below; categorical (six,
+then "Other" in Ink Muted) accent, Info Blue, success green, purple
+(#6A4FB3 / #B39DDB), teal (#00796B / #4DB6AC), Warning Orange, skipping
+any within 20° of the accent's hue (pink and brown fill in), each 3:1 on
+Raised. Horizontal gridlines only in Line; axis labels 11px Ink Muted; no
+legend under the plot — a `ChartLegend` of 8px swatches sits in the tile
+head when there are two or more series. Custom SVG charts read
+`--pspad-chart-1..6`, `--pspad-chart-series`, `--pspad-chart-comparison`,
+`--pspad-chart-positive`, `--pspad-chart-negative`, `--pspad-chart-other`.
 
 **Week strip.** One row of seven days. Phone: day circles, today ringed in
 the accent, the picked day filled. From 960px: in the header row beside the date title, 44×52px tiles

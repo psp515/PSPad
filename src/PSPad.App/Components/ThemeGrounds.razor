@@ -13,7 +13,7 @@
         get
         {
             var neutrals = PSPadTheme.NeutralsOf(Theme, Dark);
-            return $":root{{--pspad-raised:{Hex(neutrals.Raised)};--pspad-message-ground:{Hex(neutrals.MessageGround)}}}";
+            return $":root{{--pspad-raised:{Hex(neutrals.Raised)};--pspad-message-ground:{Hex(neutrals.MessageGround)};{ChartTheme.CssVariables(Theme, Dark)}}}";
         }
     }
 

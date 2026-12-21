@@ -106,6 +106,10 @@ public static class PSPadTheme
                 TextSecondary = dark.TextSecondary,
                 ActionDefault = dark.TextSecondary
             },
+            Typography = new Typography
+            {
+                Button = new ButtonTypography { TextTransform = "none" }
+            },
             LayoutProperties = new LayoutProperties
             {
                 DefaultBorderRadius = "12px",

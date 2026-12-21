@@ -238,7 +238,6 @@ button.pspad-heatmap-cell:focus-visible {
     height: 56px;
     padding: 0;
     border-radius: 28px;
-    text-transform: none;
     color: var(--mud-palette-text-secondary);
 }
 
@@ -273,10 +272,9 @@ button.pspad-heatmap-cell:focus-visible {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-end;
-    gap: 4px;
+    justify-content: flex-start;
+    gap: 7px;
     height: 100%;
-    padding-bottom: 8px;
     box-sizing: border-box;
     color: var(--mud-palette-text-secondary);
 }
@@ -286,9 +284,13 @@ button.pspad-heatmap-cell:focus-visible {
 }
 
 .pspad-tab-myday .pspad-myday-fab {
-    width: 58px;
-    height: 58px;
-    margin-top: -30px;
+    flex: none;
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+    padding: 0;
+    margin-top: -17px;
     box-shadow: 0 0 0 4px var(--mud-palette-background), var(--mud-elevation-6);
     background-color: var(--pspad-raised);
     color: var(--mud-palette-primary);
@@ -391,7 +393,6 @@ button.pspad-heatmap-cell:focus-visible {
     flex: none;
     font-size: 13px;
     font-weight: 600;
-    text-transform: none;
     color: color-mix(in srgb, var(--pspad-belt-tone) 60%, var(--mud-palette-text-primary));
 }
 
@@ -495,7 +496,6 @@ button.pspad-heatmap-cell:focus-visible {
     min-width: 0;
     padding: 0 4px;
     margin-left: 2px;
-    text-transform: none;
     font-weight: 500;
 }
 
@@ -734,28 +734,6 @@ button.pspad-heatmap-cell:focus-visible {
     filter: brightness(1.08);
 }
 
-.pspad-empty-state {
-    border-style: dashed !important;
-    border-width: 2px !important;
-    border-color: var(--pspad-line-strong) !important;
-}
-
-.pspad-empty-icon {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background-color: var(--pspad-tint);
-}
-
-.pspad-empty-state-clickable {
-    cursor: pointer;
-}
-
-.pspad-empty-state-clickable:hover,
-.pspad-empty-state-clickable:focus-visible {
-    border-color: var(--mud-palette-primary) !important;
-}
-
 .pspad-property-activator {
     text-transform: none !important;
     font-weight: 400 !important;
@@ -806,7 +784,7 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-reminder-note { padding: 0 38px 4px 192px; }
 .pspad-reminder-device-off { padding: 0 38px 4px 192px; }
 .pspad-reminder-quick { display: flex !important; }
-.pspad-reminder-quick .mud-toggle-item { flex: 1 1 auto; min-width: 0; text-transform: none; white-space: nowrap; padding-inline: 4px; }
+.pspad-reminder-quick .mud-toggle-item { flex: 1 1 auto; min-width: 0;white-space: nowrap; padding-inline: 4px; }
 .pspad-reminder-off-line { min-height: 40px; }
 /* The clock's own input is never shown; the Schedule adornment on each time field opens it. MudTimePicker puts Class on its toolbar too, so the rules match the wrapper only. */
 .mud-picker.pspad-time-clock { display: contents; }
@@ -1245,36 +1223,7 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-schedule-nextday { margin-left: 4px; font-weight: 400; }
 
 .pspad-day-tabs {
-    display: flex;
-    gap: 4px;
     margin-bottom: 16px;
-    border-bottom: 1px solid var(--pspad-line);
-}
-
-.pspad-day-tabs .pspad-day-tab-button.mud-button-root {
-    position: relative;
-    flex: 1;
-    min-height: 44px;
-    border-radius: 0;
-    text-transform: none;
-    font-weight: 500;
-    color: var(--mud-palette-text-secondary);
-}
-
-.pspad-day-tabs .pspad-day-tab-button-active.mud-button-root {
-    font-weight: 600;
-    color: var(--mud-palette-text-primary);
-}
-
-.pspad-day-tab-button-active::after {
-    content: "";
-    position: absolute;
-    left: 12px;
-    right: 12px;
-    bottom: -1px;
-    height: 3px;
-    border-radius: 3px 3px 0 0;
-    background-color: var(--mud-palette-primary);
 }
 
 .pspad-timeline.mud-paper-outlined {
@@ -1561,7 +1510,6 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-habit-tiles .pspad-habit-tile.mud-button-root {
     justify-content: flex-start;
     text-align: left;
-    text-transform: none;
     min-height: 64px;
     padding: 10px 12px;
     border: 1px solid var(--pspad-line);
@@ -1578,7 +1526,6 @@ button.pspad-heatmap-cell:focus-visible {
 }
 
 .pspad-habit-pill.mud-button-root {
-    text-transform: none;
     border: 1px solid var(--pspad-line);
     border-radius: 999px;
     background-color: var(--pspad-raised);
@@ -1617,7 +1564,7 @@ button.pspad-heatmap-cell:focus-visible {
     .pspad-day-schedule { grid-area: schedule; }
     .pspad-day-side { grid-area: side; }
     .pspad-day-side .pspad-day-tiles { grid-template-columns: minmax(0, 1fr); }
-    .pspad-day-tabs { display: none; }
+    .pspad-view-tabs.pspad-day-tabs { display: none; }
 
     .pspad-timeline.mud-paper-outlined {
         --pspad-timeline-offset: 346px;
@@ -1721,7 +1668,6 @@ button.pspad-heatmap-cell:focus-visible {
     min-width: 0;
     padding: 2px 1px;
     border-radius: 12px;
-    text-transform: none;
 }
 .pspad-week-day .mud-button-label { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .pspad-week-initial { font-size: 0.75rem; line-height: 1.2; color: var(--mud-palette-text-secondary); }
@@ -1778,7 +1724,6 @@ button.pspad-heatmap-cell:focus-visible {
     min-width: 0;
     padding: 0 4px;
     margin-left: -4px;
-    text-transform: none;
     font-size: 1.25rem;
     font-weight: 600;
     line-height: 1.3;
@@ -1824,7 +1769,6 @@ button.pspad-heatmap-cell:focus-visible {
     border-radius: 22px;
     font-size: 14px;
     font-weight: 400;
-    text-transform: none;
     letter-spacing: normal;
     color: var(--mud-palette-text-secondary);
 }
@@ -1992,7 +1936,6 @@ button.pspad-heatmap-cell:focus-visible {
 
 .pspad-show-all.mud-button-root {
     font-size: 12.5px;
-    text-transform: none;
 }
 
 .pspad-section-heading.mud-typography {
@@ -2031,6 +1974,11 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-page-heading {
     min-height: 48px;
     gap: 14px;
+}
+
+.pspad-page-heading-trail {
+    gap: 8px;
+    flex: none;
 }
 
 .pspad-page-title.mud-typography {
@@ -2139,7 +2087,6 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-budget-views .mud-toggle-item {
     flex: 1 1 0;
     min-width: 0;
-    text-transform: none;
 }
 
 .pspad-month-strip {
@@ -3064,7 +3011,6 @@ button.pspad-heatmap-cell:focus-visible {
     min-width: 0;
     padding: 2px;
     border-radius: 12px;
-    text-transform: none;
     color: var(--mud-palette-text-primary);
 }
 
@@ -3213,3 +3159,390 @@ button.pspad-heatmap-cell:focus-visible {
     outline-offset: 2px;
 }
 .pspad-rail-divider.mud-divider { width: 32px; margin: 8px 0; flex-grow: 0; }
+
+.pspad-panel-tile-heading .pspad-panel-tile-link {
+    color: inherit;
+}
+
+.pspad-view-tabs {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border-bottom: 1px solid var(--pspad-line);
+    min-width: 0;
+}
+
+.pspad-view-tabs-list {
+    display: flex;
+    gap: 4px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.pspad-view-tabs-stretch .pspad-view-tabs-list {
+    flex: 1;
+}
+
+.pspad-view-tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--mud-palette-text-secondary);
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.pspad-view-tabs-stretch .pspad-view-tab {
+    flex: 1;
+}
+
+.pspad-view-tab:hover {
+    background-color: var(--pspad-hover);
+}
+
+.pspad-view-tab:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
+}
+
+.pspad-view-tab-active {
+    font-weight: 600;
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-view-tab-active::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background-color: var(--mud-palette-primary);
+}
+
+.pspad-view-tab-count {
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+}
+
+.pspad-view-tabs-trail {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+    padding-bottom: 6px;
+    min-width: 0;
+}
+
+.pspad-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 12px;
+    border: 1px solid var(--pspad-line-strong);
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    color: var(--mud-palette-text-secondary);
+    cursor: pointer;
+}
+
+.pspad-filter-chip:hover {
+    background-color: var(--pspad-hover);
+}
+
+.pspad-filter-chip:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.pspad-filter-chip-selected,
+.pspad-filter-chip-selected:hover {
+    border-color: transparent;
+    background-color: var(--pspad-tint);
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-filter-chip:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.pspad-figure {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.pspad-figure-label {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-figure-value {
+    font-variant-numeric: tabular-nums;
+    color: var(--mud-palette-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.pspad-figure-hero .pspad-figure-value {
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1.15;
+}
+
+.pspad-figure-strip .pspad-figure-value {
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.pspad-figure-row .pspad-figure-value {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.4;
+}
+
+.pspad-figure-positive .pspad-figure-value {
+    color: var(--mud-palette-success);
+}
+
+.pspad-figure-negative .pspad-figure-value {
+    color: var(--mud-palette-error);
+}
+
+.pspad-figure-meta {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-figure-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--pspad-line);
+    border-radius: 12px;
+    background-color: var(--pspad-raised);
+    overflow: hidden;
+}
+
+.pspad-figure-strip > .pspad-figure {
+    padding: 14px 16px;
+}
+
+.pspad-figure-strip > .pspad-figure:nth-child(even) {
+    border-left: 1px solid var(--pspad-line);
+}
+
+.pspad-figure-strip > .pspad-figure:nth-child(n+3) {
+    border-top: 1px solid var(--pspad-line);
+}
+
+.pspad-figure-strip > .pspad-figure:last-child:nth-child(odd) {
+    grid-column: span 2;
+}
+
+@media (min-width: 960px) {
+    .pspad-figure-strip {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+    }
+
+    .pspad-figure-strip > .pspad-figure:nth-child(n) {
+        border-top: 0;
+        border-left: 1px solid var(--pspad-line);
+    }
+
+    .pspad-figure-strip > .pspad-figure:first-child {
+        border-left: 0;
+    }
+
+    .pspad-figure-strip > .pspad-figure:last-child:nth-child(odd) {
+        grid-column: auto;
+    }
+}
+
+.pspad-setting-group + .pspad-setting-group {
+    margin-top: 18px;
+}
+
+.pspad-setting-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 2px;
+}
+
+.pspad-setting-row + .pspad-setting-row {
+    border-top: 1px solid var(--pspad-line);
+}
+
+.pspad-setting-row-lead {
+    flex: none;
+    display: flex;
+    align-items: center;
+}
+
+.pspad-setting-row-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.pspad-setting-row-label {
+    font-size: 14.5px;
+    line-height: 1.35;
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-setting-row-hint {
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-setting-row-danger .pspad-setting-row-label {
+    color: var(--mud-palette-error);
+}
+
+.pspad-setting-row-control {
+    flex: 0 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    min-width: 0;
+}
+
+@media (max-width: 599.98px) {
+    .pspad-setting-row {
+        flex-wrap: wrap;
+    }
+
+    .pspad-setting-row-control {
+        flex: 1 1 100%;
+        justify-content: flex-start;
+    }
+}
+
+.pspad-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    max-width: 480px;
+    margin: 48px auto;
+    text-align: center;
+}
+
+.pspad-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 8px;
+    border-radius: 12px;
+    background-color: var(--pspad-tint);
+}
+
+.pspad-empty-state .pspad-empty-title.mud-typography {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.pspad-empty-state .pspad-empty-message.mud-typography {
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.pspad-empty-actions .mud-button-root {
+    border-radius: 999px;
+}
+
+.pspad-empty-body {
+    align-self: stretch;
+    margin-top: 24px;
+    text-align: left;
+}
+
+@media (max-width: 599.98px) {
+    .pspad-empty-state {
+        margin: 24px auto;
+    }
+
+    .pspad-empty-actions {
+        flex-direction: column;
+        align-self: stretch;
+    }
+}
+
+.pspad-empty-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+    padding: 4px 0;
+}
+
+.pspad-chart-legend {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 12px;
+    font-size: 12px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-chart-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pspad-chart-legend-swatch {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    flex: none;
+}
+
+.mud-charts-gridlines-yaxis path,
+.mud-charts-gridlines-xaxis-lines path {
+    stroke: var(--pspad-line);
+}
+
+.mud-charts-yaxis,
+.mud-charts-xaxis {
+    fill: var(--mud-palette-text-secondary);
+    font-size: 11px;
+}

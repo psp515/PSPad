@@ -132,6 +132,12 @@ public class PSPadThemeTests
     }
 
     [Fact]
+    public void ButtonLabelsKeepTheirSentenceCase() =>
+        Assert.All(
+            PSPadTheme.Presets.Select(PSPadTheme.For).Append(PSPadTheme.ForCustom("#1565c0")),
+            theme => Assert.Equal("none", theme.Typography.Button.TextTransform));
+
+    [Fact]
     public void AmberIsTheFirstPreset() => Assert.Equal(Accent.Amber, PSPadTheme.Presets[0]);
 
     [Fact]

@@ -28,7 +28,8 @@ test('captured items are organised into a task or discarded', async ({ page, acc
   await goToInbox(page);
 
   await test.step('an empty inbox offers to capture, and a blank capture adds nothing', async () => {
-    await page.getByRole('button', { name: 'Capture' }).filter({ hasText: 'Nothing captured.' }).click();
+    await expect(page.getByText('Nothing captured.')).toBeVisible();
+    await page.getByRole('main').getByRole('button', { name: 'Capture', exact: true }).filter({ hasText: 'Capture' }).click();
     await expect(panel(page).getByText('Capture', { exact: true })).toBeVisible();
     await expect(panel(page).getByRole('button', { name: 'Add', exact: true })).toBeDisabled();
     await expect(panel(page).getByRole('button', { name: 'Discard' })).toHaveCount(0);

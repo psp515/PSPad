@@ -25,7 +25,7 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
 
   await test.step('with no goals the empty state opens a new goal that waits for a name and keeps a due date picked first', async () => {
     await expect(page.getByText('No goals yet.')).toBeVisible();
-    await page.getByText('No goals yet.').click();
+    await page.getByRole('main').getByRole('button', { name: 'Add goal', exact: true }).filter({ hasText: 'Add goal' }).click();
     await expect(panel(page).getByText('New goal', { exact: true })).toBeVisible();
     await expect(panel(page).getByRole('button', { name: 'Add goal' })).toBeDisabled();
     await expect(panel(page).getByRole('button', { name: 'Delete goal' })).toHaveCount(0);

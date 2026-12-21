@@ -86,14 +86,8 @@ else
     <div class="@DayClass">
         <DayQuickActions TaskDay="@_day" BudgetId="@_homeBudget?.Id" />
 
-        <div class="pspad-day-tabs" role="tablist">
-            @DayTabButton(DayTab.Tasks, T["Tasks"])
-            @DayTabButton(DayTab.Schedule, ScheduleTabText)
-            @if (ShowsHabits)
-            {
-                @DayTabButton(DayTab.Habits, PointsT["Habits"])
-            }
-        </div>
+        <ViewTabs Class="pspad-day-tabs" Stretch="true" Items="@DayTabs" Selected="@_tab.ToString()"
+                  SelectedChanged="@(value => _tab = Enum.Parse<DayTab>(value))" />
 
         @if (ShowsHabits)
         {
@@ -183,9 +177,12 @@ else
 
     int ToDo => _plan.Overdue.Count + PendingScheduled + _plan.AnyTime.Count;
 
-    RenderFragment DayTabButton(DayTab tab, string label) =>
-        @<MudButton Class="@($"pspad-day-tab-button{(_tab == tab ? " pspad-day-tab-button-active" : "")}")" Variant="Variant.Text"
-                    Size="Size.Small" OnClick="@(() => _tab = tab)" aria-selected="@(_tab == tab ? "true" : "false")" role="tab">@label</MudButton>;
+    IReadOnlyList<ViewTab> DayTabs =>
+    [
+        new(nameof(DayTab.Tasks), T["Tasks"]),
+        new(nameof(DayTab.Schedule), ScheduleTabText),
+        .. ShowsHabits ? [new ViewTab(nameof(DayTab.Habits), PointsT["Habits"])] : Array.Empty<ViewTab>()
+    ];
 
     void AddTaskAt(TimeOnly time) =>
         Navigation.NavigateTo(TaskQuery.ForNewTask(Navigation.Uri, due: _day, time: time));

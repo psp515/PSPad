@@ -53,7 +53,7 @@ test('Areas opens the remembered area, and on a phone every area is a chip', asy
     }
     await page.goto('/areas');
     await expect(page.getByText('No areas yet.')).toBeVisible();
-    await page.getByText('No areas yet.').click();
+    await page.getByRole('main').getByRole('button', { name: 'New area', exact: true }).filter({ hasText: 'New area' }).click();
     await expect(panel(page).getByText('New area', { exact: true })).toBeVisible();
     await panel(page).getByPlaceholder('Area name').fill(garden);
     await panel(page).getByRole('button', { name: 'Add area' }).click();

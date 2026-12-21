@@ -3,7 +3,7 @@
         <span class="pspad-panel-tile-icon" aria-hidden="true"><MudIcon Icon="@Icon" Size="Size.Small" Color="Color.Primary" /></span>
         @if (Href is null)
         {
-            <MudText Class="pspad-panel-tile-title">@Title</MudText>
+            <MudText HtmlTag="h2" Class="pspad-panel-tile-title">@Title</MudText>
             @if (Trail is not null)
             {
                 <span class="pspad-panel-tile-trail">@Trail</span>
@@ -11,7 +11,9 @@
         }
         else
         {
-            <MudLink Href="@Href" Underline="Underline.None" Class="pspad-panel-tile-title pspad-panel-tile-link">@Title</MudLink>
+            <MudText HtmlTag="h2" Class="pspad-panel-tile-title pspad-panel-tile-heading">
+                <MudLink Href="@Href" Underline="Underline.None" Color="Color.Inherit" Class="pspad-panel-tile-link">@Title</MudLink>
+            </MudText>
             @if (Trail is not null)
             {
                 <span class="pspad-panel-tile-trail">@Trail</span>
