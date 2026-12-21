@@ -147,7 +147,7 @@ test('a budget reads as one hero, open category rows and side tiles, with Expens
     await expect(byMonth.getByRole('heading', { name: 'Income vs expenses by month', level: 2 })).toBeVisible();
     await expect(byMonth).toContainText('Income');
     const firstBar = await byMonth.evaluate((tile) => {
-      const mark = [...tile.querySelectorAll('svg:not(.mud-icon-root) [fill]')]
+      const mark = [...tile.querySelectorAll('svg [fill]')]
         .filter((element) => element.getAttribute('fill') !== 'none')
         .map((element) => getComputedStyle(element).fill)
         .find((fill) => fill !== 'none' && !fill.startsWith('rgba(0, 0, 0, 0)'));

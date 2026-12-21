@@ -34,7 +34,7 @@ async function paletteColor(page: Page, name: string) {
 
 async function chartPaint(page: Page, tile: Locator) {
   const paints = await tile.evaluate((element) => {
-    return [...element.querySelectorAll('svg:not(.mud-icon-root) [fill], svg:not(.mud-icon-root) [stroke]')]
+    return [...element.querySelectorAll('svg [fill], svg [stroke]')]
       .flatMap((shape) => [shape.getAttribute('fill'), shape.getAttribute('stroke')])
       .filter((paint): paint is string => !!paint && paint !== 'none' && paint !== 'transparent' && !paint.startsWith('url('));
   });
