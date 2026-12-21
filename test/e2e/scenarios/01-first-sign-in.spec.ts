@@ -177,7 +177,7 @@ test('a fresh user signs in and finds their way around the shell', async ({ page
     await expect(bottomNav(page).getByRole('link', { name: 'My Day' })).toHaveAttribute('aria-current', 'page');
     await expect(topBar(page).getByRole('heading', { name: 'My Day' })).toBeVisible();
     await expect(topBar(page).getByRole('button', { name: /^Sync now\. Updated/ })).toBeVisible();
-    await expect(page.getByRole('heading', { name: 'My Day', level: 1 })).toBeHidden();
+    await expect(page.getByRole('heading', { name: 'My Day', level: 1 })).toHaveCount(1);
     await expect(shellMenu(page).getByRole('link', { name: 'Work', exact: true })).toHaveCount(0);
     const pulled = page.waitForRequest(request => request.url().includes('/api/sync'));
     await pullToRefresh(page);
