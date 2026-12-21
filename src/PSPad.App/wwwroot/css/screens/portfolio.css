@@ -1,0 +1,480 @@
+.pspad-portfolio-page {
+    width: 100%;
+}
+
+a.pspad-filter-chip {
+    text-decoration: none;
+}
+
+.pspad-portfolio-empty {
+    margin-top: 12vh;
+}
+
+.pspad-portfolio-previews {
+    display: flex;
+    flex-direction: column;
+}
+
+.pspad-portfolio-preview {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+}
+
+.pspad-portfolio-preview + .pspad-portfolio-preview::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 42px;
+    right: 0;
+    border-top: 1px solid var(--pspad-line);
+}
+
+.pspad-portfolio-preview-icon {
+    margin-left: -42px;
+}
+
+.pspad-portfolio-preview-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background-color: var(--pspad-tint);
+}
+
+.pspad-portfolio-preview-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.pspad-portfolio-preview-title {
+    font-size: 14px;
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-portfolio-preview-hint {
+    font-size: 12px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-portfolio-summary {
+    margin-bottom: 20px;
+}
+
+.pspad-portfolio-views {
+    margin-bottom: 20px;
+}
+
+.pspad-portfolio-views .pspad-view-tabs-trail {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.pspad-portfolio-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+}
+
+@media (min-width: 1280px) {
+    .pspad-portfolio-grid {
+        grid-template-columns: minmax(0, 1fr) 320px;
+        align-items: start;
+    }
+}
+
+.pspad-portfolio-main,
+.pspad-portfolio-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 0;
+}
+
+.pspad-value-chart .pspad-panel-tile-trail {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.pspad-value-chart-modes {
+    margin-bottom: 8px;
+}
+
+.pspad-value-chart-plot {
+    display: flex;
+    flex-direction: column;
+    height: 200px;
+}
+
+.pspad-value-chart-plot > .mud-chart {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.pspad-value-chart-plot-full {
+    height: calc(100vh - 200px);
+    min-height: 260px;
+}
+
+@media (max-width: 599.98px) {
+    .pspad-value-chart-plot {
+        height: 160px;
+    }
+
+    .pspad-value-chart .pspad-value-chart-expand {
+        display: none;
+    }
+}
+
+.pspad-portfolio-group-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    padding: 0 4px 2px;
+}
+
+.pspad-portfolio-group-head .pspad-portfolio-group-name.mud-typography {
+    flex: 1 1 auto;
+    margin: 0;
+    min-width: 0;
+}
+
+.pspad-portfolio-group-total {
+    font-size: 12.5px;
+    color: var(--mud-palette-text-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.pspad-portfolio-position + .pspad-portfolio-position {
+    border-top: 1px solid var(--pspad-line);
+}
+
+.pspad-portfolio-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 56px;
+    padding: 10px 4px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pspad-portfolio-row:hover {
+    background-color: var(--pspad-hover);
+}
+
+.pspad-portfolio-row:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
+}
+
+.pspad-portfolio-position-open > .pspad-portfolio-row {
+    background-color: var(--pspad-hover);
+}
+
+.pspad-portfolio-row-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.pspad-portfolio-row-title,
+.pspad-portfolio-row-meta {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pspad-portfolio-row-title {
+    font-size: 14px;
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-portfolio-ticker {
+    font-weight: 600;
+}
+
+.pspad-portfolio-row-meta {
+    font-size: 12px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-portfolio-row-figures {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    flex: none;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.pspad-portfolio-row-value {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-portfolio-row-result {
+    font-size: 12px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-portfolio-row-result.pspad-gain {
+    color: var(--mud-palette-success);
+}
+
+.pspad-portfolio-row-result.pspad-loss {
+    color: var(--mud-palette-error);
+}
+
+.pspad-portfolio-warnings {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 0 4px 8px;
+    font-size: 12px;
+}
+
+.pspad-portfolio-warning {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.pspad-portfolio-detail {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 8px 4px 16px;
+}
+
+.pspad-portfolio-detail .pspad-position-lots td,
+.pspad-portfolio-detail .pspad-position-lots th {
+    font-size: 12px;
+}
+
+.pspad-portfolio-fold {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px 4px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--mud-palette-text-secondary);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.pspad-portfolio-fold:hover {
+    background-color: var(--pspad-hover);
+}
+
+.pspad-portfolio-fold:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
+}
+
+.pspad-portfolio-fold-title {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.pspad-portfolio-fold .pspad-section-count {
+    margin-left: 2px;
+}
+
+.pspad-portfolio-fold-result {
+    margin-left: auto;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+}
+
+.pspad-portfolio-figures {
+    display: flex;
+    flex-direction: column;
+}
+
+.pspad-portfolio-figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    align-items: baseline;
+    padding: 9px 0;
+}
+
+.pspad-portfolio-figure + .pspad-portfolio-figure,
+.pspad-portfolio-exchange + .pspad-portfolio-exchange {
+    border-top: 1px solid var(--pspad-line);
+}
+
+.pspad-portfolio-figure-label {
+    grid-column: 1;
+    font-size: 14px;
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-portfolio-figure-value {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 14px;
+    font-weight: 500;
+    text-align: right;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-portfolio-figure-value.pspad-gain {
+    color: var(--mud-palette-success);
+}
+
+.pspad-portfolio-figure-value.pspad-loss {
+    color: var(--mud-palette-error);
+}
+
+.pspad-portfolio-figure-meta {
+    grid-column: 1;
+    font-size: 12px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-portfolio-figure-secondary {
+    grid-column: 2;
+    grid-row: 2;
+    font-size: 12px;
+    text-align: right;
+    white-space: nowrap;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-portfolio-exchange {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 9px 0;
+}
+
+.pspad-portfolio-show-all.mud-button-root {
+    margin: 4px 0 0 -8px;
+}
+
+.pspad-portfolio-allocation-bar {
+    display: flex;
+    gap: 2px;
+    height: 8px;
+    margin-bottom: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.pspad-portfolio-allocation-segment {
+    flex-basis: 0;
+    min-width: 2px;
+}
+
+.pspad-portfolio-allocation-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    font-size: 14px;
+}
+
+.pspad-portfolio-allocation-row + .pspad-portfolio-allocation-row {
+    border-top: 1px solid var(--pspad-line);
+}
+
+.pspad-portfolio-allocation-swatch {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+}
+
+.pspad-portfolio-allocation-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.pspad-portfolio-allocation-share {
+    font-variant-numeric: tabular-nums;
+}
+
+.pspad-account-card-name.mud-typography {
+    font-weight: 600;
+}
+
+.pspad-account-card-text {
+    min-width: 0;
+}
+
+.pspad-account-card-figures {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 32px;
+    margin-top: 12px;
+}
+
+.pspad-portfolio-add-account {
+    margin-top: 8px;
+}
+
+.pspad-price-chart-line {
+    fill: none;
+    stroke: var(--pspad-chart-series);
+    stroke-width: 2;
+    stroke-linejoin: round;
+}
+
+.pspad-price-chart-area {
+    fill: var(--pspad-chart-series);
+    opacity: .12;
+}
+
+.pspad-price-chart-grid {
+    stroke: var(--pspad-line);
+    stroke-width: 1;
+}
+
+.pspad-price-marker-buy {
+    fill: var(--pspad-chart-positive);
+    background-color: var(--pspad-chart-positive);
+}
+
+.pspad-price-marker-sell {
+    fill: var(--pspad-chart-negative);
+    background-color: var(--pspad-chart-negative);
+}
+
+.pspad-price-marker-dividend {
+    fill: var(--pspad-chart-2);
+    background-color: var(--pspad-chart-2);
+}
+
+.pspad-price-marker-received {
+    fill: var(--pspad-chart-6);
+    background-color: var(--pspad-chart-6);
+}

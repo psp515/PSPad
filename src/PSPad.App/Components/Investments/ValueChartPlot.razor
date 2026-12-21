@@ -1,18 +1,25 @@
 @using PSPad.App.Statistics
+@using PSPad.App.Theme
 @inject IStringLocalizer<InvestmentsStrings> T
+@inject ThemePreference Preference
+@implements IDisposable
 
-<div class="d-flex flex-wrap align-center justify-space-between gap-2">
-    <RangeChips Value="@_range" ValueChanged="@RangeChanged" />
-    <MudToggleGroup T="ValueChartMode" Value="@_mode" ValueChanged="@ModeChanged" SelectionMode="SelectionMode.SingleSelection"
-                    Color="Color.Primary" Size="Size.Small" Class="pspad-value-chart-mode" aria-label="@T["ChartView"].Value">
-        <MudToggleItem Value="ValueChartMode.Value" Text="@T["ChartValue"]" />
-        <MudToggleItem Value="ValueChartMode.Profit" Text="@T["ChartProfit"]" />
-    </MudToggleGroup>
-</div>
-@if (_shown.Count > 1)
+<ViewTabs Items="@Modes" Selected="@ModeValue" SelectedChanged="@SelectModeAsync" Label="@T["ChartView"]" Class="pspad-value-chart-modes">
+    <Trail>
+        @if (Legend.Count > 1 && _shown.Count > 1 && _data.HasValues)
+        {
+            <ChartLegend Items="@Legend" />
+        }
+        @if (RangeInside)
+        {
+            <RangeChips Value="@_range" ValueChanged="@SelectRangeAsync" />
+        }
+    </Trail>
+</ViewTabs>
+@if (_shown.Count > 1 && _data.HasValues)
 {
-    <div class="@($"pspad-value-chart-plot {PlotClass}")">
-        <MudChart ChartType="ChartType.Line" ChartSeries="@_series" ChartLabels="@_labels" ChartOptions="@_options"
+    <div class="@($"pspad-value-chart-plot {PlotClass}".Trim())">
+        <MudChart ChartType="ChartType.Line" ChartSeries="@_series" ChartLabels="@_labels" ChartOptions="@Options"
                   Width="100%" Height="100%" MatchBoundsToSize="true" />
     </div>
     <div class="pspad-sr-only">
@@ -40,16 +47,17 @@
 }
 else
 {
-    <MudText Typo="Typo.body2" Class="pspad-muted pa-2">@T["NotEnoughHistory"]</MudText>
+    <EmptyState Inline="true" Message="@T["NotEnoughHistory"]" Class="pspad-value-chart-empty" />
 }
 
 @code {
     ChartRange _range = ChartRange.OneYear;
+    ChartRange? _rangeGiven;
     ValueChartMode _mode = ValueChartMode.Value;
     IReadOnlyList<ValuePoint> _shown = [];
+    ValueChartData _data = new([], 1);
     List<ChartSeries<double>> _series = [];
     string[] _labels = [];
-    LineChartOptions _options = new();
     (IReadOnlyList<ValuePoint>, DateOnly, ChartRange, ValueChartMode)? _builtFor;
 
     [Parameter, EditorRequired] public IReadOnlyList<ValuePoint> Points { get; set; } = [];
@@ -60,18 +68,75 @@ else
 
     [Parameter] public string PlotClass { get; set; } = "";
 
-    protected override void OnParametersSet() => Build();
+    [Parameter] public ChartRange Range { get; set; } = ChartRange.OneYear;
 
-    void RangeChanged(ChartRange range)
+    [Parameter] public EventCallback<ChartRange> RangeChanged { get; set; }
+
+    [Parameter] public ValueChartMode Mode { get; set; } = ValueChartMode.Value;
+
+    [Parameter] public EventCallback<ValueChartMode> ModeChanged { get; set; }
+
+    [Parameter] public bool RangeInside { get; set; }
+
+    IReadOnlyList<ViewTab> Modes =>
+    [
+        new(nameof(ValueChartMode.Value), T["ChartValue"]),
+        new(nameof(ValueChartMode.Profit), T["ChartProfit"])
+    ];
+
+    string ModeValue => _mode.ToString();
+
+    ChartColors Colors => ChartTheme.ColorsOf(Preference.Theme, Preference.IsDark);
+
+    IReadOnlyList<ChartLegendItem> Legend => _mode == ValueChartMode.Profit
+        ? [new(T["ChartProfit"], Colors.Positive), new(T["Loss"], Colors.Negative)]
+        : [new(T["Value"], Colors.Series), new(T["NetDeposits"], Colors.Comparison)];
+
+    LineChartOptions Options
     {
-        _range = range;
+        get
+        {
+            var options = _mode == ValueChartMode.Profit
+                ? Colors.DivergingOptions<LineChartOptions>()
+                : Colors.ComparisonOptions<LineChartOptions>();
+            options.YAxisTicks = _data.YStep;
+            options.MaxNumYAxisTicks = ChartAxis.MaxTicks;
+            options.YAxisToStringFunc = value => ValueChartData.Compact(value, T);
+            return options;
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        _mode = Mode;
+        Preference.Changed += OnThemeChanged;
+    }
+
+    protected override void OnParametersSet()
+    {
+        if (_rangeGiven != Range)
+        {
+            _rangeGiven = Range;
+            _range = Range;
+        }
+
         Build();
     }
 
-    void ModeChanged(ValueChartMode mode)
+    void OnThemeChanged() => InvokeAsync(StateHasChanged);
+
+    async Task SelectRangeAsync(ChartRange range)
     {
-        _mode = mode;
+        _range = range;
         Build();
+        await RangeChanged.InvokeAsync(range);
+    }
+
+    async Task SelectModeAsync(string value)
+    {
+        _mode = Enum.Parse<ValueChartMode>(value);
+        Build();
+        await ModeChanged.InvokeAsync(_mode);
     }
 
     void Build()
@@ -83,14 +148,10 @@ else
 
         _builtFor = (Points, Today, _range, _mode);
         _shown = ChartRanges.Within(Points, point => point.Day, _range, Today);
-        var data = ValueChartData.For(_shown, _mode);
-        _series = [.. data.Series.Select(line => new ChartSeries<double> { Name = T[line.Key], Data = line.Data })];
+        _data = ValueChartData.For(_shown, _mode);
+        _series = [.. _data.Series.Select(line => new ChartSeries<double> { Name = T[line.Key], Data = line.Data })];
         _labels = ChartAxis.Labels(_shown, point => point.Day, _shown.Count < 2 ? null : _shown[^1].Day.DayNumber - _shown[0].Day.DayNumber);
-        _options = new LineChartOptions
-        {
-            YAxisTicks = data.YStep,
-            MaxNumYAxisTicks = ChartAxis.MaxTicks,
-            YAxisToStringFunc = value => ValueChartData.Compact(value, T)
-        };
     }
+
+    public void Dispose() => Preference.Changed -= OnThemeChanged;
 }

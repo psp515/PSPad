@@ -1,0 +1,36 @@
+@inject IStringLocalizer<InvestmentsStrings> T
+
+<PanelTile Title="@T["Breakdown"]" Icon="@Icons.Material.Outlined.FormatListBulleted" Class="pspad-portfolio-breakdown">
+    <div class="pspad-portfolio-figures">
+        @foreach (var row in Shown)
+        {
+            <div @key="row.Key" class="@($"pspad-portfolio-figure pspad-portfolio-figure-{row.Key}")">
+                <span class="pspad-portfolio-figure-label">@row.Label</span>
+                <span class="@($"pspad-portfolio-figure-value {(row.Signed ? InvestmentText.Tone(row.Amount) : "")}".Trim())">@row.Text</span>
+                @if (row.Meta is not null)
+                {
+                    <span class="pspad-portfolio-figure-meta">@row.Meta</span>
+                }
+                @if (row.Secondary is not null)
+                {
+                    <span class="pspad-portfolio-figure-secondary">@row.Secondary</span>
+                }
+            </div>
+        }
+    </div>
+    @if (Rows.Any(row => !row.Lead))
+    {
+        <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="pspad-show-all pspad-portfolio-show-all"
+                   aria-expanded="@(_all ? "true" : "false")" OnClick="@(() => _all = !_all)">
+            @(_all ? T["ShowFewerFigures"] : T["ShowAllFigures"])
+        </MudButton>
+    }
+</PanelTile>
+
+@code {
+    bool _all;
+
+    [Parameter, EditorRequired] public IReadOnlyList<BreakdownRow> Rows { get; set; } = [];
+
+    IEnumerable<BreakdownRow> Shown => _all ? Rows : Rows.Where(row => row.Lead);
+}

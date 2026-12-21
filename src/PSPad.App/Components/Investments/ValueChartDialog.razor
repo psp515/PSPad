@@ -1,6 +1,7 @@
 <MudDialog Class="pspad-value-chart-dialog">
     <DialogContent>
-        <ValueChartPlot Points="@Points" Today="@Today" Currency="@Currency" PlotClass="pspad-value-chart-plot-full" />
+        <ValueChartPlot Points="@Points" Today="@Today" Currency="@Currency" Range="@Range" Mode="@Mode" RangeInside="true"
+                        PlotClass="pspad-value-chart-plot-full" />
     </DialogContent>
 </MudDialog>
 
@@ -10,4 +11,8 @@
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
 
     [Parameter] public string Currency { get; set; } = "PLN";
+
+    [Parameter] public ChartRange Range { get; set; } = ChartRange.OneYear;
+
+    [Parameter] public ValueChartMode Mode { get; set; } = ValueChartMode.Value;
 }

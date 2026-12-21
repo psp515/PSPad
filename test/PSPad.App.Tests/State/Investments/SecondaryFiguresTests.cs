@@ -53,8 +53,8 @@ public class SecondaryFiguresTests
         Assert.Equal("≈ 2,400.00 PLN", secondary.Money(secondary.Pln.ValuePln));
         Assert.Equal("≈ +400.00 PLN", secondary.Signed(secondary.Pln.TotalProfitPln));
         Assert.Equal("≈ 1,200.00 PLN", secondary.MoneyFromAccount(300m));
-        var tiles = InvestmentStatTiles.For(overview.Figures[_usd.Id], TestLocalizers.For<InvestmentsStrings>(), secondary);
-        Assert.Equal("≈ 2,000.00 PLN", tiles.Single(tile => tile.Label == "Put in").Secondary);
+        var rows = InvestmentBreakdown.For(overview.Figures[_usd.Id], TestLocalizers.For<InvestmentsStrings>(), secondary);
+        Assert.Equal("≈ 2,000.00 PLN", rows.Single(row => row.Label == "Put in").Secondary);
     }
 
     [Fact]
@@ -64,8 +64,8 @@ public class SecondaryFiguresTests
 
         Assert.Null(overview.SecondaryOf(_pln.Id));
         Assert.Null(overview.SecondaryOf(null));
-        Assert.All(InvestmentStatTiles.For(overview.Portfolio, TestLocalizers.For<InvestmentsStrings>(), overview.SecondaryOf(null)),
-            tile => Assert.Null(tile.Secondary));
+        Assert.All(InvestmentBreakdown.For(overview.Portfolio, TestLocalizers.For<InvestmentsStrings>(), overview.SecondaryOf(null)),
+            row => Assert.Null(row.Secondary));
     }
 
     [Fact]

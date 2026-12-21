@@ -1,37 +1,24 @@
 @inject IStringLocalizer<InvestmentsStrings> T
 
-<div class="@($"pspad-position pspad-closed-position {(_expanded ? "pspad-position-open" : "")}")">
-    <button type="button" class="pspad-holding-row pspad-position-row" aria-expanded="@(_expanded ? "true" : "false")"
+<div class="@($"pspad-portfolio-position pspad-portfolio-closed {(_expanded ? "pspad-portfolio-position-open" : "")}".Trim())">
+    <button type="button" class="pspad-portfolio-row" aria-expanded="@(_expanded ? "true" : "false")"
             @onclick="@(() => _expanded = !_expanded)">
-        <span class="d-flex align-center gap-3 pspad-holding-main">
-            <span class="pspad-holding-icon pspad-holding-icon-investment" aria-hidden="true">
-                <MudIcon Icon="@Icons.Material.Outlined.Inventory2" Size="Size.Small" />
-            </span>
-            <span class="d-flex flex-column pspad-holding-text">
-                <span class="pspad-holding-name pspad-position-ticker">@Closed.Ticker</span>
-                <span class="pspad-holding-sub">@Name · @_text.Sub</span>
-            </span>
+        <span class="pspad-portfolio-row-text">
+            <span class="pspad-portfolio-row-title"><span class="pspad-portfolio-ticker">@Closed.Ticker</span> @Name</span>
+            <span class="pspad-portfolio-row-meta">@_text.Sub · @T["Cost"] @InvestmentText.Money(Closed.Cost, Currency)</span>
         </span>
-        <span class="pspad-holding-cell pspad-position-quantity">@InvestmentText.Quantity(Closed.Quantity)</span>
-        <span class="pspad-holding-cell d-flex flex-column pspad-closed-cost">
-            <span>@InvestmentText.Money(Closed.Cost, Currency)</span>
-            <span class="pspad-holding-sub">@T["Cost"]</span>
-        </span>
-        <span class="pspad-holding-values">
-            <span class="pspad-holding-pln pspad-closed-proceeds">
-                <span>@InvestmentText.Money(Closed.Proceeds, Currency)</span>
-                <SecondaryAmount Text="@Secondary?.MoneyFromAccount(Closed.Proceeds)" />
-            </span>
-            <span class="@($"pspad-holding-today d-flex flex-column pspad-closed-result {InvestmentText.Tone(Closed.Result)}")">
-                <span>@InvestmentText.Signed(Closed.Result)</span>
-                <SecondaryAmount Text="@Secondary?.SignedFromAccount(Closed.Result)" />
-                <span class="pspad-position-share">@InvestmentText.Percent(_text.Share)</span>
-            </span>
+        <span class="pspad-portfolio-row-figures">
+            <span class="pspad-portfolio-row-value">@InvestmentText.Money(Closed.Proceeds, Currency)</span>
+            <span class="@($"pspad-portfolio-row-result {InvestmentText.Tone(Closed.Result)}".Trim())">@InvestmentText.Signed(Closed.Result) · @InvestmentText.Percent(_text.Share)</span>
         </span>
     </button>
     @if (_expanded)
     {
-        <div class="px-4 pb-4 d-flex flex-column gap-3 pspad-position-detail">
+        <div class="pspad-portfolio-detail">
+            @if (Secondary is not null)
+            {
+                <MudText Typo="Typo.caption" Class="pspad-muted pspad-portfolio-detail-secondary">@Secondary.MoneyFromAccount(Closed.Proceeds) · @Secondary.SignedFromAccount(Closed.Result)</MudText>
+            }
             @if (History is not null)
             {
                 <PriceChart Ticker="@Closed.Ticker" History="@History" Markers="@Markers" AccountCurrency="@Currency" Today="@Today" />

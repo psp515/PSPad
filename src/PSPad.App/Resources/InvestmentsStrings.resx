@@ -12,9 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="InvestmentsTitle" xml:space="preserve">
-    <value>Investments</value>
-  </data>
   <data name="ImportFromXtb" xml:space="preserve">
     <value>Import from XTB</value>
   </data>
@@ -132,15 +129,6 @@
   <data name="InstrumentName" xml:space="preserve">
     <value>Instrument name</value>
   </data>
-  <data name="InstrumentsCount.One" xml:space="preserve">
-    <value>{0} instrument</value>
-  </data>
-  <data name="InstrumentsCount.Few" xml:space="preserve">
-    <value>{0} instruments</value>
-  </data>
-  <data name="InstrumentsCount.Many" xml:space="preserve">
-    <value>{0} instruments</value>
-  </data>
   <data name="Kind" xml:space="preserve">
     <value>Kind</value>
   </data>
@@ -186,9 +174,6 @@
   <data name="NewOperation" xml:space="preserve">
     <value>New operation</value>
   </data>
-  <data name="NoAccountsYet" xml:space="preserve">
-    <value>No investment accounts yet. Add one or import an XTB statement.</value>
-  </data>
   <data name="NoOpenPositions" xml:space="preserve">
     <value>No open positions.</value>
   </data>
@@ -233,9 +218,6 @@
   </data>
   <data name="PriceSymbol" xml:space="preserve">
     <value>Price symbol: {0} (Yahoo Finance)</value>
-  </data>
-  <data name="PriceToday" xml:space="preserve">
-    <value>Price · today</value>
   </data>
   <data name="PricesFrom" xml:space="preserve">
     <value>Prices from {0}</value>
@@ -315,17 +297,11 @@
   <data name="Value" xml:space="preserve">
     <value>Value</value>
   </data>
-  <data name="ValueAllInPln" xml:space="preserve">
-    <value>Value · all accounts · in PLN</value>
-  </data>
   <data name="ValueOf" xml:space="preserve">
     <value>Value · {0}</value>
   </data>
   <data name="ValueOverTime" xml:space="preserve">
     <value>Value over time</value>
-  </data>
-  <data name="VsNetDeposits" xml:space="preserve">
-    <value>vs net deposits</value>
   </data>
   <data name="YahooSymbol" xml:space="preserve">
     <value>Yahoo symbol</value>
@@ -494,5 +470,86 @@
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Remove</value>
+  </data>
+  <data name="PortfolioTitle" xml:space="preserve">
+    <value>Portfolio</value>
+  </data>
+  <data name="PortfolioSubtitle" xml:space="preserve">
+    <value>Investment accounts</value>
+  </data>
+  <data name="AccountsCount.One" xml:space="preserve">
+    <value>{0} account</value>
+  </data>
+  <data name="AccountsCount.Few" xml:space="preserve">
+    <value>{0} accounts</value>
+  </data>
+  <data name="AccountsCount.Many" xml:space="preserve">
+    <value>{0} accounts</value>
+  </data>
+  <data name="NoAccountsTitle" xml:space="preserve">
+    <value>No investment accounts yet</value>
+  </data>
+  <data name="NoAccountsSentence" xml:space="preserve">
+    <value>Import an XTB statement to see your positions, profit and dividends.</value>
+  </data>
+  <data name="PreviewPositions" xml:space="preserve">
+    <value>Positions and profit</value>
+  </data>
+  <data name="PreviewPositionsHint" xml:space="preserve">
+    <value>Per account and in PLN, with what you actually paid</value>
+  </data>
+  <data name="PreviewOperations" xml:space="preserve">
+    <value>Dividends and operations</value>
+  </data>
+  <data name="PreviewOperationsHint" xml:space="preserve">
+    <value>Every buy, sell and transfer from your statements</value>
+  </data>
+  <data name="PreviewBudget" xml:space="preserve">
+    <value>A link to your budget</value>
+  </data>
+  <data name="PreviewBudgetHint" xml:space="preserve">
+    <value>Copy an account into a budget's balance on any day</value>
+  </data>
+  <data name="WhatYouWillSee" xml:space="preserve">
+    <value>What you'll see</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Summary</value>
+  </data>
+  <data name="ValueMetaAll" xml:space="preserve">
+    <value>all accounts, in PLN</value>
+  </data>
+  <data name="ProfitShareMeta" xml:space="preserve">
+    <value>{0} of net deposits</value>
+  </data>
+  <data name="PortfolioViews" xml:space="preserve">
+    <value>Portfolio views</value>
+  </data>
+  <data name="Breakdown" xml:space="preserve">
+    <value>Breakdown</value>
+  </data>
+  <data name="ShowAllFigures" xml:space="preserve">
+    <value>Show all figures</value>
+  </data>
+  <data name="ShowFewerFigures" xml:space="preserve">
+    <value>Show fewer figures</value>
+  </data>
+  <data name="Allocation" xml:space="preserve">
+    <value>Allocation</value>
+  </data>
+  <data name="AllocationOf" xml:space="preserve">
+    <value>Allocation: {0}</value>
+  </data>
+  <data name="AllocationOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="RealizedSplit" xml:space="preserve">
+    <value>gains {0} · losses {1}</value>
+  </data>
+  <data name="Loss" xml:space="preserve">
+    <value>Loss</value>
+  </data>
+  <data name="ChartRange" xml:space="preserve">
+    <value>Range</value>
   </data>
 </root>
