@@ -1038,4 +1038,22 @@
   <data name="NoEntriesInRange" xml:space="preserve">
     <value>Brak wpisów w tym zakresie.</value>
   </data>
+  <data name="FixedDueTitle" xml:space="preserve">
+    <value>Nadchodzące koszty stałe</value>
+  </data>
+  <data name="FixedDueCount" xml:space="preserve">
+    <value>{0} z {1}</value>
+  </data>
+  <data name="FixedDueOn" xml:space="preserve">
+    <value>termin {0}</value>
+  </data>
+  <data name="FixedDueAll" xml:space="preserve">
+    <value>Wszystkie koszty stałe</value>
+  </data>
+  <data name="FixedDueAllRecorded" xml:space="preserve">
+    <value>Wszystkie koszty stałe zapisane w tym miesiącu.</value>
+  </data>
+  <data name="FixedDueTick" xml:space="preserve">
+    <value>Odhacz {0}</value>
+  </data>
 </root>

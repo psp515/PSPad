@@ -2,9 +2,9 @@ import { expect, test } from '../fixtures/accounts';
 import { anotherDevice, idOf } from '../helpers/api';
 import { createArea } from '../helpers/areas';
 import {
-  addFixedCost, budgetIdFromUrl, budgetViews, createBudget, entryRow, region, showView, viewToggle,
+  addFixedCost, budgetIdFromUrl, budgetViews, createBudget, entryRow, figure, region, showView, viewToggle,
 } from '../helpers/budgets';
-import { dayMonth, utcToday } from '../helpers/dates';
+import { addDays, dayMonth, utcToday } from '../helpers/dates';
 import { createList, openList } from '../helpers/lists';
 import { openInApp } from '../helpers/nav';
 import { closePanel, confirm, panel, savePanel } from '../helpers/panels';
@@ -133,5 +133,68 @@ test('a fixed cost follows its task: ticking the task records the amount in the 
     await closePanel(page);
     await openInApp(page, `/budgets/${budgetId}/fixed`);
     await expect(entryRow(expenses, 'Electricity')).toContainText('−210.00');
+  });
+});
+
+test('the Overview lists the fixed costs still due and ticking one there records it', async ({ page, account }) => {
+  const today = utcToday();
+  const list = `Bills ${account.suffix}`;
+  const rentTask = `Pay the rent ${account.suffix}`;
+  const internetTask = `Pay internet ${account.suffix}`;
+  const internetDue = addDays(today, 3);
+  const tile = region(page, 'Fixed costs due');
+  const rows = tile.getByRole('listitem');
+
+  await signIn(page, account);
+  await createArea(page, `Home ${account.suffix}`);
+  await createList(page, list);
+  const device = await anotherDevice(page);
+  await createTasksOn(device, await idOf(device, 'tasklists', list),
+    [{ name: rentTask, repeatsFrom: today }, { name: internetTask, until: internetDue }]);
+  await device.dispose();
+  await page.reload();
+
+  await createBudget(page, `Household ${account.suffix}`);
+  const budgetId = budgetIdFromUrl(page);
+
+  await test.step('with no fixed costs the Overview has no tile', async () => {
+    await expect(figure(page, 'Net so far')).toBeVisible();
+    await expect(tile).toHaveCount(0);
+  });
+
+  await test.step('the tile lists unrecorded fixed costs nearest due first, with the count and a link to Fixed', async () => {
+    await showView(page, 'Fixed');
+    await addFixedCost(page, { name: 'Internet', category: 'Home', amount: '65', task: internetTask });
+    await addFixedCost(page, { name: 'Rent', category: 'Home', amount: '2600', task: rentTask });
+    await showView(page, 'Overview');
+    await expect(tile).toContainText('2 of 2');
+    await expect(rows).toHaveCount(2);
+    await expect(rows.nth(0)).toContainText('Rent');
+    await expect(rows.nth(0)).toContainText(`due ${dayMonth(today)}`);
+    await expect(rows.nth(0)).toContainText('−2,600.00');
+    await expect(rows.nth(1)).toContainText('Internet');
+    await expect(rows.nth(1)).toContainText(`due ${dayMonth(internetDue)}`);
+    await expect(tile.getByRole('link', { name: 'All fixed costs', exact: true }))
+      .toHaveAttribute('href', new RegExp(`/budgets/${budgetId}/fixed$`));
+  });
+
+  await test.step('ticking a row completes its task, records the expense and leaves the tile', async () => {
+    await tile.getByRole('checkbox', { name: 'Tick Rent', exact: true }).click();
+    await expect(async () => {
+      await expect(figure(page, 'Expenses')).toContainText('2,600.00 PLN', { timeout: 3_000 });
+    }).toPass({ timeout: 60_000 });
+    await expect(tile).toContainText('1 of 2');
+    await expect(rows).toHaveCount(1);
+    await expect(rows.first()).toContainText('Internet');
+  });
+
+  await test.step('once every fixed cost is recorded the tile says so in one sentence', async () => {
+    await tile.getByRole('checkbox', { name: 'Tick Internet', exact: true }).click();
+    await expect(async () => {
+      await expect(tile).toContainText('All fixed costs recorded this month.', { timeout: 3_000 });
+    }).toPass({ timeout: 60_000 });
+    await expect(tile).toContainText('0 of 2');
+    await expect(rows).toHaveCount(0);
+    await expect(figure(page, 'Expenses')).toContainText('2,665.00 PLN');
   });
 });

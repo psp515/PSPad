@@ -1038,4 +1038,22 @@
   <data name="NoEntriesInRange" xml:space="preserve">
     <value>No entries in this range.</value>
   </data>
+  <data name="FixedDueTitle" xml:space="preserve">
+    <value>Fixed costs due</value>
+  </data>
+  <data name="FixedDueCount" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="FixedDueOn" xml:space="preserve">
+    <value>due {0}</value>
+  </data>
+  <data name="FixedDueAll" xml:space="preserve">
+    <value>All fixed costs</value>
+  </data>
+  <data name="FixedDueAllRecorded" xml:space="preserve">
+    <value>All fixed costs recorded this month.</value>
+  </data>
+  <data name="FixedDueTick" xml:space="preserve">
+    <value>Tick {0}</value>
+  </data>
 </root>

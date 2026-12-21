@@ -313,3 +313,64 @@
         grid-column: 1 / -1;
     }
 }
+
+.pspad-budget-fixed-due-rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.pspad-budget-fixed-due-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 4px 0;
+}
+
+.pspad-budget-fixed-due-row + .pspad-budget-fixed-due-row {
+    border-top: 1px solid var(--pspad-line);
+}
+
+.pspad-budget-fixed-due-row .mud-checkbox {
+    margin: 0 0 0 -8px;
+}
+
+.pspad-budget-fixed-due-slot {
+    flex: none;
+    width: 30px;
+}
+
+.pspad-budget-fixed-due-main {
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+    min-width: 0;
+}
+
+.pspad-budget-fixed-due-name {
+    overflow: hidden;
+    font-size: 14px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.pspad-budget-fixed-due-day {
+    font-size: 12px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-budget-fixed-due-amount {
+    flex: none;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+}
+
+.pspad-budget-fixed-due-income {
+    color: var(--mud-palette-success);
+}
+
+.pspad-budget-fixed-due-all {
+    display: inline-block;
+    margin-top: 8px;
+}

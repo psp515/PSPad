@@ -117,6 +117,8 @@
             }
         </PanelTile>
 
+        @FixedCostsDue
+
         @if (Found.Count > 0)
         {
             <PanelTile Class="pspad-budget-insights" Title="@T["WorthALook"]" Icon="@Icons.Material.Outlined.NotificationsNone">
@@ -174,6 +176,8 @@
     [Parameter, EditorRequired] public string BalanceHref { get; set; } = "";
 
     [Parameter] public RenderFragment? QuickActions { get; set; }
+
+    [Parameter] public RenderFragment? FixedCostsDue { get; set; }
 
     [Parameter] public EventCallback<string> OnOpenCategory { get; set; }
 

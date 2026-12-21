@@ -190,6 +190,12 @@ Strings go to the Money feature's `.resx` in English and Polish
   - with no fixed costs, an empty state: "Bills that follow a task. Tick the
     task and the amount lands in this budget." and a **Fixed cost** button.
 
+### 5.1a Budget Overview tile
+
+The Overview's **Fixed costs due** tile lists the unrecorded fixed costs
+nearest due first and ticks their tasks in place:
+`specs/budget-overview-design.md` §3.2.
+
 ### 5.2 Fixed-cost panel (`FixedCostPanel`, right drawer like `BudgetEntryPanel`)
 
 - Title **New fixed cost** or the fixed cost's name.
