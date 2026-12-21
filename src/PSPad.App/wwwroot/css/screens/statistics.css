@@ -1,0 +1,98 @@
+.pspad-stats-ranges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.pspad-stats-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+}
+
+.pspad-stats-grid .pspad-panel-tile {
+    min-width: 0;
+}
+
+@media (min-width: 1280px) {
+    .pspad-stats-grid {
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 24px;
+    }
+
+    .pspad-stats-wide {
+        grid-column: 1 / -1;
+    }
+}
+
+.pspad-stats-chart .mud-chart {
+    margin-top: 4px;
+}
+
+.pspad-stats-goal-rows {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.pspad-stats-goal-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 12px;
+    row-gap: 6px;
+    padding: 10px 0;
+}
+
+.pspad-stats-goal-row + .pspad-stats-goal-row {
+    border-top: 1px solid var(--pspad-line);
+}
+
+.pspad-stats-goal-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 14px;
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-stats-goal-count {
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--mud-palette-text-primary);
+}
+
+.pspad-stats-goal-bar.mud-progress-linear {
+    grid-column: 1 / -1;
+    height: 4px;
+}
+
+.pspad-activity-day + .pspad-activity-day {
+    margin-top: 20px;
+}
+
+.pspad-activity-row {
+    padding: 10px 4px;
+}
+
+.pspad-activity-row + .pspad-activity-row {
+    border-top: 1px solid var(--pspad-line);
+}
+
+.pspad-activity-row-open {
+    cursor: pointer;
+    border-radius: 8px;
+}
+
+.pspad-activity-row-open:hover {
+    background-color: var(--pspad-hover);
+}
+
+.pspad-activity-row-open:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
+}

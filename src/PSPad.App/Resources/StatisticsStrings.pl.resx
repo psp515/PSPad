@@ -18,15 +18,6 @@
   <data name="DoneToday" xml:space="preserve">
     <value>Wykonane dziś</value>
   </data>
-  <data name="OpenedToday" xml:space="preserve">
-    <value>Utworzone dziś</value>
-  </data>
-  <data name="LastSevenDays" xml:space="preserve">
-    <value>Ostatnie 7 dni</value>
-  </data>
-  <data name="NetChange" xml:space="preserve">
-    <value>Zmiana netto</value>
-  </data>
   <data name="DaysRange.One" xml:space="preserve">
     <value>{0} dzień</value>
   </data>
@@ -36,47 +27,14 @@
   <data name="DaysRange.Many" xml:space="preserve">
     <value>{0} dni</value>
   </data>
-  <data name="UpdatedJustNow" xml:space="preserve">
-    <value>zaktualizowano przed chwilą</value>
-  </data>
-  <data name="UpdatedMinutesAgo" xml:space="preserve">
-    <value>zaktualizowano {0} min temu</value>
-  </data>
-  <data name="UpdatedHoursAgo" xml:space="preserve">
-    <value>zaktualizowano {0} godz. temu</value>
-  </data>
-  <data name="UpdatedDaysAgo.One" xml:space="preserve">
-    <value>zaktualizowano {0} dzień temu</value>
-  </data>
-  <data name="UpdatedDaysAgo.Few" xml:space="preserve">
-    <value>zaktualizowano {0} dni temu</value>
-  </data>
-  <data name="UpdatedDaysAgo.Many" xml:space="preserve">
-    <value>zaktualizowano {0} dni temu</value>
-  </data>
   <data name="SeriesPlanned" xml:space="preserve">
     <value>Planowane</value>
   </data>
   <data name="SeriesUnplanned" xml:space="preserve">
     <value>Nieplanowane</value>
   </data>
-  <data name="SeriesOpened" xml:space="preserve">
-    <value>Utworzone</value>
-  </data>
-  <data name="SeriesOutstanding" xml:space="preserve">
-    <value>Czekające</value>
-  </data>
   <data name="SeriesCaptured" xml:space="preserve">
     <value>Zapisane</value>
-  </data>
-  <data name="CompletionsPerDay" xml:space="preserve">
-    <value>Wykonane zadania dziennie</value>
-  </data>
-  <data name="TasksOpenedPerDay" xml:space="preserve">
-    <value>Utworzone zadania dziennie</value>
-  </data>
-  <data name="OpenTasksOutstanding" xml:space="preserve">
-    <value>Zadania czekające na wykonanie</value>
   </data>
   <data name="WhereTheWorkWent" xml:space="preserve">
     <value>Na co poszła praca</value>
@@ -87,17 +45,11 @@
   <data name="CapturedEachWeek" xml:space="preserve">
     <value>Dodane do Skrzynki w każdym tygodniu</value>
   </data>
-  <data name="CapturedEachWeekExplain" xml:space="preserve">
-    <value>Każdy słupek to jeden tydzień; jego wysokość to liczba pozycji zapisanych w Skrzynce w tym tygodniu, niezależnie od tego, co się z nimi potem stało.</value>
-  </data>
   <data name="WeekOf" xml:space="preserve">
     <value>Tydzień od</value>
   </data>
   <data name="Captured" xml:space="preserve">
     <value>Zapisane</value>
-  </data>
-  <data name="EverythingThatHappened" xml:space="preserve">
-    <value>Wszystko, co się wydarzyło</value>
   </data>
   <data name="LoadOlder" xml:space="preserve">
     <value>Wczytaj starsze</value>
@@ -119,5 +71,74 @@
   </data>
   <data name="More" xml:space="preserve">
     <value>Więcej</value>
+  </data>
+  <data name="StatisticsViews" xml:space="preserve">
+    <value>Widoki statystyk</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>Przegląd</value>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>Aktywność</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Podsumowanie</value>
+  </data>
+  <data name="AddedToday" xml:space="preserve">
+    <value>Dodane dziś</value>
+  </data>
+  <data name="DoneInSevenDays" xml:space="preserve">
+    <value>Wykonane w 7 dni</value>
+  </data>
+  <data name="OpenTasks" xml:space="preserve">
+    <value>Otwarte zadania</value>
+  </data>
+  <data name="VersusYesterday" xml:space="preserve">
+    <value>{0} wobec wczoraj</value>
+  </data>
+  <data name="PerDay" xml:space="preserve">
+    <value>{0} dziennie</value>
+  </data>
+  <data name="ChangeSince" xml:space="preserve">
+    <value>{0} od {1}</value>
+  </data>
+  <data name="DonePerDay" xml:space="preserve">
+    <value>Wykonane dziennie</value>
+  </data>
+  <data name="InboxCapturesPerWeek" xml:space="preserve">
+    <value>Wpisy do Skrzynki tygodniowo</value>
+  </data>
+  <data name="NothingDone" xml:space="preserve">
+    <value>W tym okresie nic jeszcze nie zrobiono.</value>
+  </data>
+  <data name="OnlyOneDay" xml:space="preserve">
+    <value>Na razie tylko jeden dzień ma liczby; wykres zaczyna się od dwóch.</value>
+  </data>
+  <data name="NothingOpen" xml:space="preserve">
+    <value>W tym okresie nie ma otwartych zadań.</value>
+  </data>
+  <data name="NothingCaptured" xml:space="preserve">
+    <value>W tym okresie nic nie trafiło do Skrzynki.</value>
+  </data>
+  <data name="OnlyOneWeek" xml:space="preserve">
+    <value>Na razie tylko jeden tydzień ma wpisy; wykres zaczyna się od dwóch.</value>
+  </data>
+  <data name="NoWorkOnGoals" xml:space="preserve">
+    <value>Połącz zadania z celami, żeby zobaczyć, dokąd idzie praca.</value>
+  </data>
+  <data name="Range" xml:space="preserve">
+    <value>Zakres</value>
+  </data>
+  <data name="YearRange" xml:space="preserve">
+    <value>Rok</value>
+  </data>
+  <data name="LastYear" xml:space="preserve">
+    <value>Ostatnie 12 miesięcy</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>Ostatnie {0} dni</value>
+  </data>
+  <data name="NothingHappened" xml:space="preserve">
+    <value>Jeszcze nic się nie wydarzyło.</value>
   </data>
 </root>

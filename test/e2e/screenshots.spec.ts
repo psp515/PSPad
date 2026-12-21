@@ -9,6 +9,7 @@ import { addDays, utcToday } from './helpers/dates';
 import { capture, goToInbox } from './helpers/inbox';
 import { createList, openList } from './helpers/lists';
 import { goTo } from './helpers/nav';
+import { chooseTheme } from './helpers/settings';
 import { signIn } from './helpers/sign-in';
 import { addStep as addStepRaw, addTask, closeTask, openTask as openTaskRaw } from './helpers/tasks';
 import { goToMyDay, setDueDate, setRepeating, setTaskTime } from './helpers/today';
@@ -37,8 +38,7 @@ async function addStep(page: Page, name: string) {
 
 async function setTheme(page: Page, theme: 'Light' | 'Dark') {
   await goTo(page, 'Settings');
-  await page.getByRole('combobox', { name: 'Theme' }).click();
-  await page.getByRole('option', { name: theme, exact: true }).click();
+  await chooseTheme(page, theme);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme.toLowerCase());
 }
 

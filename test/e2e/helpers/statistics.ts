@@ -1,12 +1,17 @@
-import { Page } from '@playwright/test';
+import { expect, Page } from '@playwright/test';
 import { isoDate } from './dates';
 
-export function statTile(page: Page, label: string) {
-  return page.getByRole('group', { name: label, exact: true }).getByRole('heading', { level: 5 });
+export function statFigure(page: Page, label: string) {
+  return page.getByRole('group', { name: 'Summary', exact: true }).getByRole('group', { name: label, exact: true });
+}
+
+export async function expectStat(page: Page, label: string, value: string) {
+  await expect(statFigure(page, label)).toHaveText(new RegExp(`^${label}\\s*${value}(\\D|$)`));
 }
 
 export function statRange(page: Page, days: 30 | 90 | 365) {
-  return page.getByRole('checkbox', { name: `${days} days`, exact: true });
+  return page.getByRole('group', { name: 'Range', exact: true })
+    .getByRole('button', { name: days === 365 ? 'Year' : `${days} days`, exact: true });
 }
 
 export function heatmapDays(page: Page) {
@@ -33,6 +38,10 @@ export function capturesTable(page: Page) {
   return page.getByRole('table', { name: 'Captured into the Inbox each week', exact: true });
 }
 
+export function statView(page: Page, name: 'Overview' | 'Activity') {
+  return page.getByRole('tablist', { name: 'Statistics views', exact: true }).getByRole('tab', { name, exact: true });
+}
+
 export function recordFeed(page: Page) {
-  return page.getByText('Everything that happened', { exact: true });
+  return statView(page, 'Activity');
 }

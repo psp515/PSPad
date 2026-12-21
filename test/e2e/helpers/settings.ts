@@ -24,6 +24,16 @@ export async function setTimeZone(page: Page, id: string) {
   await expect(input).toHaveValue(id);
 }
 
+export function themeChoice(page: Page) {
+  return page.getByRole('group', { name: 'Theme', exact: true });
+}
+
+export async function chooseTheme(page: Page, theme: 'Light' | 'Dark' | 'System') {
+  const option = themeChoice(page).getByRole('button', { name: theme, exact: true });
+  await option.click();
+  await expect(option).toHaveAttribute('aria-pressed', 'true');
+}
+
 export function keepFinishedSwitch(page: Page) {
   return page.getByRole('switch', { name: 'Keep finished tasks on the schedule' });
 }
@@ -76,5 +86,5 @@ export async function answerAccountDeletionOnce(page: Page, status: number, chal
 }
 
 export function notificationsCard(page: Page) {
-  return page.locator('#notifications');
+  return page.getByRole('group', { name: 'Notifications', exact: true });
 }
