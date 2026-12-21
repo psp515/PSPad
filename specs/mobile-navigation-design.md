@@ -27,7 +27,8 @@ In:
 Out:
 
 - Any change at `md`+.
-- Search (still unreachable, `adr/0023`).
+- Search was out of scope here; it is now reached from a magnifier in the top
+  bar (`specs/search-design.md`, `adr/0098`).
 - Swipe gestures between tabs.
 - Changes to detail panels: they stay full screen on phones and cover both
   bars.

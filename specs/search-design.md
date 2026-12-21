@@ -65,7 +65,7 @@ The rail link and the phone button are active (`aria-current="page"`) on
 | Goal | `Goal` | name | — | `Achieved` or `NotAchieved` |
 | Budget | `Budget` | name | — | `ArchivedAt` set |
 | Budget entry | `MoneyEntry` | name, category, note | budget · date · amount | its budget is archived |
-| Investment account | `InvestmentAccount` | name, broker account number | broker | `ArchivedAt` set |
+| Investment account | `InvestmentAccount` | name, broker account number | broker · currency | `ArchivedAt` set |
 | Instrument | `Instrument` + `InvestmentOperation` | ticker, name | account | its account is archived |
 | Inbox item | `InboxItem` | text | — | never |
 | Habit | `Habit` | name | — | never |
@@ -97,8 +97,9 @@ Rules shared by every kind:
   4. a term is found only in a secondary field (step, category, ticker,
      field);
   5. a term is found only in the description or note.
-  Ties: unfinished before finished, then most recently changed (task
-  `CreatedAt`, entry `Date`, otherwise name order in the current culture).
+  Ties: unfinished before finished, then newest first (task, list and item
+  `CreatedAt`, entry `Date`, inbox capture time, area `Position`), then name
+  order in the current culture.
 - A hit ranked 4 or 5 carries a snippet: the matching step name, or up to
   80 characters of the description around the first matching term, with
   "…" where it is cut. The matched terms are marked with `<mark>` in the
@@ -152,9 +153,11 @@ person in the task's list. Each href is built by the existing `*Query` /
 |------|------|
 | `SearchEntry` | one searchable thing: id, kind, name, path, secondary texts, long text, href, finished, finished label, sort key; holds its normalised texts |
 | `ISearchSource` | `Task<IReadOnlyList<SearchEntry>> LoadAsync(Guid userId, CancellationToken)`; one class per row group in `Sources/` (`AreaSearchSource`, `ListSearchSource`, `TaskSearchSource`, `ReferenceItemSearchSource`, `GoalSearchSource`, `BudgetSearchSource`, `EntrySearchSource`, `PortfolioSearchSource`, `InboxSearchSource`, `HabitSearchSource`) |
-| `SearchIndex` | scoped; loads every source once and keeps the entries in memory; rebuilds when `SyncCoordinator.Revision` or the local command count changes, and is dropped when the user changes |
+| `SearchIndex` | scoped; loads every source once and keeps the entries in memory; rebuilds when `SyncCoordinator.Changed` or `CommandSender.Sent` fires, and when the user or the day changes |
 | `SearchMatcher` | static, pure: normalise, match, rank, snippet |
 | `SearchQuery` | the parsed `/search` query string: text, finished flag, expanded groups; builds the href back |
+| `SearchSelection` | the highlighted hit shared by the field and the page, and the page search started from |
+| `SearchShortcut` | the JS module wrapper: shortcut listener, focus, scroll a hit into view |
 | `SearchResults` / `SearchGroup` / `SearchHit` | what the page renders |
 | `ReplicaSearch` | facade: `FindAsync(SearchQuery)` → `SearchResults` |
 
@@ -169,7 +172,7 @@ keystroke after it filters the in-memory entries only.
 - A source that throws is logged and contributes no hits; the other groups
   still render.
 - A query that arrives while the index is building waits for that build;
-  a newer keystroke cancels the older query.
+  the page shows only the answer to the newest query.
 - No highlighting or ranking beyond §6, no search history, no saved
   searches, no filters by kind, no fuzzy matching. Operations, fixed costs,
   categories, point entries and statistics records are not searched.
@@ -205,8 +208,8 @@ End-to-end (`test/e2e/`, written first):
 - At 1100px the rail magnifier opens `/search` with the field focused; at
   phone width the top-bar magnifier does the same.
 - `Ctrl+K` focuses the field from another page.
-- Layout: the drawer field does not overflow the 260px drawer and the
-  account badge keeps its height.
+- Layout: the drawer field stays inside the 260px drawer; the phone top bar
+  and page do not scroll sideways with the magnifier added.
 
 ## 13. Docs
 

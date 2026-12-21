@@ -78,7 +78,7 @@ surface.
 
 Drawer, ≥1280px, 260px, on the Surface:
 
-1. Account badge.
+1. Account badge, then the search field (`specs/search-design.md`).
 2. My Day (count), Inbox (count), Goals, Habits, Statistics, List snapshots.
 3. **Money** (section label, 11.5px caps): **Budgets** → `/budgets` (count of
    active budgets), **Portfolio** → `/investments` (count of open accounts).
@@ -95,7 +95,7 @@ also while hovered or focused. Hover `--pspad-hover`; keyboard focus a 2px
 accent outline.
 
 Rail, 960–1279.98px, 76px: avatar, then 48px rounded-square icon links
-(radius 16px) for My Day, Inbox (badge), Goals, Habits, Statistics, a
+(radius 16px) for Search, My Day, Inbox (badge), Goals, Habits, Statistics, a
 divider, Budgets, Portfolio, a divider, Areas (→ `/areas`), a spacer,
 Settings. Each link has an `aria-label` and a tooltip with its name; the
 active one is filled with the accent.

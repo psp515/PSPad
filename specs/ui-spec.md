@@ -270,7 +270,7 @@ before first paint.
 `MudAppBar` (`pspad-top-bar`, not `Dense`) `--pspad-top-bar-height` (64px) tall on the surface colour with a
 `--pspad-line` bottom border, 16px side padding (4px on the left when a back
 button shows) and a 12px gap; `MudMainContent`'s top padding follows the
-same token, and the pull-to-refresh indicator sits 10px under the bar. Left to right: a back `MudIconButton` (`ArrowBack`) when the
+same token, and the pull-to-refresh indicator sits 10px under the bar. A magnifier `MudIconButton` linking `/search` sits before `ConnectionStatus`. Left to right: a back `MudIconButton` (`ArrowBack`) when the
 current `PageHeading` set a `BackHref`; the page icon tile when the page has
 one (`PageIcon`, 36px, radius 10px); the page title (18px, weight 600,
 `TextPrimary`, one line with an ellipsis) over an optional subtitle (12.5px,
@@ -1587,9 +1587,9 @@ state per device in local storage key `pspad.navgroups`; collapsed it reads
 "Areas · N"; `adr/0060`), holding the user's areas in `Position` order, then
 **Shared with me** (`People` icon) when the user has a member list, then
 **+ New area** last; divider, **Settings** / **App info**, a spacer, then
-the footer (connection status, current date/time, "PSPad · GPL v3"). There
-is no search field in the sidebar (temporarily unreachable from the UI,
-tracked as a known gap) and no dropdown on the account badge.
+the footer (connection status, current date/time, "PSPad · GPL v3"). A
+`SearchField` sits under the account badge (`specs/search-design.md`,
+`adr/0098`); there is no dropdown on the account badge.
 
 It is `MudNavMenu`/`MudNavLink`, styled through a `pspad-nav` class: 12px
 padding inside the drawer, links are pills (44px tall, 40px in Money and
@@ -1697,7 +1697,7 @@ lands on the budget. `InviteLinkCard` is now the list wrapper over
 | `/history` | redirects to `/statistics` (its own `HistoryRedirect` page, so Statistics loads as usual), for bookmarks predating the rename (`adr/0038`) |
 | `/settings` | Settings (account + change password + sign-out; application settings: language, time zone, theme, accent, default currency, keep finished tasks on the schedule; sync status; delete account) |
 | `/app-info` | version, license, docs/repo links |
-| `/search` | search results (currently unreachable from the UI) |
+| `/search` | Search (`specs/search-design.md`): live results from the local replica in row groups by kind, **Show finished**, five hits per group with **Show all (N)**; reached from the drawer field, the rail and phone top-bar magnifier, `/` and `Ctrl+K` |
 | `/welcome` | public, signed-out landing screen |
 | `/authentication/{action}` | OIDC login/logout flow, branded fragments |
 | `?task={taskId}` | task detail overlay, on any of the above |
