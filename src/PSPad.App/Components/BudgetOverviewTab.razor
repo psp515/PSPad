@@ -92,8 +92,8 @@
                     }
                 </MudList>
             }
-            <MudLink Class="pspad-budget-all-entries" Href="@EntriesHref" Typo="Typo.body2"
-                     OnClick="@OnOpenEntries">@T["AllEntriesOf", MoneyText.MonthTitle(Pace.Month)]</MudLink>
+            <a class="mud-typography mud-typography-body2 mud-link mud-primary-text mud-link-underline-hover pspad-budget-all-entries"
+               href="@EntriesHref" @onclick="@(() => OnOpenEntries.InvokeAsync())">@T["AllEntriesOf", MoneyText.MonthTitle(Pace.Month)]</a>
         </section>
     </div>
 
