@@ -13,7 +13,8 @@ panel.
 
 In:
 
-- **Quick actions**: four buttons above the day's sections.
+- **Quick actions**: four buttons above the day's sections (they replace
+  My Day's floating add button since the Amber redesign).
 - **Budget tile**: this month's net, income and expenses for the **home
   budget**.
 - **Goals tile**: up to three in-progress goals with a due date, nearest
@@ -26,18 +27,21 @@ In:
 Out:
 
 - Changing the Today rule, sections, schedule, week strip, task panel,
-  habits tab or card, or the floating add button.
+  habits tab or card, or the floating add button (the Amber redesign later
+  removed it, `specs/amber-redesign-design.md` §6).
 - Investments on the panel.
 - A tile on a past or future day that shows another month.
 
 ## 2. Quick actions
 
-A `pspad-day-actions` row of four outlined pill `MudButton`s, small, accent
-coloured, icon then label, one line, equal width, gap 8px: one row from
-600px; two by two below 600px (two buttons in one row when there is no home
-budget). It sits under the
-Tasks / Schedule / Habits switch on a phone and at the top of the task
-column on a computer; on a phone it shows only with the Tasks tab.
+Amended by `specs/amber-redesign-design.md` §6 (2026-12-20). A
+`pspad-day-actions` group of up to four text `MudButton`s: below 600px one
+Raised tile of four columns, each a 44px tinted circle with the accent icon
+over a 12.5px label; from 600px a row of 48px pills (Raised ground, 1px
+line) with a 32px tinted icon circle and the label, wrapping to two rows
+when the task column is narrow (about 308px at 1280px). It sits above the
+Tasks / Schedule / Habits tabs below 1280px, on every tab, and at the top of
+the task column from 1280px.
 
 | Label | Icon (Material Outlined) | Opens |
 |-------|--------------------------|-------|
@@ -48,8 +52,9 @@ column on a computer; on a phone it shows only with the Tasks tab.
 
 Each opens the existing panel over My Day; nothing navigates away. With no
 home budget, Expense and Income are not shown. Accessible names are the
-labels ("Task", "Expense", "Income", "Inbox"); the floating button keeps
-"Add task".
+labels ("Expense", "Income", "Inbox"), except Task, whose accessible name
+is "Add task": My Day has no floating add button, so this button stands in
+for it.
 
 ## 3. Home budget
 
@@ -73,8 +78,11 @@ budget; changing it sends `SetHomeBudget`. Hidden when there is no budget.
 
 ## 4. Tiles
 
-A `pspad-day-tiles` grid under the day's sections in the task column:
-one column below 600px, two from 600px. Each tile is a `PanelTile`:
+A `pspad-day-tiles` grid (amended by `specs/amber-redesign-design.md` §6):
+below 1280px under the day's sections, one column below 600px and two from
+600px; from 1280px the 280px tiles column on the right of My Day, one
+column, holding the budget tile, the habits tile (today only, when a habit
+shows on My Day) and the goals tile. Each tile is a `PanelTile`:
 `MudPaper Outlined`, 12px radius, 1px `--pspad-line`, Raised ground, no
 shadow, padding 12px 14px; header row with a 30px icon tile (9px radius,
 `--pspad-tint`, accent icon), title (14px, 600) and an optional chevron;
@@ -108,11 +116,14 @@ Hidden when the pick is empty.
 
 ## 5. Layout
 
-- Phone (below 1280px, Tasks tab): switch → quick actions → sections →
-  tiles.
-- Computer (1280px and up): the task column holds the Habits card, quick
-  actions, sections, tiles; the schedule column is unchanged.
-- 1600px and up: unchanged grid areas; the tiles grid gets three columns.
+Amended by `specs/amber-redesign-design.md` §6.
+
+- Below 1280px (Tasks tab): quick actions → tabs → sections → tiles (one
+  column below 600px, two from 600px). The Habits tab holds the habit
+  tiles; the habits tile is not in the tiles grid at these widths.
+- 1280px and up: a grid `minmax(0,1fr) 320px 280px` — tasks (quick
+  actions, sections), schedule, tiles (budget, habits as a `PanelTile` with
+  the day result and tick pills, goals), one tile per row.
 - No horizontal scroll at 390px; quick action labels never wrap.
 
 ## 6. Strings

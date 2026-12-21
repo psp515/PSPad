@@ -79,7 +79,7 @@ export const features: Feature[] = [
     how: 'Install it from the browser for the offline app. Areas switch with a row of chips.' },
   { id: 'yours', title: 'Yours',
     does: 'Your server, your Keycloak, your data, as many users as you invite.',
-    how: 'Everyone gets private areas, lists, goals and an Inbox. Time zone, theme, accent colour and account deletion sit in Settings.' }
+    how: 'Everyone gets private areas, lists, goals and an Inbox. Time zone, theme, accent colour and account deletion sit in Settings. Amber is the default accent; pick another preset or any colour and the whole palette follows it.' }
 ]
 
 export const planned: Planned[] = [

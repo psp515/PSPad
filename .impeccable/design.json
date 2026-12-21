@@ -1,65 +1,80 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T14:59:29.893433+00:00",
+  "generatedAt": "2026-12-21T01:04:29.126981+00:00",
   "title": "Design System: PSPad",
   "extensions": {
     "colorMeta": {
-      "garden-green": {
+      "amber": {
         "role": "primary",
-        "displayName": "Garden Green",
-        "canonical": "#2E7D32",
+        "displayName": "Amber",
+        "canonical": "#8A5A00",
         "tonalRamp": [
-          "#0B2E0F",
-          "#14461A",
-          "#1B5E20",
-          "#2E7D32",
-          "#4C9A52",
-          "#81C784",
-          "#C8E6C9",
-          "#EAF5EA"
+          "#2E1E00",
+          "#4A3100",
+          "#6B4500",
+          "#8A5A00",
+          "#B07A1A",
+          "#F2B84B",
+          "#F7CF7F",
+          "#FCEBC7"
         ]
       },
-      "garden-green-night": {
+      "amber-night": {
         "role": "primary",
-        "displayName": "Garden Green Night",
-        "canonical": "#81C784",
+        "displayName": "Amber Night",
+        "canonical": "#F2B84B",
         "tonalRamp": [
-          "#0B2E0F",
-          "#14461A",
-          "#1B5E20",
-          "#2E7D32",
-          "#4C9A52",
-          "#81C784",
-          "#C8E6C9",
-          "#EAF5EA"
+          "#2E1E00",
+          "#4A3100",
+          "#6B4500",
+          "#8A5A00",
+          "#B07A1A",
+          "#F2B84B",
+          "#F7CF7F",
+          "#FCEBC7"
         ]
       },
       "ground-dark": {
         "role": "neutral",
-        "displayName": "Ground (dark)",
-        "canonical": "#121212",
+        "displayName": "Ground (dark, accent-tinted)",
+        "canonical": "#0E0D0B",
         "tonalRamp": [
-          "#121212",
-          "#1B1B1B",
-          "#1E1E1E",
-          "#272727",
-          "#424242",
-          "#757575",
-          "#BDBDBD",
-          "#EEEEEE"
+          "#0E0D0B",
+          "#161512",
+          "#1C1A17",
+          "#22201C",
+          "#2F2C28",
+          "#696359",
+          "#B6B2AA",
+          "#F1EEE9"
+        ]
+      },
+      "ground-light": {
+        "role": "neutral",
+        "displayName": "Ground (light, accent-tinted)",
+        "canonical": "#F6F3EE",
+        "tonalRamp": [
+          "#0E0D0B",
+          "#161512",
+          "#1C1A17",
+          "#22201C",
+          "#2F2C28",
+          "#696359",
+          "#B6B2AA",
+          "#F1EEE9"
         ]
       },
       "overdue-red": {
         "role": "error",
         "displayName": "Overdue Red",
-        "canonical": "#D32F2F",
+        "canonical": "#C62828",
         "tonalRamp": [
           "#4A0E0E",
           "#7F1D1D",
           "#B71C1C",
-          "#D32F2F",
+          "#C62828",
           "#E53935",
-          "#E57373",
+          "#F28B82",
           "#FFCDD2",
           "#FFEBEE"
         ]
@@ -72,7 +87,7 @@
       },
       "section": {
         "displayName": "Section",
-        "purpose": "Section and card headings."
+        "purpose": "Section and list headings, 13px with slight tracking."
       },
       "row-name": {
         "displayName": "Row name",
@@ -84,7 +99,7 @@
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Row subheads."
+        "purpose": "Drawer section labels (Money, Areas) and row subheads."
       }
     },
     "shadows": [],
@@ -98,11 +113,11 @@
         "value": "560px"
       },
       {
-        "name": "desktop-drawer",
+        "name": "rail",
         "value": "960px"
       },
       {
-        "name": "wide",
+        "name": "drawer",
         "value": "1280px"
       }
     ]
@@ -114,36 +129,67 @@
       "refersTo": "button-primary-dark",
       "description": "Main action, accent-filled pill.",
       "html": "<button class=\"ds-btn-primary\">Income</button>",
-      "css": ":host{--a:#81C784;--on-a:#212121;--raised:#1B1B1B;--line:rgba(255,255,255,.07);--ink:#EEEEEE;--muted:#BDBDBD;--ground:#121212;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-btn-primary{background:var(--a);color:var(--on-a);border:0;border-radius:999px;padding:8px 20px;font:500 14px Roboto,sans-serif;cursor:pointer}.ds-btn-primary:hover{filter:brightness(1.08)}.ds-btn-primary:focus-visible{outline:2px solid var(--a);outline-offset:2px}.ds-btn-primary:active{filter:brightness(.92)}"
+      "css": ":host{--a:#F2B84B;--on-a:#241A06;--raised:#1C1A17;--surface:#161512;--appbar:#22201C;--line:color-mix(in srgb,#F1EEE9 9%,transparent);--hover:color-mix(in srgb,#F1EEE9 5%,transparent);--tint:color-mix(in srgb,#F2B84B 12%,transparent);--ink:#F1EEE9;--muted:#B6B2AA;--ground:#0E0D0B;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-btn-primary{background:var(--a);color:var(--on-a);border:0;border-radius:999px;padding:8px 20px;font:500 14px Roboto,sans-serif;cursor:pointer}.ds-btn-primary:hover{filter:brightness(1.08)}.ds-btn-primary:focus-visible{outline:2px solid var(--a);outline-offset:2px}.ds-btn-primary:active{filter:brightness(.92)}"
     },
     {
       "name": "Outlined Button",
       "kind": "button",
       "description": "Secondary action beside the primary.",
       "html": "<button class=\"ds-btn-outline\">Expense</button>",
-      "css": ":host{--a:#81C784;--on-a:#212121;--raised:#1B1B1B;--line:rgba(255,255,255,.07);--ink:#EEEEEE;--muted:#BDBDBD;--ground:#121212;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-btn-outline{background:transparent;color:var(--a);border:1px solid var(--a);border-radius:999px;padding:8px 20px;font:500 14px Roboto,sans-serif;cursor:pointer}.ds-btn-outline:hover{background:color-mix(in srgb,var(--a) 12%,transparent)}.ds-btn-outline:focus-visible{outline:2px solid var(--a);outline-offset:2px}.ds-btn-outline:active{background:color-mix(in srgb,var(--a) 20%,transparent)}"
+      "css": ":host{--a:#F2B84B;--on-a:#241A06;--raised:#1C1A17;--surface:#161512;--appbar:#22201C;--line:color-mix(in srgb,#F1EEE9 9%,transparent);--hover:color-mix(in srgb,#F1EEE9 5%,transparent);--tint:color-mix(in srgb,#F2B84B 12%,transparent);--ink:#F1EEE9;--muted:#B6B2AA;--ground:#0E0D0B;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-btn-outline{background:transparent;color:var(--a);border:1px solid var(--a);border-radius:999px;padding:8px 20px;font:500 14px Roboto,sans-serif;cursor:pointer}.ds-btn-outline:hover{background:var(--tint)}.ds-btn-outline:focus-visible{outline:2px solid var(--a);outline-offset:2px}"
     },
     {
-      "name": "Row Group with Task Rows",
-      "kind": "card",
-      "refersTo": "row-group-dark",
-      "description": "Rounded raised group of task rows; dividers indented to the text.",
-      "html": "<div class=\"ds-group\"><div class=\"ds-row\"><span class=\"ds-tick\"></span><div><div class=\"ds-name\">Write the release notes</div><div class=\"ds-meta\"><b>09:00–10:30</b> · Release 2.4</div></div></div><div class=\"ds-row\"><span class=\"ds-tick\"></span><div><div class=\"ds-name\">Water the plants</div><div class=\"ds-meta\">Errands</div></div></div></div>",
-      "css": ":host{--a:#81C784;--on-a:#212121;--raised:#1B1B1B;--line:rgba(255,255,255,.07);--ink:#EEEEEE;--muted:#BDBDBD;--ground:#121212;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-group{background:var(--raised);border:1px solid var(--line);border-radius:12px;overflow:hidden;color:var(--ink)}.ds-row{display:flex;gap:16px;align-items:center;padding:10px 14px;position:relative;cursor:pointer}.ds-row:hover{background:rgba(255,255,255,.04)}.ds-row+.ds-row::before{content:'';position:absolute;top:0;left:55px;right:0;border-top:1px solid var(--line)}.ds-tick{width:20px;height:20px;border:2px solid var(--muted);border-radius:50%;flex:none}.ds-name{font-size:14px}.ds-meta{font-size:12px;color:var(--muted)}.ds-meta b{color:var(--a);font-weight:500}"
+      "name": "Open Task Rows",
+      "kind": "list",
+      "refersTo": "row-group",
+      "description": "Rows on the page, no box; dividers start at the row text.",
+      "html": "<div class=\"ds-sec\">Scheduled</div><div class=\"ds-group\"><div class=\"ds-row\"><span class=\"ds-tick\"></span><div><div class=\"ds-name\">Write the release notes</div><div class=\"ds-meta\"><b>09:00–10:30</b> · Release 2.4</div></div></div><div class=\"ds-row\"><span class=\"ds-tick\"></span><div><div class=\"ds-name\">Water the plants</div><div class=\"ds-meta\">Errands</div></div></div></div>",
+      "css": ":host{--a:#F2B84B;--on-a:#241A06;--raised:#1C1A17;--surface:#161512;--appbar:#22201C;--line:color-mix(in srgb,#F1EEE9 9%,transparent);--hover:color-mix(in srgb,#F1EEE9 5%,transparent);--tint:color-mix(in srgb,#F2B84B 12%,transparent);--ink:#F1EEE9;--muted:#B6B2AA;--ground:#0E0D0B;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-sec{font:600 13px Roboto,sans-serif;letter-spacing:.02em;color:var(--a);margin-bottom:2px}.ds-group{color:var(--ink)}.ds-row{display:flex;gap:16px;align-items:center;padding:13px 14px;position:relative;cursor:pointer}.ds-row:hover{background:var(--hover)}.ds-row+.ds-row::before{content:'';position:absolute;top:0;left:55px;right:0;border-top:1px solid var(--line)}.ds-tick{width:20px;height:20px;border:2px solid var(--muted);border-radius:50%;flex:none}.ds-name{font-size:14px}.ds-meta{font-size:12px;color:var(--muted)}.ds-meta b{color:var(--a);font-weight:500}"
     },
     {
-      "name": "Segmented Tabs",
+      "name": "Drawer Links",
       "kind": "nav",
-      "description": "Pill track, active segment in the accent.",
-      "html": "<div class=\"ds-seg\"><button class=\"on\">Tasks</button><button>Schedule · 2</button></div>",
-      "css": ":host{--a:#81C784;--on-a:#212121;--raised:#1B1B1B;--line:rgba(255,255,255,.07);--ink:#EEEEEE;--muted:#BDBDBD;--ground:#121212;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-seg{display:flex;background:var(--raised);border-radius:999px;padding:4px}.ds-seg button{flex:1;border:0;background:transparent;color:var(--a);border-radius:999px;padding:8px;font:500 14px Roboto,sans-serif;cursor:pointer}.ds-seg button.on{background:var(--a);color:var(--on-a)}.ds-seg button:hover:not(.on){background:color-mix(in srgb,var(--a) 12%,transparent)}.ds-seg button:focus-visible{outline:2px solid var(--a)}"
+      "refersTo": "nav-link-active-dark",
+      "description": "Drawer pills; the active link is filled with the accent.",
+      "html": "<nav class=\"ds-nav\"><a class=\"on\">My Day<span>5</span></a><a>Inbox<span>3</span></a><div class=\"ds-label\">Money</div><a class=\"sm\">Budgets<span>1</span></a><a class=\"sm\">Portfolio</a></nav>",
+      "css": ":host{--a:#F2B84B;--on-a:#241A06;--raised:#1C1A17;--surface:#161512;--appbar:#22201C;--line:color-mix(in srgb,#F1EEE9 9%,transparent);--hover:color-mix(in srgb,#F1EEE9 5%,transparent);--tint:color-mix(in srgb,#F2B84B 12%,transparent);--ink:#F1EEE9;--muted:#B6B2AA;--ground:#0E0D0B;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-nav{background:var(--surface);padding:12px;width:236px;display:flex;flex-direction:column;gap:2px}.ds-nav a{display:flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;color:var(--ink);font:400 14px Roboto,sans-serif;cursor:pointer}.ds-nav a.sm{min-height:40px}.ds-nav a span{margin-left:auto;font-size:12px;color:var(--muted)}.ds-nav a:hover:not(.on){background:var(--hover)}.ds-nav a.on{background:var(--a);color:var(--on-a);font-weight:600}.ds-nav a.on span{color:inherit}.ds-label{margin-top:12px;padding:4px 16px;font:600 11.5px Roboto,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}"
+    },
+    {
+      "name": "Icon Rail",
+      "kind": "nav",
+      "refersTo": "rail-link",
+      "description": "76px rail of 48px rounded-square links on tablets.",
+      "html": "<nav class=\"ds-rail\"><a class=\"on\" aria-label=\"My Day\">☀</a><a aria-label=\"Inbox\">▤</a><hr><a aria-label=\"Budgets\">▣</a></nav>",
+      "css": ":host{--a:#F2B84B;--on-a:#241A06;--raised:#1C1A17;--surface:#161512;--appbar:#22201C;--line:color-mix(in srgb,#F1EEE9 9%,transparent);--hover:color-mix(in srgb,#F1EEE9 5%,transparent);--tint:color-mix(in srgb,#F2B84B 12%,transparent);--ink:#F1EEE9;--muted:#B6B2AA;--ground:#0E0D0B;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-rail{width:76px;background:var(--surface);display:flex;flex-direction:column;align-items:center;gap:4px;padding:16px 0}.ds-rail a{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:var(--muted);cursor:pointer}.ds-rail a:hover:not(.on){background:var(--hover)}.ds-rail a.on{background:var(--a);color:var(--on-a)}.ds-rail a:focus-visible{outline:2px solid var(--a)}.ds-rail hr{width:32px;border:0;border-top:1px solid var(--line);margin:8px 0}"
+    },
+    {
+      "name": "Floating Bottom Bar",
+      "kind": "nav",
+      "refersTo": "bottom-nav",
+      "description": "Phone bar: floating pill, active slot filled, My Day raised.",
+      "html": "<div class=\"ds-bar\"><a class=\"on\">Inbox</a><a>Areas</a><a class=\"day\"><i>☀</i>My Day</a><a>Budgets</a><a>Portfolio</a></div>",
+      "css": ":host{--a:#F2B84B;--on-a:#241A06;--raised:#1C1A17;--surface:#161512;--appbar:#22201C;--line:color-mix(in srgb,#F1EEE9 9%,transparent);--hover:color-mix(in srgb,#F1EEE9 5%,transparent);--tint:color-mix(in srgb,#F2B84B 12%,transparent);--ink:#F1EEE9;--muted:#B6B2AA;--ground:#0E0D0B;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-bar{display:grid;grid-template-columns:repeat(5,1fr);align-items:center;justify-items:center;height:68px;border-radius:34px;background:var(--appbar);border:1px solid var(--line);margin:40px 12px 14px;font:500 11px Roboto,sans-serif;color:var(--muted)}.ds-bar a{width:56px;height:56px;border-radius:28px;display:grid;place-items:center}.ds-bar a.on{background:var(--a);color:var(--on-a);font-weight:600}.ds-bar .day{height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:8px}.ds-bar .day i{width:58px;height:58px;margin-top:-30px;border-radius:50%;display:grid;place-items:center;background:var(--raised);color:var(--a);box-shadow:0 0 0 4px var(--ground);font-style:normal}"
+    },
+    {
+      "name": "Quick Actions",
+      "kind": "button",
+      "description": "My Day quick actions as pills from 600px.",
+      "html": "<div class=\"ds-qa\"><button><i>+</i>Task</button><button><i>−</i>Expense</button><button><i>+</i>Income</button><button><i>⇩</i>Inbox</button></div>",
+      "css": ":host{--a:#F2B84B;--on-a:#241A06;--raised:#1C1A17;--surface:#161512;--appbar:#22201C;--line:color-mix(in srgb,#F1EEE9 9%,transparent);--hover:color-mix(in srgb,#F1EEE9 5%,transparent);--tint:color-mix(in srgb,#F2B84B 12%,transparent);--ink:#F1EEE9;--muted:#B6B2AA;--ground:#0E0D0B;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-qa{display:flex;flex-wrap:wrap;gap:8px}.ds-qa button{flex:1 1 auto;display:flex;align-items:center;gap:8px;height:48px;padding:0 14px 0 8px;border:1px solid var(--line);border-radius:999px;background:var(--raised);color:var(--ink);font:500 14px Roboto,sans-serif;cursor:pointer}.ds-qa i{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--tint);color:var(--a);font-style:normal}.ds-qa button:hover{background:var(--hover)}.ds-qa button:focus-visible{outline:2px solid var(--a)}"
+    },
+    {
+      "name": "Underline Tabs",
+      "kind": "nav",
+      "description": "My Day tabs below 1280px; 3px accent underline.",
+      "html": "<div class=\"ds-tabs\" role=\"tablist\"><button class=\"on\">Tasks</button><button>Schedule · 2</button><button>Habits</button></div>",
+      "css": ":host{--a:#F2B84B;--on-a:#241A06;--raised:#1C1A17;--surface:#161512;--appbar:#22201C;--line:color-mix(in srgb,#F1EEE9 9%,transparent);--hover:color-mix(in srgb,#F1EEE9 5%,transparent);--tint:color-mix(in srgb,#F2B84B 12%,transparent);--ink:#F1EEE9;--muted:#B6B2AA;--ground:#0E0D0B;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-tabs{display:flex;border-bottom:1px solid var(--line)}.ds-tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:12px 8px;font:500 14px Roboto,sans-serif;border-bottom:3px solid transparent;cursor:pointer}.ds-tabs button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--a)}.ds-tabs button:focus-visible{outline:2px solid var(--a)}"
     },
     {
       "name": "Section Heading",
       "kind": "custom",
       "description": "Section title with a muted pill count.",
       "html": "<div class=\"ds-sec\"><span>Scheduled</span><span class=\"ds-count\">2</span></div>",
-      "css": ":host{--a:#81C784;--on-a:#212121;--raised:#1B1B1B;--line:rgba(255,255,255,.07);--ink:#EEEEEE;--muted:#BDBDBD;--ground:#121212;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-sec{display:flex;gap:8px;align-items:center;font:600 14px Roboto,sans-serif;color:var(--a)}.ds-count{background:rgba(255,255,255,.08);color:var(--ink);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:500}"
+      "css": ":host{--a:#F2B84B;--on-a:#241A06;--raised:#1C1A17;--surface:#161512;--appbar:#22201C;--line:color-mix(in srgb,#F1EEE9 9%,transparent);--hover:color-mix(in srgb,#F1EEE9 5%,transparent);--tint:color-mix(in srgb,#F2B84B 12%,transparent);--ink:#F1EEE9;--muted:#B6B2AA;--ground:#0E0D0B;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-sec{display:flex;gap:8px;align-items:center;font:600 13px Roboto,sans-serif;letter-spacing:.02em;color:var(--a)}.ds-count{background:var(--hover);color:var(--ink);border-radius:999px;padding:1px 8px;font-size:12px;font-weight:500}"
     },
     {
       "name": "Page Icon Tile",
@@ -151,42 +197,45 @@
       "refersTo": "page-icon-tile",
       "description": "Tint-filled rounded tile beside a page title.",
       "html": "<div class=\"ds-head\"><span class=\"ds-tile\"><svg viewBox=\"0 0 24 24\" width=\"22\" height=\"22\"><path fill=\"currentColor\" d=\"M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z\"/></svg></span><div><div class=\"ds-title\">Work</div><div class=\"ds-sub\">2 lists · 5 open tasks</div></div></div>",
-      "css": ":host{--a:#81C784;--on-a:#212121;--raised:#1B1B1B;--line:rgba(255,255,255,.07);--ink:#EEEEEE;--muted:#BDBDBD;--ground:#121212;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-head{display:flex;gap:16px;align-items:center;color:var(--ink)}.ds-tile{width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--a) 12%,transparent);color:var(--a);display:grid;place-items:center}.ds-title{font:600 20px/1.15 Roboto,sans-serif}.ds-sub{font-size:12.5px;color:var(--muted);margin-top:2px}"
+      "css": ":host{--a:#F2B84B;--on-a:#241A06;--raised:#1C1A17;--surface:#161512;--appbar:#22201C;--line:color-mix(in srgb,#F1EEE9 9%,transparent);--hover:color-mix(in srgb,#F1EEE9 5%,transparent);--tint:color-mix(in srgb,#F2B84B 12%,transparent);--ink:#F1EEE9;--muted:#B6B2AA;--ground:#0E0D0B;font-family:Roboto,Helvetica,Arial,sans-serif}.ds-head{display:flex;gap:16px;align-items:center;color:var(--ink)}.ds-tile{width:44px;height:44px;border-radius:12px;background:var(--tint);color:var(--a);display:grid;place-items:center}.ds-title{font:600 20px/1.15 Roboto,sans-serif}.ds-sub{font-size:12.5px;color:var(--muted);margin-top:2px}"
     }
   ],
   "narrative": {
     "northStar": "The Home Panel",
-    "overview": "PSPad opens on one panel that runs the day: today's tasks to see and tick,\na task or a budget entry added in one move, budgets and investments shown\nat a glance. Every other screen is one step away from it and reads as a\nroom of that same house. The direction comes from the maintainer's own\nsmart-home app: tiles you operate in place, flat surfaces with a thin\noutline, one accent that means \"on\".\n\nThe palette stays PSPad's own: neutral greys with a single user-chosen\naccent (Garden Green by default) in light and dark themes. The look is\ncalm and practical, built for checking several times a day on a phone\nand planning on a computer. Information sits in rounded groups; colour is\nspent on state (overdue, scheduled time, selected, done), never on\ndecoration.\n\nRejected: warm brown or yellow grounds copied from the smart-home app\n(PSPad keeps its colours); decorative gradients; heavy shadows.",
+    "overview": "PSPad opens on one panel that runs the day: today's tasks to see and tick,\na task or a budget entry added in one move, budgets and investments shown\nat a glance. Every other screen is one step away from it and reads as a\nroom of that same house. The direction comes from the maintainer's own\nsmart-home app, and since 2026-12-20 that includes its colour: warm Amber\nas the default accent, grounds and text faintly tinted with the accent's\nhue, tiles you operate in place, flat surfaces with a thin outline, one\naccent that means \"on\".\n\nThe accent stays the user's choice in Settings; whatever it is, the\nneutrals take its hue, so the whole palette follows it. The look is calm\nand practical, built for checking several times a day on a phone and\nplanning on a computer. Lists are open rows on the page; tiles and cards\nare flat outlined surfaces; colour is spent on state (overdue, scheduled\ntime, selected, active, done), never on decoration.\n\nRejected: Material grey grounds that ignore the accent; boxed row groups;\ndecorative gradients; heavy shadows.",
     "keyCharacteristics": [
       "One home panel as the centre; other screens are one step away.",
-      "Flat tonal surfaces with a 1px line, no ambient shadow.",
-      "One accent, chosen by the user, used for state and the main action.",
-      "Rounded groups (12px) holding rows; pills (999px) for actions and tabs.",
-      "Same rules on phone and desktop; layout adapts."
+      "Neutrals tinted with the accent's hue; Amber by default.",
+      "Open rows for lists; flat tiles with a 1px line for everything else.",
+      "One accent, chosen by the user, used for state, the active place and the main action; the active place is a filled accent pill.",
+      "A shell that adapts: drawer from 1280px, icon rail from 960px, floating bottom bar on a phone."
     ],
     "rules": [
       {
         "name": "The One Accent Rule",
-        "body": "Only the accent and the status colours carry hue. If an element is coloured and it is not state or the main action, it is wrong.",
+        "body": "Only the accent and the status colours carry real hue; the neutrals only whisper it. If an element is coloured and it is not state, the active place or the main action, it is wrong.",
         "section": "colors"
       },
       {
         "name": "The Flat Tile Rule",
-        "body": "Depth comes from tone and a 1px line, never from a shadow; the floating add button is the only lifted element.",
+        "body": "Depth comes from tone and a 1px line, never from a shadow; only the floating phone bar, its raised My Day circle and a page's floating add button lift.",
         "section": "elevation"
       }
     ],
     "dos": [
       "**Do** reference the accent through `--mud-palette-primary`, never a hex, so every preset and custom colour works.",
-      "**Do** build containers as Raised surfaces with a 1px `--pspad-line` border at 12px radius.",
+      "**Do** take neutrals from the theme (`--mud-palette-*`, `--pspad-*`); hex values live only in `Theme/`.",
+      "**Do** put lists on the page as open rows; keep tiles and cards as Raised surfaces with a 1px `--pspad-line` border at 12px radius.",
+      "**Do** mark the active place with a filled accent pill and contrast text.",
       "**Do** keep both themes; check each screen in light and dark.",
-      "**Do** keep the 4.5:1 contrast the accent derivation guarantees.",
+      "**Do** keep the 4.5:1 contrast the accent derivation and the neutrals guarantee.",
       "**Do** prefer MudBlazor components over custom `pspad-*` markup."
     ],
     "donts": [
-      "**Don't** import the smart-home app's warm brown grounds or yellow accent.",
-      "**Don't** add new shadows; the floating add button is the only lifted element.",
-      "**Don't** use colour for decoration; hue means state or the main action.",
+      "**Don't** use untinted Material greys for grounds or text.",
+      "**Don't** box a list in a card.",
+      "**Don't** add new shadows beyond the floating phone bar, its My Day circle and a page's floating add button.",
+      "**Don't** use colour for decoration; hue means state, the active place or the main action.",
       "**Don't** let a task row's details squeeze the name; they wrap under it."
     ]
   }

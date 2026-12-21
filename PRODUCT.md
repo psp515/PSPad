@@ -58,7 +58,12 @@ Push reminders on devices that allow them.
 ## Brand Commitments
 
 - Name PSPad; icon `brand/icon.svg`.
-- Binding (2026-12-20): the UI refactor keeps PSPad's current colour scheme.
+- Binding (2026-12-20, superseding the earlier "keep the current colour
+  scheme"): Amber is the default accent; grounds, surfaces, lines and
+  secondary text carry a faint tint of the accent's hue; the shell follows
+  the smart-home app (drawer sections with filled pills, an icon rail on
+  tablets, a floating phone bar). The accent stays the user's choice in
+  Settings (`specs/amber-redesign-design.md`).
 - Binding reference (2026-12-20): the maintainer's own smart-home app
   (screenshots supplied in conversation; different stack, visual reference
   only) sets the component direction the refactor should move towards.

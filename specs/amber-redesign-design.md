@@ -49,6 +49,14 @@ for every preset and custom colour, through `PSPadTheme`:
 
 For Amber these are about `#0E0D0B`, `#161412`, `#1F1C19`, `#1A1815`,
 `#F2EFEA`, `#B8B2A7` (dark) and `#F7F3EC`, `#1D1A16`, `#67605A` (light).
+The message ground (`--pspad-message-ground`, snackbars) is
+`hsl(H, 8%, 17%)` dark and `#FFFFFF` light; `Components/ThemeGrounds.razor`
+writes it and `--pspad-raised` as CSS variables from the current theme. An
+achromatic custom accent (saturation 0: white, black, grey) gets untinted
+neutrals (saturation 0 at the same lightness). The boot splash in
+`index.html` paints Amber grounds (`#F6F3EE` light, `#0E0D0B` dark) before
+the first Blazor render, so the first paint never flashes the old greys.
+
 Lines: `--pspad-line` = `color-mix(in srgb, var(--mud-palette-text-primary) 9%, transparent)`,
 `--pspad-line-strong` 16%, `--pspad-hover` 5%. Status: Error dark
 `#F28B82` / light `#C62828`; Warning dark `#FF8A65` / light `#D84315`
@@ -106,14 +114,18 @@ keeps bottom padding so nothing hides under the bar.
   "Sun, 20 Dec" on a phone, "Sunday, 20 December" from 960px — with a
   chevron, a caption "Today · Week 51 · 5 to do" (the day word as in
   `DueDayText.Describe`), and it opens the existing date dialog; its
-  accessible name keeps "Pick a date".
+  accessible name keeps "Pick a date". The hidden `h1` shows from 960px
+  only; below it the phone top bar's title is the page's `h1`, so each
+  width has exactly one `h1`.
 - **Week strip**: one row of seven days, no month line, no arrows on a
   phone (swipe stays; the existing Previous/Next week buttons remain from
   960px). From 960px the days are 52px tiles (radius 14px, Raised ground,
   line), the picked day filled with the accent.
 - **Quick actions**: on a phone a Raised tile of four columns, each a 44px
   tinted circle with the accent icon over a 12.5px label; from 600px a row
-  of four 48px pills with a 32px tinted icon circle and the label. Names
+  of four 48px pills with a 32px tinted icon circle and the label,
+  wrapping to two rows when the task column is narrow (about 308px at
+  1280px). Names
   unchanged ("Task" shows, accessible name "Add task" so it stands in for
   the removed floating button).
 - **Tabs** (<1280px): underline tabs under the quick actions: Tasks,
