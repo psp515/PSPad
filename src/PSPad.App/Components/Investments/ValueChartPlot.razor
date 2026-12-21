@@ -150,7 +150,7 @@ else
         _shown = ChartRanges.Within(Points, point => point.Day, _range, Today);
         _data = ValueChartData.For(_shown, _mode);
         _series = [.. _data.Series.Select(line => new ChartSeries<double> { Name = T[line.Key], Data = line.Data })];
-        _labels = ChartAxis.Labels(_shown, point => point.Day, _shown.Count < 2 ? null : _shown[^1].Day.DayNumber - _shown[0].Day.DayNumber);
+        _labels = ChartAxis.DayLabels(_shown, point => point.Day, formatOverRange: _shown.Count < 2 ? null : _shown[^1].Day.DayNumber - _shown[0].Day.DayNumber);
     }
 
     public void Dispose() => Preference.Changed -= OnThemeChanged;

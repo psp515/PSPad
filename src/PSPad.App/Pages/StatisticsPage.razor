@@ -77,9 +77,11 @@ else if (_overview is { } overview)
                         <EmptyState Inline="true" Message="@T["OnlyOneDay"]" />
                         break;
                     default:
-                        <MudChart ChartType="ChartType.StackedBar" ChartSeries="@CompletionsSeries(overview)"
-                                  ChartLabels="@DayLabels(overview.Completions, day => day.Day)"
-                                  ChartOptions="@DoneOptions(overview.Completions)" Width="100%" Height="@ChartHeight" />
+                        <div class="pspad-chart-plot">
+                            <MudChart ChartType="ChartType.StackedBar" ChartSeries="@CompletionsSeries(overview)"
+                                      ChartLabels="@DayLabels(overview.Completions, day => day.Day)"
+                                      ChartOptions="@DoneOptions(overview.Completions)" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                        </div>
                         break;
                 }
             </ChildContent>
@@ -118,9 +120,11 @@ else if (_overview is { } overview)
                     break;
                 default:
                     var openSeries = OpenSeries(overview);
-                    <MudChart ChartType="ChartType.Line" ChartSeries="@openSeries"
-                              ChartLabels="@DayLabels(overview.Outstanding, day => day.Day)"
-                              ChartOptions="@OpenOptions(overview.Outstanding, openSeries[0])" Width="100%" Height="@ChartHeight" />
+                    <div class="pspad-chart-plot">
+                        <MudChart ChartType="ChartType.Line" ChartSeries="@openSeries"
+                                  ChartLabels="@DayLabels(overview.Outstanding, day => day.Day)"
+                                  ChartOptions="@OpenOptions(overview.Outstanding, openSeries[0])" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                    </div>
                     break;
             }
         </PanelTile>
@@ -135,9 +139,11 @@ else if (_overview is { } overview)
                     <EmptyState Inline="true" Message="@T["OnlyOneWeek"]" />
                     break;
                 default:
-                    <MudChart ChartType="ChartType.Bar" ChartSeries="@CapturesSeries(overview)"
-                              ChartLabels="@DayLabels(overview.InboxCaptures, week => week.WeekStart, DaySpanOf(overview.InboxCaptures))"
-                              ChartOptions="@CapturesOptions(overview.InboxCaptures)" Width="100%" Height="@ChartHeight" />
+                    <div class="pspad-chart-plot">
+                        <MudChart ChartType="ChartType.Bar" ChartSeries="@CapturesSeries(overview)"
+                                  ChartLabels="@DayLabels(overview.InboxCaptures, week => week.WeekStart, DaySpanOf(overview.InboxCaptures))"
+                                  ChartOptions="@CapturesOptions(overview.InboxCaptures)" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                    </div>
                     break;
             }
             <div class="pspad-sr-only">
@@ -192,7 +198,6 @@ else if (_overview is { } overview)
 
     string RangeSubtitle => _days == Year ? T["LastYear"] : T["LastDays", _days];
 
-    string ChartHeight => _isDesktop ? "200px" : "160px";
 
     int MaxLabels => _isDesktop ? ChartAxis.MaxLabels : ChartAxis.PhoneMaxLabels;
 

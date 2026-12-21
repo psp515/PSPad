@@ -72,8 +72,10 @@
             <ChildContent>
                 @if (HasMonthFigures)
                 {
-                    <MudChart ChartType="ChartType.Bar" ChartSeries="@_perMonth" ChartLabels="@_labels"
-                              ChartOptions="@PerMonthOptions" Width="100%" Height="200px" />
+                    <div class="pspad-chart-plot">
+                        <MudChart ChartType="ChartType.Bar" ChartSeries="@_perMonth" ChartLabels="@_labels"
+                                  ChartOptions="@PerMonthOptions" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                    </div>
                 }
                 else
                 {
@@ -119,8 +121,10 @@
                 }
                 else
                 {
-                    <MudChart ChartType="ChartType.StackedBar" ChartSeries="@_byCategory" ChartLabels="@_labels"
-                              ChartOptions="@ByCategoryOptions" Width="100%" Height="200px" />
+                    <div class="pspad-chart-plot">
+                        <MudChart ChartType="ChartType.StackedBar" ChartSeries="@_byCategory" ChartLabels="@_labels"
+                                  ChartOptions="@ByCategoryOptions" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                    </div>
                     <div class="pspad-sr-only">
                         <table>
                             <caption>@T["SpendByCategoryPerMonth"]</caption>
@@ -158,7 +162,7 @@
             }
             else
             {
-                <NetWorthByTypeChart Months="@Summary.NetWorth" Labels="@_labels" Height="200px" Caption="@T["NetWorthByHoldingType"]" />
+                <NetWorthByTypeChart Months="@Summary.NetWorth" Labels="@_labels" Caption="@T["NetWorthByHoldingType"]" />
             }
         </PanelTile>
     </div>

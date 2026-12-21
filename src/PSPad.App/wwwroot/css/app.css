@@ -59,7 +59,7 @@ h1[tabindex="-1"]:focus {
 .pspad-heatmap-readout {
     min-height: 1.1rem;
     padding: 4px 0;
-    background-color: var(--mud-palette-surface);
+    background-color: var(--pspad-raised);
 }
 
 /* Only an answered readout sticks: a year of month sections is taller than a phone
@@ -2816,19 +2816,27 @@ button.pspad-heatmap-cell:focus-visible {
     overflow-y: auto;
 }
 
-.pspad-goal-chart-plot {
+.pspad-goal-chart-plot,
+.pspad-chart-plot {
     display: flex;
     flex-direction: column;
     height: 200px;
 }
 
-.pspad-goal-chart-plot > .mud-chart {
+.pspad-goal-chart-plot > *,
+.pspad-chart-plot > * {
     flex: 1 1 auto;
     min-height: 0;
 }
 
+.pspad-goal-chart-plot .mud-chart,
+.pspad-chart-plot .mud-chart {
+    height: 100%;
+}
+
 @media (max-width: 599.98px) {
-    .pspad-goal-chart-plot {
+    .pspad-goal-chart-plot,
+    .pspad-chart-plot {
         height: 160px;
     }
 }

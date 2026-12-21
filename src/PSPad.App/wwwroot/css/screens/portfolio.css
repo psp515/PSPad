@@ -33,10 +33,6 @@ a.pspad-filter-chip {
 }
 
 .pspad-portfolio-preview-icon {
-    margin-left: -42px;
-}
-
-.pspad-portfolio-preview-icon {
     display: grid;
     place-items: center;
     flex: none;
@@ -112,9 +108,13 @@ a.pspad-filter-chip {
     height: 200px;
 }
 
-.pspad-value-chart-plot > .mud-chart {
+.pspad-value-chart-plot > * {
     flex: 1 1 auto;
     min-height: 0;
+}
+
+.pspad-value-chart-plot .mud-chart {
+    height: 100%;
 }
 
 .pspad-value-chart-plot-full {

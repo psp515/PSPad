@@ -7,8 +7,10 @@
 @implements IDisposable
 
 <ChartLegend Class="pspad-budget-chart-legend" Items="@Legend" />
-<MudChart Class="@Class" ChartType="ChartType.StackedBar" ChartSeries="@_series" ChartLabels="@Labels"
-          ChartOptions="@Options" Width="100%" Height="@Height" />
+<div class="@($"pspad-chart-plot {Class}".Trim())">
+    <MudChart ChartType="ChartType.StackedBar" ChartSeries="@_series" ChartLabels="@Labels"
+              ChartOptions="@Options" Width="100%" Height="100%" MatchBoundsToSize="true" />
+</div>
 <div class="pspad-sr-only">
     <table>
         <caption>@Caption</caption>
@@ -43,8 +45,6 @@
     [Parameter, EditorRequired] public IReadOnlyList<NetWorthMonth> Months { get; set; } = [];
 
     [Parameter, EditorRequired] public string[] Labels { get; set; } = [];
-
-    [Parameter] public string Height { get; set; } = "260px";
 
     [Parameter, EditorRequired] public string Caption { get; set; } = "";
 
