@@ -145,6 +145,11 @@ public sealed class InvestmentQuery(IReplica replica, IInvestmentQuotes quotes)
         {
             DisplayCurrency = displayCurrency,
             Adjusted = adjusted,
+            QuotedToday = asked
+                .Where(instrument => quotes.FetchedAt(instrument.Symbol) is { } at
+                    && DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(at, zone).DateTime) == today)
+                .Select(instrument => instrument.Ticker)
+                .ToHashSet(StringComparer.Ordinal),
         };
     }
 

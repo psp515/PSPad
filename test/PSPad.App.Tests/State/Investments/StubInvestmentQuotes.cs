@@ -17,6 +17,8 @@ public sealed class StubInvestmentQuotes : IInvestmentQuotes
 
     public HashSet<string> Stale { get; } = new(StringComparer.Ordinal);
 
+    public Dictionary<string, DateTimeOffset> Fetched { get; } = new(StringComparer.Ordinal);
+
     public int Generation { get; set; }
 
     public DateOnly QuoteDay { get; set; } = new(2026, 10, 30);
@@ -40,7 +42,7 @@ public sealed class StubInvestmentQuotes : IInvestmentQuotes
                 rate => (IReadOnlyList<DailyRate>)[.. rate.Value.Where(daily => daily.Date >= from && daily.Date <= to)])));
     }
 
-    public DateTimeOffset? FetchedAt(string symbol) => null;
+    public DateTimeOffset? FetchedAt(string symbol) => Fetched.TryGetValue(symbol, out var at) ? at : null;
 
     public bool IsStale(string symbol) => Stale.Contains(symbol);
 }

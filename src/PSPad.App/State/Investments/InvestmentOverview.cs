@@ -24,6 +24,19 @@ public sealed record InvestmentOverview(
 
     public required IReadOnlyList<InvestmentOperation> Adjusted { get; init; }
 
+    public IReadOnlySet<string> QuotedToday { get; init; } = new HashSet<string>(StringComparer.Ordinal);
+
+    public DayChange? DayChangeOf(Guid? accountId)
+    {
+        if (accountId is { } id)
+        {
+            return Figures.TryGetValue(id, out var figures) ? DayChanges.OfAccount(figures, Prices, Fx, Today, QuotedToday) : null;
+        }
+
+        return DayChanges.InPln(
+            Figures.Values.Select(figures => (figures, DayChanges.OfAccount(figures, Prices, Fx, Today, QuotedToday))), Fx, Today);
+    }
+
     public SecondaryFigures? SecondaryOf(Guid? accountId) => SecondaryFigures.For(this, accountId);
 
     public IReadOnlyList<InvestmentAccount> Open => [.. Accounts.Where(account => !account.IsArchived)];

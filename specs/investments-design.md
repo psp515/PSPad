@@ -667,6 +667,38 @@ and are divided by 100 first.
 point for one day, plus the day each instrument's price is from. The budget
 link (§8) uses it.
 
+### 5.7 Change today
+
+`DayChanges` gives how much the open positions moved today, from the price
+series the client already holds (§6.4): Yahoo's daily bars plus the latest
+market price, dated by day. No new quote field is needed, so no ADR.
+
+For each open position (quantity above 0), with `today` in the user's time
+zone and the last close on or before `today`:
+
+- **Traded today** (the last close is dated `today`): change = (that close
+  − the last close before `today`) × quantity, and its value yesterday =
+  that earlier close × quantity. Without an earlier close it is left out.
+- **Not traded yet** (the last close is older, and the symbol's quote was
+  fetched today): change 0, value yesterday = its value now. Before a
+  market opens, on a weekend or a holiday its positions add nothing.
+- **Left out:** no price at all, or a quote not fetched today (offline
+  with yesterday's cache), so an old close is never read as "unchanged".
+
+Amounts follow §5.4: instrument currency (minor units scaled) to the
+account currency at the close's day. One account gives its change in its
+own currency; All accounts adds each account's change × today's NBP rate
+to PLN, as §5.3 does with values (an account without a rate is left out).
+The percentage is the change ÷ the counted positions' value yesterday;
+cash is not in it. A position bought today counts from yesterday's close.
+
+On the Positions page the strip shows a **Today** figure (PL "Dziś") after
+net deposits: the signed change in the strip's currency, green when up and
+red when down, its meta the percentage, followed by "· 3 of 5 positions"
+(PL "· 3 z 5 pozycji") when some open positions were left out. It is
+hidden when no position was counted, or when every counted position's
+change is 0 (outside a trading day, or before the markets open).
+
 ## 6. Quotes
 
 ### 6.1 Endpoint
@@ -808,8 +840,8 @@ FAB per page (`adr/0033`).
   one per unarchived account; the route follows the chip.
 - **Tabs:** Positions, Operations, Accounts.
 - **Positions:**
-  - `MoneyHero` with the account value, total profit and net deposits (and
-    cash for one account), then a stat row: put in, taken out, moved in
+  - `MoneyHero` with the account value, total profit and net deposits,
+    the change today (§5.7) and cash for one account, then a stat row: put in, taken out, moved in
     and moved out (one account only, each only when not zero), realized
     result, realized gains, realized losses, unrealized, dividends net,
     passive income, fees, currency difference (PLN view only), and for a
@@ -945,6 +977,8 @@ Unit tests (`[UnitTest]`), behaviour only (`adr/0080`):
   import, and the cap messages. The
   user's real export never enters the repository.
 - Symbol mapping.
+- Change today: traded and not-yet-traded positions, stale quotes left
+  out, conversion to PLN, the hiding rule.
 - Budget link: value on a day, stale and missing prices, one holding per
   account, `StartBalanceMonth` carrying the id.
 

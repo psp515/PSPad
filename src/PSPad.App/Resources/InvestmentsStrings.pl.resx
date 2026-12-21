@@ -519,6 +519,12 @@
   <data name="ValueMetaAll" xml:space="preserve">
     <value>wszystkie konta, w PLN</value>
   </data>
+  <data name="Today" xml:space="preserve">
+    <value>Dziś</value>
+  </data>
+  <data name="TodayCovers" xml:space="preserve">
+    <value>{0} z {1} pozycji</value>
+  </data>
   <data name="ProfitShareMeta" xml:space="preserve">
     <value>{0} wpłat netto</value>
   </data>

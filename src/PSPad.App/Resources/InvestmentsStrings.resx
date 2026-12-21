@@ -519,6 +519,12 @@
   <data name="ValueMetaAll" xml:space="preserve">
     <value>all accounts, in PLN</value>
   </data>
+  <data name="Today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="TodayCovers" xml:space="preserve">
+    <value>{0} of {1} positions</value>
+  </data>
   <data name="ProfitShareMeta" xml:space="preserve">
     <value>{0} of net deposits</value>
   </data>
