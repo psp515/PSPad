@@ -86,6 +86,7 @@ test('the Habits page ticks habits from open rows, keeps points in one tile and 
     await expect(edit).toContainText('today 1×');
     await expect(subline(page, 'Today +2 · resets at midnight')).toBeVisible();
     const primary = await paletteColour(page, '--mud-palette-primary');
+    await page.mouse.move(0, 0);
     await expect.poll(() => tick.evaluate((button) => getComputedStyle(button).backgroundColor)).toBe(primary);
   });
 
