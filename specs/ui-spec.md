@@ -1554,7 +1554,8 @@ Filled = active/set state, Outlined = inactive/unset state — e.g. a starred
 task shows `Filled.Star`, an unstarred one shows `Outlined.StarBorder`.
 
 **One brand mark, boot to first screen.** `wwwroot/index.html` inlines the
-`brand/icon.svg` mark (sage tile, animated check-path draw) as the boot
+`brand/icon.svg` mark (three tiles on a dark ground forming a P, two lit
+in Amber; the third lights up and dims as the boot animation) as the boot
 splash, painted before `MudBlazor.min.css` and before WASM starts. The same
 mark renders inside the app via `Components/BrandLoader.razor` wherever the
 shell would otherwise show a bare spinner, and on the four `Authentication.razor`

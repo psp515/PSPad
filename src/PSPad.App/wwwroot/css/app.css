@@ -577,21 +577,19 @@ button.pspad-heatmap-cell:focus-visible {
     height: 72px;
 }
 
-.pspad-brand-loader .pspad-boot-check {
-    stroke-dasharray: 200;
-    stroke-dashoffset: 200;
-    animation: pspad-draw 1.8s ease-in-out infinite;
+.pspad-brand-loader .pspad-boot-tile {
+    animation: pspad-light 1.8s ease-in-out infinite;
 }
 
-@keyframes pspad-draw {
-    0%   { stroke-dashoffset: 200; }
-    45%  { stroke-dashoffset: 0; }
-    75%  { stroke-dashoffset: 0; }
-    100% { stroke-dashoffset: -200; }
+@keyframes pspad-light {
+    0%   { fill: #4A4234; }
+    45%  { fill: #F2B84B; }
+    75%  { fill: #F2B84B; }
+    100% { fill: #4A4234; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .pspad-brand-loader .pspad-boot-check { animation: none; stroke-dashoffset: 0; }
+    .pspad-brand-loader .pspad-boot-tile { animation: none; }
 }
 
 .pspad-welcome {

@@ -11,9 +11,11 @@ public class BootScreenTests
     static readonly string Program = File.ReadAllText(PathToProgram());
 
     [Fact]
-    public void ItCarriesTheBrandCheckPath()
+    public void ItCarriesTheBrandTiles()
     {
-        Assert.Contains("M184,272 l48,48 l96,-120", Markup);
+        Assert.Contains("<rect x=\"112\" y=\"112\" width=\"132\" height=\"288\" rx=\"40\" fill=\"#F2B84B\" />", Markup);
+        Assert.Contains("<rect x=\"268\" y=\"112\" width=\"132\" height=\"132\" rx=\"36\" fill=\"#F2B84B\" />", Markup);
+        Assert.Contains("<rect class=\"pspad-boot-tile\" x=\"268\" y=\"268\" width=\"132\" height=\"132\" rx=\"36\" fill=\"#4A4234\" />", Markup);
     }
 
     [Fact]
