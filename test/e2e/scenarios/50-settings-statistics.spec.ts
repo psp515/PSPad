@@ -34,11 +34,7 @@ async function paletteColor(page: Page, name: string) {
 
 async function chartPaint(page: Page, tile: Locator) {
   const paints = await tile.evaluate((element) => {
-    const svg = element.querySelector('svg');
-    if (!svg) {
-      return [];
-    }
-    return [...svg.querySelectorAll('[fill], [stroke]')]
+    return [...element.querySelectorAll('svg:not(.mud-icon-root) [fill], svg:not(.mud-icon-root) [stroke]')]
       .flatMap((shape) => [shape.getAttribute('fill'), shape.getAttribute('stroke')])
       .filter((paint): paint is string => !!paint && paint !== 'none' && paint !== 'transparent' && !paint.startsWith('url('));
   });
@@ -57,7 +53,7 @@ function overview(range: number, busy: boolean) {
     tiles: busy ? { doneToday: 4, openedToday: 3, doneThisWeek: 27, netChange: -3 } : { doneToday: 0, openedToday: 0, doneThisWeek: 0, netChange: 0 },
     completions: days(range, value).map(({ day, count }, index) => ({
       day,
-      planned: index === range - 2 ? 3 : index === range - 1 ? (busy ? 4 : 0) : count,
+      planned: index === range - 2 ? (busy ? 3 : 0) : index === range - 1 ? (busy ? 4 : 0) : count,
       unplanned: busy && index % 3 === 0 && index < range - 2 ? 1 : 0,
     })),
     opened: days(range, value),
@@ -128,16 +124,17 @@ test('Settings is one column of titled groups with Sync now as its only button',
   });
 
   await test.step('Sync now is the only outlined button; the rest are quiet text buttons', async () => {
+    const syncNow = page.getByRole('group', { name: 'Sync', exact: true }).getByRole('button', { name: 'Sync now', exact: true });
     const border = (button: Locator) => button.evaluate((element) => getComputedStyle(element).borderTopWidth);
-    await expect(main.getByRole('button', { name: 'Sync now', exact: true })).toBeVisible();
-    expect(await border(main.getByRole('button', { name: 'Sync now', exact: true }))).not.toBe('0px');
+    await expect(syncNow).toBeVisible();
+    expect(await border(syncNow)).not.toBe('0px');
     expect(await border(main.getByRole('button', { name: 'Sign out', exact: true }))).toBe('0px');
     expect(await border(main.getByRole('button', { name: 'Delete account', exact: true }))).toBe('0px');
   });
 
   await test.step('Delete account is the last row, in the error colour', async () => {
     const remove = main.getByRole('button', { name: 'Delete account', exact: true });
-    const sync = main.getByRole('button', { name: 'Sync now', exact: true });
+    const sync = page.getByRole('group', { name: 'Sync', exact: true }).getByRole('button', { name: 'Sync now', exact: true });
     expect((await remove.boundingBox())!.y).toBeGreaterThan((await sync.boundingBox())!.y);
     expect(await remove.evaluate((element) => getComputedStyle(element).color)).toBe(await paletteColor(page, '--mud-palette-error'));
     await expect(page.getByText('Danger zone')).toHaveCount(0);
@@ -146,8 +143,7 @@ test('Settings is one column of titled groups with Sync now as its only button',
   await test.step('on a phone the groups stack without sideways scrolling', async () => {
     await page.setViewportSize(phoneViewport);
     await expect(page.getByRole('group', { name: 'Appearance', exact: true })).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   });
 });
 
@@ -246,8 +242,7 @@ test('Statistics shows a figure strip and themed charts, with the log on its own
     const third = (await statFigure(page, 'Done in 7 days').boundingBox())!;
     expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(1);
     expect(third.y).toBeGreaterThan(first.y + first.height - 1);
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     await page.setViewportSize(desktopViewport);
   });
 });

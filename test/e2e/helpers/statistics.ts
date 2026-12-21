@@ -6,7 +6,7 @@ export function statFigure(page: Page, label: string) {
 }
 
 export async function expectStat(page: Page, label: string, value: string) {
-  await expect(statFigure(page, label)).toHaveText(new RegExp(`^${label}\\s*${value}(\\D|$)`));
+  await expect.poll(() => statFigure(page, label).evaluate((figure) => figure.children[1].textContent?.trim())).toBe(value);
 }
 
 export function statRange(page: Page, days: 30 | 90 | 365) {
