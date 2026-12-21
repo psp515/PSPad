@@ -37,10 +37,13 @@
 <PageHeading Title="@Shared["MyDay"]" TitleHidden="true">
     <Lead>
         <DayTitle Day="@_day" Today="@State.Today" ToDo="@ToDo" DayChanged="@GoToAsync" />
+        <div class="pspad-day-week-inline d-none d-md-flex">
+            <WeekStrip Day="@_day" Today="@State.Today" DayChanged="@GoToAsync" Busy="@_busy" />
+        </div>
     </Lead>
 </PageHeading>
 
-<div class="pspad-day-bar mb-4">
+<div class="d-md-none mb-4">
     <WeekStrip Day="@_day" Today="@State.Today" DayChanged="@GoToAsync" Busy="@_busy" />
 </div>
 

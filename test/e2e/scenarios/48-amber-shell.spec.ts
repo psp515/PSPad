@@ -11,7 +11,7 @@ import { closePanel, panel } from '../helpers/panels';
 import { bottomNav, phoneViewport, shellMenu } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 import { createTasksOn } from '../helpers/tasks';
-import { daySection, goToMyDay, quickActions } from '../helpers/today';
+import { daySection, goToMyDay, quickActions, weekDay } from '../helpers/today';
 
 const desktop = { width: 1440, height: 900 };
 const tablet = { width: 1100, height: 800 };
@@ -167,6 +167,14 @@ for (const [label, viewport] of [['desktop', desktop], ['phone', phoneViewport]]
     await pick.first().click();
     await expect(page.getByRole('dialog').getByRole('button', { name: /^Next month \(/ })).toBeVisible();
     await page.keyboard.press('Escape');
+
+    if ((page.viewportSize()?.width ?? 0) >= 960) {
+      const title = (await pick.first().boundingBox())!;
+      const day = (await weekDay(page, utcToday()).boundingBox())!;
+      expect(day.x).toBeGreaterThan(title.x + title.width);
+      expect(Math.abs(day.y + day.height / 2 - (title.y + title.height / 2))).toBeLessThan(24);
+      expect(day.width).toBeLessThanOrEqual(46);
+    }
 
     const group = daySection(page, 'anytime').getByRole('group').first();
     await expect(group.getByRole('article').first()).toBeVisible();

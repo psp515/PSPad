@@ -92,7 +92,7 @@ components:
     height: "68px"
     rounded: "34px"
   week-day:
-    width: "52px"
+    width: "44px"
     rounded: "{rounded.tile}"
   page-icon-tile:
     rounded: "{rounded.md}"
@@ -290,9 +290,9 @@ subtitle, "Updated …" with a refresh button on the right.
 and a title link with a chevron (budget month, habits, goals on My Day).
 
 **Week strip.** One row of seven days. Phone: day circles, today ringed in
-the accent, the picked day filled. From 960px: 52px tiles (radius 14px,
-Raised, Line), the picked one filled with the accent, with previous/next
-week buttons.
+the accent, the picked day filled. From 960px: in the header row beside the date title, 44×52px tiles
+(radius 12px, Raised, Line), the picked one filled with the accent, with
+previous/next week buttons.
 
 ## Do's and Don'ts
 

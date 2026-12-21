@@ -114,7 +114,7 @@ keeps bottom padding so nothing hides under the bar.
 
 - **Title**: the page's `h1` reads "My Day" for assistive tech and tests
   (visually hidden). The visible title is the picked day as a button —
-  "Sun, 20 Dec" on a phone, "Sunday, 20 December" from 960px — with a
+  "Sun, 20 Dec" below 1100px, "Sunday, 20 December" from 1100px — with a
   chevron, a caption "Today · Week 51 · 5 to do" (the day word as in
   `DueDayText.Describe`), and it opens the existing date dialog; its
   accessible name keeps "Pick a date". The hidden `h1` shows from 960px
@@ -122,8 +122,9 @@ keeps bottom padding so nothing hides under the bar.
   width has exactly one `h1`.
 - **Week strip**: one row of seven days, no month line, no arrows on a
   phone (swipe stays; the existing Previous/Next week buttons remain from
-  960px). From 960px the days are 52px tiles (radius 14px, Raised ground,
-  line), the picked day filled with the accent.
+  960px). From 960px the strip sits in the header row, right of the date
+  title, and the days are 44×52px tiles (radius 12px, Raised ground, line),
+  the picked day filled with the accent.
 - **Quick actions**: on a phone a Raised tile of four columns, each a 44px
   tinted circle with the accent icon over a 12.5px label; from 600px a row
   of four 48px pills with a 32px tinted icon circle and the label,

@@ -1746,15 +1746,18 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-week-dot, .pspad-week-dot-space { width: 5px; height: 5px; border-radius: 50%; }
 .pspad-week-dot { background-color: var(--mud-palette-primary); }
 @media (min-width: 960px) {
-    .pspad-week-strip { gap: 8px; }
     .pspad-week-prev.mud-icon-button,
     .pspad-week-next.mud-icon-button { display: inline-flex; }
-    .pspad-week-days { flex-grow: 0; justify-content: flex-start; gap: 8px; }
+    .pspad-week-days { flex-grow: 0; justify-content: flex-start; }
+    .pspad-day-week-inline { margin-left: 24px; flex: none; }
+    .pspad-week-strip { gap: 4px; }
+    .pspad-week-days { gap: 6px; }
     .pspad-week-day.mud-button-root {
-        width: 52px;
-        height: 64px;
-        padding: 6px 0;
-        border-radius: 14px;
+        width: 44px;
+        min-width: 44px;
+        height: 52px;
+        padding: 4px 0;
+        border-radius: 12px;
         border: 1px solid var(--pspad-line);
         background-color: var(--pspad-raised);
     }
@@ -1785,7 +1788,10 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-day-title-long { display: none; }
 .pspad-day-caption.mud-typography { display: block; }
 @media (min-width: 960px) {
-    .pspad-day-title .pspad-day-title-button.mud-button-root { font-size: 1.5rem; }
+    .pspad-day-title { flex: none; }
+    .pspad-day-title .pspad-day-title-button.mud-button-root { font-size: 1.5rem; white-space: nowrap; }
+}
+@media (min-width: 1100px) {
     .pspad-day-title-short { display: none; }
     .pspad-day-title-long { display: inline; }
 }
