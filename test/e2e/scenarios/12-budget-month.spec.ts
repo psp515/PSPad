@@ -80,8 +80,12 @@ test('a budget sums a month in PLN, reads it on the overview and lists its entri
       { kind: 'expense', name: 'Market', category: 'Food', amount: 700, date: today },
       { kind: 'expense', name: 'Bus', category: 'Car', amount: 20, date: today },
     ]);
-    await expect(figure(page, 'Expected month end')).toContainText('≈ 2,620.00 PLN');
-    await expect(page.getByText('avg of last 1 month')).toBeVisible();
+    const daysLeft = daysInMonth - today.getUTCDate();
+    const freelanceDue = payday.getUTCDate() >= today.getUTCDate() ? 60_000 : 0;
+    const forecast = 42_500 + freelanceDue - 80_420 - Math.round((262_000 * daysLeft) / daysInMonth);
+    const signed = `${forecast < 0 ? '−' : '+'}${(Math.abs(forecast) / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })} PLN`;
+    await expect(figure(page, 'Expected at month end')).toContainText(signed);
+    await expect(page.getByText('usual pace · avg of last 1 month')).toBeVisible();
     await expect(page.getByText(/^Spent 31% of a usual month · \d+% of the month passed$/)).toBeVisible();
     await expect(figure(page, 'Net so far')).toContainText('−379.20 PLN');
     await expect(figure(page, 'Income')).toContainText('425.00 PLN');

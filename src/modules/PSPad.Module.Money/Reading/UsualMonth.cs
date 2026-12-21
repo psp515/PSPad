@@ -22,6 +22,19 @@ public sealed record UsualMonth(
     public CategoryUsual? Expense(string category) =>
         ExpenseCategories.FirstOrDefault(usual => string.Equals(usual.Category, category, StringComparison.OrdinalIgnoreCase));
 
+    public IEnumerable<CategoryUsual> IncomeStillExpected(MonthTotals month, int day)
+    {
+        var seen = month.Days
+            .SelectMany(entries => entries.Entries)
+            .Where(entry => entry.Kind == CategoryKind.Income)
+            .Select(entry => entry.Category)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        return IncomeCategories.Where(income => income.MonthsSeen * 2 >= SampledMonths
+                                                && !seen.Contains(income.Category)
+                                                && income.TypicalDay >= day);
+    }
+
     public static UsualMonth For(IEnumerable<MoneyEntry> entries, YearMonth current)
     {
         var to = current.Previous();

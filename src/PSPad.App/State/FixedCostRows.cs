@@ -1,6 +1,7 @@
 using PSPad.Module.Money.Budgets;
 using PSPad.Module.Money.Entries;
 using PSPad.Module.Money.FixedCosts;
+using PSPad.Module.Money.Reading;
 using PSPad.Module.Money.Values;
 using PSPad.Module.Tasks.Areas;
 using PSPad.Module.Tasks.Lists;
@@ -19,6 +20,13 @@ public sealed record FixedCostRows(IReadOnlyList<FixedCostRow> Expenses, IReadOn
     public decimal MonthlyIncome => Income.Sum(row => row.Cost.Amount);
 
     public decimal Net => MonthlyIncome - MonthlyExpenses;
+
+    public IReadOnlyList<FixedCostDue> Dues =>
+    [
+        .. Expenses.Concat(Income)
+            .Where(row => row.Due is not null)
+            .Select(row => new FixedCostDue(row.Cost, row.Due!.Value))
+    ];
 
     public int RecordedCount => Expenses.Concat(Income).Count(row => row.Recorded is not null);
 

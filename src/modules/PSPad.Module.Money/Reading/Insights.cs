@@ -1,5 +1,3 @@
-using PSPad.Module.Money.Budgets;
-
 namespace PSPad.Module.Money.Reading;
 
 public static class Insights
@@ -37,16 +35,7 @@ public static class Insights
             }
         }
 
-        var seenThisMonth = pace.Totals.Days
-            .SelectMany(day => day.Entries)
-            .Where(entry => entry.Kind == CategoryKind.Income)
-            .Select(entry => entry.Category)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        found.AddRange(pace.Usual.IncomeCategories
-            .Where(income => income.MonthsSeen * 2 >= pace.Usual.SampledMonths
-                             && !seenThisMonth.Contains(income.Category)
-                             && income.TypicalDay >= pace.Day)
+        found.AddRange(pace.Usual.IncomeStillExpected(pace.Totals, pace.Day)
             .Select(income => new Insight(InsightKind.IncomeExpected, income.Category, income.Average, 0m, income.TypicalDay)));
 
         return

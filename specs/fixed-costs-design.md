@@ -30,7 +30,9 @@ Out:
 - Asking for the amount when the task is ticked. The fixed amount is
   recorded; a different bill is corrected in Entries.
 - Removing the recorded entry when the task is unticked.
-- Fixed costs in CSV import, statistics or forecasts.
+- Fixed costs in CSV import, statistics or the Stats forecast. The
+  Overview's "Expected at month end" counts the ones still due
+  (`budget-overview-design.md` §2.5).
 
 ## 2. Rules decided
 

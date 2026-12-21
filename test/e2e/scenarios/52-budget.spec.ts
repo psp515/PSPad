@@ -1,10 +1,11 @@
+import { randomUUID } from 'node:crypto';
 import { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures/accounts';
 import { anotherDevice } from '../helpers/api';
 import {
-  budgetViews, chooseBudgetAction, createBudgetOn, figure, monthOf, recordOn, region, showView, viewToggle,
+  budgetViews, chooseBudgetAction, createBudgetOn, figure, lastDayOf, monthOf, recordOn, region, showView, viewToggle,
 } from '../helpers/budgets';
-import { monthTitle, utcToday } from '../helpers/dates';
+import { isoDate, monthTitle, utcToday } from '../helpers/dates';
 import { goTo } from '../helpers/nav';
 import { closePanel, panel } from '../helpers/panels';
 import { bottomNav, phoneViewport, topBar } from '../helpers/shell';
@@ -134,9 +135,32 @@ test('a budget reads as one hero, open category rows and side tiles, with Expens
     await expect(region(page, 'Where money went').getByRole('button', { name: /^Food/ })).toContainText('vs usual');
   });
 
-  await test.step('at 1440px the net, Income, Expenses and Expected month end share one row of the hero', async () => {
-    await expect(figure(page, 'Expected month end')).toBeVisible();
-    const tops = await Promise.all(['Income', 'Expenses', 'Expected month end']
+  await test.step('Expected at month end adds a fixed cost still due and the usual pace for the days left to the net so far', async () => {
+    const expected = figure(page, 'Expected at month end');
+    const daysLeft = lastDayOf(today).getUTCDate() - today.getUTCDate();
+    const usualPace = Math.round((210_000 * daysLeft) / lastDayOf(today).getUTCDate());
+    const pln = (cents: number) => `+${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })} PLN`;
+    await expect(expected).toContainText(pln(260_000 - usualPace));
+    await expect(expected).toContainText('usual pace · avg of last 1 month');
+
+    const areaId = randomUUID();
+    const listId = randomUUID();
+    const taskId = randomUUID();
+    await device.send('CreateArea', { areaId, name: `Bills ${account.suffix}`, position: 0 });
+    await device.send('CreateTaskList', { listId, areaId, name: `Bills ${account.suffix}`, kind: 0 });
+    await device.send('CreateTask', { taskId, listId, name: 'Pay internet' });
+    await device.send('SetTaskDueDate', { taskId, dueOn: isoDate(lastDayOf(today)) });
+    await device.send('CreateFixedCost', {
+      budgetId, taskId, kind: 0, name: 'Internet', category: 'Home', amount: 250,
+    });
+    await expect(expected).toContainText(pln(260_000 - 25_000 - usualPace));
+    await expect(expected).toContainText('fixed costs due + usual pace · avg of last 1 month');
+    expect(await valueColour(expected)).toBe(await rgb(page, 'var(--mud-palette-success)'));
+  });
+
+  await test.step('at 1440px the net, Income, Expenses and Expected at month end share one row of the hero', async () => {
+    await expect(figure(page, 'Expected at month end')).toBeVisible();
+    const tops = await Promise.all(['Income', 'Expenses', 'Expected at month end']
       .map(async (label) => (await figure(page, label).boundingBox())!));
     const netBox = (await net.boundingBox())!;
     for (const box of tops) {

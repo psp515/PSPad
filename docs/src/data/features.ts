@@ -43,7 +43,7 @@ export const features: Feature[] = [
     how: 'Each item has labelled fields shown as links, copyable paths or quantities. They never land on My Day.' },
   { id: 'budgets', title: 'Budgets',
     does: 'Expenses, incomes and monthly balances, in PLN and 28 other currencies.',
-    how: 'Every amount keeps the rate to PLN it was entered at, so history never shifts. Categories grow as you type. Charts cover any range.' },
+    how: 'Every amount keeps the rate to PLN it was entered at, so history never shifts. Categories grow as you type. The Overview shows where the month is expected to end, from fixed costs still due and your usual pace. Charts cover any range.' },
   { id: 'returns', title: 'Returns',
     does: 'Record a full or partial return against a purchase, as many times as it takes to reach its amount.',
     how: 'The return lowers expenses in the month it happens, in the purchase’s category, at the purchase’s rate, so returning the whole amount in one return cancels it exactly. The purchase keeps its record and shows what came back.' },

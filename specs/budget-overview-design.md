@@ -148,6 +148,56 @@ Order: PastUsual, RunningHigh, IncomeExpected, OnTrack; within a kind by
 `Amount` descending. At most `Limit` insights. `Day` is 0 except for
 IncomeExpected.
 
+### 2.5 `MonthEndForecast`
+
+The month's net as it is expected to stand on its last day: what is
+recorded so far plus what is still expected. Only for the current month.
+
+```csharp
+public sealed record FixedCostDue(FixedCost Cost, DateOnly Due);
+
+public sealed record MonthEndForecast(
+    decimal IncomeSoFar, decimal ExpensesSoFar,
+    decimal FixedIncomeDue, decimal FixedExpensesDue, int FixedDueCount,
+    decimal UsualIncomeDue, decimal UsualExpensesDue, int RemainingDays, int SampledMonths)
+{
+    public decimal Income => IncomeSoFar + FixedIncomeDue + UsualIncomeDue;
+    public decimal Expenses => ExpensesSoFar + FixedExpensesDue + UsualExpensesDue;
+    public decimal Net => Income - Expenses;
+    public static MonthEndForecast? For(
+        IEnumerable<MoneyEntry> entries, IEnumerable<FixedCostDue> fixedCosts, YearMonth month, DateOnly today);
+}
+```
+
+- **Hidden** (`null`) when `today` is not in `month` (a past or future
+  month), or when `UsualMonth.For(entries, month).IsEmpty` — the threshold is
+  the same as every other average on the page: at least one month of the
+  six-month window has a live entry.
+- **So far**: `IncomeSoFar` and `ExpensesSoFar` are `MonthPace`'s
+  `Totals.Income` and `Totals.Expenses` (returns already netted).
+- **Fixed costs still due**: each `FixedCostDue` whose cost is live, whose
+  `Due` falls in `month`, and that has no live entry with its
+  `FixedCostId` dated in `month` adds its `Amount` to `FixedIncomeDue` or
+  `FixedExpensesDue` by `Kind`, once. `FixedDueCount` counts them. The app
+  builds the list from `FixedCostRows` (`fixed-costs-design.md` §5.1): a row's
+  `Due` is the date its Due chip shows (the task's next due date, or a
+  one-time task's due date, from the reader's replica); rows without one
+  are left out. A fixed cost counts at most once a month, like its chip.
+- **Usual pace for the rest**: a *variable* baseline
+  `UsualMonth.For(entries without FixedCostId, month)`, so bills that a
+  fixed cost records are never counted twice. `RemainingDays` =
+  `DaysInMonth − Day` (today counts as passed, as in `ShareOfMonthPassed`).
+  - `UsualExpensesDue` = variable `Expenses × RemainingDays ÷ DaysInMonth`.
+  - `UsualIncomeDue` = the sum of the variable baseline's
+    `IncomeStillExpected(Totals, Day)`: income categories with `MonthsSeen × 2
+    ≥ SampledMonths`, no live income entry in that category this month and
+    `TypicalDay ≥ Day` — the IncomeExpected rule of §2.4, which uses the same
+    method. Income lands in lumps, so it adds its category `Average` whole, never pro-rated.
+- Every amount is rounded to 2 decimals, `MidpointRounding.AwayFromZero`;
+  `SampledMonths` is the full baseline's.
+- The Stats forecast (§3.5) answers a different question — a whole next
+  month from the same six-month window — and is unchanged.
+
 ## 3. Screens
 
 Everything uses MudBlazor and the existing `pspad-*` classes; new classes
@@ -220,8 +270,13 @@ Always the current month (`State.Today`). `MudGrid Spacing="4"`:
   "Net so far" and the signed net; figures Income (caption
   `.pspad-overview-income-usual` "usual by now {X}"), Expenses (caption
   `.pspad-overview-expenses-delta` "+{Δ} vs usual by now" red when over, "−{Δ}"
-  otherwise), "Expected month end" (`≈ {Usual.Expenses}`, caption "avg of last
-  {MoneyText.MonthCount(SampledMonths)}" — "1 month", "6 months"). Footer: a `MudProgressLinear`
+  otherwise), "Expected at month end" (§2.5 `Net`, signed, success when
+  positive, error when negative; meta "fixed costs due + usual pace · avg of
+  last {n} months" when `FixedDueCount > 0`, else "usual pace · avg of last
+  {n} months"; PL "Prognoza na koniec miesiąca", "stałe koszty do zapłaty +
+  zwykłe tempo · średnia z ostatnich {n} miesięcy" / "zwykłe tempo · …";
+  the part after "·" is the `AvgOfLast` plural). Hidden with the
+  captions when the baseline is empty. Footer: a `MudProgressLinear`
   (`.pspad-overview-pace`, `aria-hidden`) with Value = `ShareOfUsualSpent × 100`
   capped at 100 and a caption line "Spent {P}% of a usual month · {Q}% of the
   month passed", then the `CategoryBar`. A heading caption above the hero reads
@@ -430,7 +485,10 @@ Every class `[UnitTest]`. Fixtures: `Given` (module), `MoneyEntries`,
 - Module: `UsualMonthTests` (window, skipped empty months, averages, per
   category, typical day median, case-insensitive merge, empty), `MonthPaceTests`
   (day/days for current, past and future month, expected-by-now, share,
-  categories union and order), `InsightsTests` (each kind, ordering, limit,
+  categories union and order), `MonthEndForecastTests` (so far, fixed due
+  once and only when unrecorded in the month, variable baseline excludes
+  fixed entries, remaining-day pace, income still expected, hidden for a
+  past month and an empty baseline), `InsightsTests` (each kind, ordering, limit,
   empty baseline, thresholds), `MoneySummaryTests` additions (`PerMonth`,
   `SampledMonths`, averages, cumulative removed).
 - App: `BudgetPageTests` (new view names and URLs, aliases, quick actions

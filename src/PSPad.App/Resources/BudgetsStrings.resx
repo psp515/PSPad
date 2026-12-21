@@ -157,7 +157,13 @@
     <value>{0} vs usual by now</value>
   </data>
   <data name="ExpectedMonthEnd" xml:space="preserve">
-    <value>Expected month end</value>
+    <value>Expected at month end</value>
+  </data>
+  <data name="ForecastFixedAndPace" xml:space="preserve">
+    <value>fixed costs due + usual pace</value>
+  </data>
+  <data name="ForecastPace" xml:space="preserve">
+    <value>usual pace</value>
   </data>
   <data name="AvgOfLast.One" xml:space="preserve">
     <value>avg of last {0} month</value>

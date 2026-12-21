@@ -164,4 +164,19 @@ public class FixedCostRowsTests
         Assert.All(rows.Expenses, row => Assert.True(row.TaskMissing));
         Assert.All(rows.Expenses, row => Assert.Null(row.Due));
     }
+
+    [Fact]
+    public void Dues_hold_every_cost_with_a_due_day_for_the_month_end_forecast()
+    {
+        var rent = Monthly("Pay rent", 20);
+        var salary = Monthly("Salary day", 28);
+        var recorded = Monthly("Pay internet", 2);
+        var internet = Cost(recorded, "Internet", 65m);
+
+        var rows = Rows([Cost(rent, "Rent", 2600m), Cost(salary, "Salary", 8400m, CategoryKind.Income), internet],
+            [rent, salary, recorded], [Accrued(internet, new DateOnly(2026, 12, 2))]);
+
+        Assert.Equal([("Rent", new DateOnly(2026, 12, 20)), ("Salary", new DateOnly(2026, 12, 28))],
+            rows.Dues.Select(due => (due.Cost.Name, due.Due)).OrderBy(due => due.Name));
+    }
 }
