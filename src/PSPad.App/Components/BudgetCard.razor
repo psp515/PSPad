@@ -8,7 +8,7 @@
 <MudCard Outlined="true" Class="@($"pspad-budget-card {(Budget.IsArchived ? "pspad-archived" : "")}")" role="group" aria-label="@Budget.Name">
     <MudCardContent>
         <div class="d-flex align-center">
-            <MudLink Href="@BudgetLinks.For(Budget.Id)" Typo="Typo.h6" Class="pspad-budget-card-name">@Budget.Name</MudLink>
+            <MudLink Href="@BudgetLinks.For(Budget.Id)" Typo="Typo.h6" Color="Color.Inherit" Class="pspad-budget-card-name">@Budget.Name</MudLink>
             <MudSpacer />
             @if (Budget.UserId == Viewer && Budget.IsShared)
             {
