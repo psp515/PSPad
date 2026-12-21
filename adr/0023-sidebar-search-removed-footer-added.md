@@ -2,7 +2,7 @@
 title: Pull local search out of the sidebar for now, give the drawer a footer
 tags: [ui]
 date: 2026-09-17
-status: Active (amends [0022](0022-drawer-cleanup-settings-and-app-info-in-sidebar-area-fab.md); temporarily supersedes `ui-redesign-2-design.md`'s local-search decision)
+status: Active (amends [0022](0022-drawer-cleanup-settings-and-app-info-in-sidebar-area-fab.md); temporarily supersedes `ui-redesign-2-design.md`'s local-search decision; amended by [0098](0098-search-returns-to-the-shell-and-runs-on-the-local-replica.md))
 ---
 
 # ADR-0023: Pull local search out of the sidebar for now, give the drawer a footer
