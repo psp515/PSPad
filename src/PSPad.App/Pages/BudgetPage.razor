@@ -100,7 +100,7 @@ else
     @switch (TabIndex)
     {
         case OverviewTab:
-            <BudgetOverviewTab Pace="@Pace" Entries="@_entries" Snapshots="@_snapshots" ReadOnly="@_budget.IsArchived"
+            <BudgetOverviewTab Pace="@Pace" Forecast="@Forecast" Entries="@_entries" Snapshots="@_snapshots" ReadOnly="@_budget.IsArchived"
                                Zone="@LocalToday.Zone(State.TimeZone)" Today="@State.Today"
                                EntriesHref="@BudgetLinks.ForTab(BudgetId, BudgetTabs.NameOf(EntriesTab))"
                                BalanceHref="@BudgetLinks.ForTab(BudgetId, BudgetTabs.NameOf(BalanceTab))"
@@ -270,6 +270,8 @@ else
     int TabIndex => BudgetTabs.IndexOf(Tab);
 
     MonthPace Pace => MonthPace.For(_entries, Current, State.Today);
+
+    MonthEndForecast? Forecast => MonthEndForecast.For(_entries, _fixedRows.Dues, Current, State.Today);
 
     YearMonth Current => YearMonth.Of(State.Today);
 

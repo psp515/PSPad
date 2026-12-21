@@ -159,6 +159,12 @@
   <data name="ExpectedMonthEnd" xml:space="preserve">
     <value>Prognoza na koniec miesiąca</value>
   </data>
+  <data name="ForecastFixedAndPace" xml:space="preserve">
+    <value>stałe koszty do zapłaty + zwykłe tempo</value>
+  </data>
+  <data name="ForecastPace" xml:space="preserve">
+    <value>zwykłe tempo</value>
+  </data>
   <data name="AvgOfLast.One" xml:space="preserve">
     <value>średnia z ostatniego miesiąca</value>
   </data>

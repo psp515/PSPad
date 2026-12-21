@@ -134,7 +134,8 @@ delta vs usual as meta, amount right, a thin bar under the name);
 **Net worth** tile, **Worth a look** tile only when it has findings. Phone:
 text tabs, hero, then "Expense"/"Income" as two quick-action pills, no
 floating button on Overview and Entries. Stats charts use `ChartTheme`.
-"Expected at month end" and a "Fixed costs due" tile are follow-ups.
+The fourth hero figure is "Expected at month end" (`budget-overview-design.md` §2.5);
+a "Fixed costs due" tile is a follow-up.
 
 ## 7. Habits
 
@@ -152,7 +153,8 @@ back"; "Day results" → "Daily score"; Polish: "Do wydania", "Do spłaty",
 
 ## 8. Follow-ups (separate pull requests after this one)
 
-1. Budget: "Expected at month end" figure.
+1. Budget: "Expected at month end" figure. Done:
+   `budget-overview-design.md` §2.5 and §3.2.
 2. Portfolio: "Today" change figure. Done: `investments-design.md` §5.7.
 3. Budget overview: "Fixed costs due" tile with ticks. Done:
    `specs/budget-overview-design.md` §3.2.

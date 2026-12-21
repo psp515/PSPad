@@ -33,10 +33,10 @@
                         }
                     </MetaContent>
                 </Figure>
-                @if (!Pace.Usual.IsEmpty)
+                @if (Forecast is { } forecast)
                 {
                     <Figure Size="FigureSize.Row" Class="pspad-budget-hero-expected" Label="@T["ExpectedMonthEnd"]"
-                            Value="@($"≈ {MoneyText.Pln(Pace.Usual.Expenses)}")" Meta="@T.Plural(Pace.Usual.SampledMonths, "AvgOfLast")" />
+                            Value="@MoneyText.SignedPln(forecast.Net)" Tone="@ToneOf(forecast.Net)" Meta="@ForecastBasis(forecast)" />
                 }
             </div>
             @if (Pace.Usual.IsEmpty)
@@ -159,6 +159,8 @@
 @code {
     [Parameter, EditorRequired] public MonthPace Pace { get; set; } = default!;
 
+    [Parameter] public MonthEndForecast? Forecast { get; set; }
+
     [Parameter] public bool ReadOnly { get; set; }
 
     [Parameter] public string Class { get; set; } = "";
@@ -203,7 +205,9 @@
 
     BalanceSnapshot? Latest => BalanceTotals.Latest(Snapshots, Pace.Month);
 
-    FigureTone NetTone => Pace.Totals.Net switch
+    FigureTone NetTone => ToneOf(Pace.Totals.Net);
+
+    static FigureTone ToneOf(decimal amount) => amount switch
     {
         > 0 => FigureTone.Positive,
         < 0 => FigureTone.Negative,
@@ -215,6 +219,9 @@
         _returns = new PurchaseReturns(Entries);
         _swatches = CategorySwatches.Css([.. Spent.Select(category => category.Category)], MoneySummary.Other);
     }
+
+    string ForecastBasis(MonthEndForecast forecast) =>
+        $"{T[forecast.FixedDueCount > 0 ? "ForecastFixedAndPace" : "ForecastPace"]} · {T.Plural(forecast.SampledMonths, "AvgOfLast")}";
 
     string? DeltaText(CategoryPace category) => category.Delta switch
     {
