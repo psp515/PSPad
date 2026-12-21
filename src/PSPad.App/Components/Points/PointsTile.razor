@@ -1,5 +1,5 @@
 @using PSPad.App.Components
-@using System.Globalization
+@using PSPad.App.State.Points
 @inject IStringLocalizer<PointsStrings> T
 
 <PanelTile Title="@T["PointsTitle"].Value" Icon="@Icons.Material.Outlined.StarOutline" Class="pspad-points-tile">
@@ -13,8 +13,8 @@
     </Trail>
     <ChildContent>
         <div class="pspad-points-figures">
-            <Figure Label="@T["ToSpend"].Value" Value="@ToSpend.ToString(CultureInfo.CurrentCulture)" Meta="@T["ToSpendMeta"].Value" />
-            <Figure Label="@T["Owed"].Value" Value="@Owed.ToString(CultureInfo.CurrentCulture)" Meta="@T["OwedMeta"].Value"
+            <Figure Label="@T["ToSpend"].Value" Value="@PointsText.Figure(ToSpend)" Meta="@T["ToSpendMeta"].Value" />
+            <Figure Label="@T["Owed"].Value" Value="@PointsText.Figure(Owed)" Meta="@T["OwedMeta"].Value"
                     Tone="@(Owed > 0 ? FigureTone.Negative : FigureTone.Default)" />
         </div>
     </ChildContent>

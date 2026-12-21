@@ -67,9 +67,9 @@ test('habits are ticked from the My Day card, tasks earn points, pools are spent
     await expect(page.getByText(`${invoice} · Task`)).toBeVisible();
     await expect(toSpendFigure(page)).toHaveText(/^To spend\s*0\s*earned, not spent$/);
     await enterPoints(page, 'Spend', 5);
-    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*-5\s*earned, not spent$/);
+    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*−5\s*earned, not spent$/);
     await enterPoints(page, 'Pay back', 3);
-    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*-8\s*earned, not spent$/);
+    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*−8\s*earned, not spent$/);
   });
 
   await test.step('deleting one Water entry lowers today to +22', async () => {

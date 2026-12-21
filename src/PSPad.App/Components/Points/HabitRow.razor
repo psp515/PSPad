@@ -3,9 +3,7 @@
 
 <div class="pspad-row pspad-row-has-meta pspad-habit-row d-flex align-center gap-2 pr-1">
     <span class="pspad-priority-slot" aria-hidden="true"></span>
-    <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small"
-                   Variant="@(Count.Today > 0 ? Variant.Filled : Variant.Outlined)"
-                   Color="@(Count.Today > 0 ? Color.Primary : Color.Default)"
+    <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary"
                    Class="pspad-habit-tick" OnClick="@OnTick" aria-label="@T["TickHabitNamed", Count.Habit.Name].Value" />
     <button type="button" class="pspad-row-body pspad-habit-open" @onclick="@OnEdit" aria-label="@T["EditHabitNamed", Count.Habit.Name].Value">
         <span class="pspad-habit-name">

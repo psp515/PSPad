@@ -70,7 +70,7 @@ test('the Habits page ticks habits from open rows, keeps points in one tile and 
     await expect(habitsList(page).getByRole('button').last()).toHaveAccessibleName('New habit');
   });
 
-  await test.step('each habit row has one round tick on the left that fills once ticked today', async () => {
+  await test.step('each habit row has one outlined round tick on the left that stays outlined once ticked', async () => {
     const tick = page.getByRole('button', { name: `Tick ${water}`, exact: true });
     const edit = page.getByRole('button', { name: `Edit habit ${water}`, exact: true });
     await expect(edit).toContainText('not yet today');
@@ -87,7 +87,9 @@ test('the Habits page ticks habits from open rows, keeps points in one tile and 
     await expect(subline(page, 'Today +2 · resets at midnight')).toBeVisible();
     const primary = await paletteColour(page, '--mud-palette-primary');
     await page.mouse.move(0, 0);
-    await expect.poll(() => tick.evaluate((button) => getComputedStyle(button).backgroundColor)).toBe(primary);
+    await expect.poll(() => tick.evaluate((button) => getComputedStyle(button).borderTopWidth)).toBe('1px');
+    expect(await tick.evaluate((button) => getComputedStyle(button).backgroundColor)).not.toBe(primary);
+    expect(await tick.evaluate((button) => getComputedStyle(button).color)).toBe(primary);
   });
 
   await test.step('the Points tile holds To spend and Owed as figures, never in the accent, and its menu holds the entries', async () => {
@@ -106,7 +108,7 @@ test('the Habits page ticks habits from open rows, keeps points in one tile and 
     await enterPoints(page, 'Add entry', 4);
     await expect(subline(page, 'Today +6 · resets at midnight')).toBeVisible();
     await enterPoints(page, 'Spend', 1);
-    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*-1\s*earned, not spent$/);
+    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*−1\s*earned, not spent$/);
   });
 
   await test.step('history lists today as open rows with each entry deletable', async () => {
