@@ -7,21 +7,21 @@
 @inject IStringLocalizer<SettingsStrings> T
 @implements IAsyncDisposable
 
-<div class="pspad-accent-picker d-flex flex-wrap gap-2" role="group" aria-label="@T["AccentColour"].Value">
+<div class="pspad-accent-picker" role="group" aria-label="@T["AccentColour"].Value">
     @foreach (var accent in PSPadTheme.Presets)
     {
         var selected = Preference.Accent == accent;
         <MudIconButton @key="accent" Class="@($"pspad-accent-swatch pspad-accent-preset{(selected ? " pspad-accent-selected" : "")}")"
                        Variant="Variant.Filled" Size="Size.Small"
-                       Icon="@(selected ? Icons.Material.Filled.Check : Icons.Material.Filled.Circle)"
-                       Style="@SwatchStyle(PSPadTheme.Swatch(accent), selected)"
+                       Icon="@Icons.Material.Filled.Circle"
+                       Style="@SwatchStyle(PSPadTheme.Swatch(accent, Preference.IsDark))"
                        aria-label="@T[$"Accent{accent}"].Value" aria-pressed="@(selected ? "true" : "false")"
                        OnClick="@(() => Preference.SetAccentAsync(accent))" />
     }
     <MudIconButton Class="@($"pspad-accent-swatch pspad-accent-custom{(Preference.Accent == Accent.Custom ? " pspad-accent-selected" : "")}")"
                    Variant="@(Preference.CustomColor is null ? Variant.Outlined : Variant.Filled)" Size="Size.Small"
                    Icon="@Icons.Material.Filled.Edit"
-                   Style="@(Preference.CustomColor is null ? null : SwatchStyle(Preference.CustomColor, selected: true))"
+                   Style="@(Preference.CustomColor is null ? null : CustomStyle(Preference.CustomColor))"
                    aria-label="@T["CustomAccent"].Value" aria-pressed="@(Preference.Accent == Accent.Custom ? "true" : "false")"
                    OnClick="@OpenCustomAsync" />
 </div>
@@ -35,15 +35,16 @@
         await Viewport.SubscribeAsync(isDesktop => _isDesktop = isDesktop);
     }
 
-    // The unselected tick stays drawn in the swatch's own colour so every swatch keeps one size.
-    static string SwatchStyle(string color, bool selected) =>
-        $"background-color:{color};color:{(selected ? ColorContrast.ReadableOn(new MudColor(color)) : color)}";
+    static string SwatchStyle(string color) => $"background-color:{color};color:{color}";
+
+    static string CustomStyle(string color) =>
+        $"background-color:{color};color:{ColorContrast.ReadableOn(new MudColor(color))}";
 
     async Task OpenCustomAsync()
     {
         var parameters = new DialogParameters<AccentColorDialog>
         {
-            { dialog => dialog.Initial, Preference.CustomColor ?? PSPadTheme.Swatch(Preference.Accent == Accent.Custom ? Accent.Green : Preference.Accent) }
+            { dialog => dialog.Initial, Preference.CustomColor ?? PSPadTheme.Swatch(Preference.Accent == Accent.Custom ? Accent.Amber : Preference.Accent, false) }
         };
         var options = new DialogOptions
         {

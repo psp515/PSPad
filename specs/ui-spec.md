@@ -199,15 +199,19 @@ Applied on: `SettingsPage` (Account, Application settings, Notifications, Sync, 
 own card), `AreaBoard` (list cards, masonry) and `CardSkeleton`.
 
 **Row groups.** `GoalsPage`, `Today`, `InboxPage`, `ListPage` and `GoalPage`
-do not draw a card per row. Each section is one `Components/RowGroup`: a single
-outlined `MudPaper` (`pspad-row-group`, 12px radius, the content width) whose
-rows are separated by a 1px `--pspad-line` divider inset to the name (55px for
-task, reference and inbox rows, 48px for goal rows). `Columns="true"`
+do not draw a card per row. Each section is one `Components/RowGroup`
+(`pspad-row-group`, the content width): open rows since the Amber redesign
+(`specs/amber-redesign-design.md` §3) — no border, radius, background or
+shadow; the rows sit on the page, 13px vertical padding, separated by a 1px
+`--pspad-line` divider inset to the name (55px for task, reference and inbox
+rows, 48px for goal rows), none above the first row. Cards that are not
+lists (tiles, list cards, budget panels, dialogs) keep their outlined
+surface. `Columns="true"`
 (`pspad-row-group-cols`: list, inbox, goals, goal tasks) flows the rows into
 2 columns from `md` and 3 from `xl`, each row drawing its own bottom divider
 and a left hairline. `pspad-row-ledger` (My Day) puts the meta line beside the
-name in a fixed right column from `md`, and from 1600px flows the rows into
-2 columns with the meta under the name. A `pspad-row-subhead` inside a group
+name in a fixed right column when the group is at least 560px wide; it
+stays one column at every width. A `pspad-row-subhead` inside a group
 labels a day (Inbox). `RowSkeleton` is one `RowGroup` of 44px rows. Design and
 reasoning: `specs/grouped-lists-design.md`.
 
@@ -227,8 +231,10 @@ sidebar's edge and uses the whole window instead of a centred column —
 individual pages never set their own max width. The container
 (`pspad-content`) carries 96px of bottom padding, the FAB's height plus its
 inset, so the FAB never covers the last row. Below `md` that padding is
-`calc(96px + 72px)`, the extra 72px being `BottomNav`'s own height, so the
-bar never covers the last row either. Below `md`, every scrolling element
+`calc(96px + var(--pspad-bottom-bar-space))`, the token being the floating
+`BottomNav`'s 68px plus its 14px inset and the safe area, so the bar never
+covers the last row either; the FAB and the snackbar sit above the same
+token. Below `md`, every scrolling element
 (`*`) hides its scrollbar
 (`scrollbar-width: none`, `::-webkit-scrollbar { display: none }`) while
 still scrolling.
@@ -247,7 +253,10 @@ the main area, and `.mud-drawer.mud-drawer-persistent.mud-drawer-pos-left
 { top: 0 }` pins the sidebar, which MudBlazor otherwise leaves at its
 static position (it sets no `top` on a persistent left drawer).
 
-**Sidebar breakpoint.** The sidebar is permanent at `md`+ (≥960px). Below
+**Sidebar breakpoint.** The drawer is permanent at `md`+ (≥960px): from
+960 to 1279.98px it is the 76px icon rail (`Layout/NavRail.razor`), from
+1280px the 260px `NavSidebar` (§5); both live in the one `MudDrawer` and
+switch by display utilities (`d-lg-flex` / `d-lg-none`). Below
 `md` there is no navigation drawer at all: navigation is `MobileTopBar`
 plus `BottomNav` plus `AccountDrawer` (`adr/0050`,
 `specs/mobile-navigation-design.md`), using MudBlazor's display utilities
@@ -292,16 +301,22 @@ Below `md`, `Layout/PullToRefresh.razor` (mounted once in `AppShell`,
 top of the page, with no panel, dialog or drawer open, runs the same sync;
 offline it does nothing. Both call `ISyncTrigger.SyncNowAsync`.
 
-Below `md`, `Layout/BottomNav.razor` is a `MudAppBar Bottom="true"` with
-five equal slots — Inbox, Areas, My Day, Budgets (`/budgets`), Portfolio (`/investments`; Goals lives in the account drawer, `adr/0086`) — My Day raised
-as the centre `MudFab`, always filled `Color.Primary`; the other four are
-`MudButton`s (icon over label, the sidebar's own icons) whose active slot
-gets a primary icon, a bold label and a tonal pill. The active slot is a
+Below `md`, `Layout/BottomNav.razor` is a floating `MudAppBar Bottom="true"`
+(12px from the sides, 14px above the safe area, 68px tall, radius 34px,
+Appbar background, 1px `--pspad-line`) with five equal slots — Inbox, Areas,
+My Day, Budgets (`/budgets`), Portfolio (`/investments`; Goals lives in the
+account drawer, `adr/0086`) — My Day raised as the centre 58px `MudFab` with
+a 4px ring in the ground colour, filled with the accent on My Day and a
+Raised circle with an accent icon elsewhere; the other four are `MudButton`s
+(icon over label, the sidebar's own icons) whose active slot is a 56px pill
+filled with the accent and its contrast text, label weight 600. The active slot is a
 pure function of the path (`State/NavTab.cs`); query strings never change
 it.
 
-Below `md`, the avatar in `MobileTopBar` opens `Layout/AccountDrawer.razor`
-— a `MudDrawer`, `Anchor.End`, `DrawerVariant.Temporary`, 300px — holding
+Below `lg`, the avatar in `MobileTopBar` (phone) or at the top of the rail
+(960–1279.98px) opens `Layout/AccountDrawer.razor` — a `MudDrawer`,
+`Anchor.End`, `DrawerVariant.Temporary`, 300px, `d-lg-none`, closed when
+the window reaches 1280px — holding
 `AccountBadge`, Goals, Statistics, List snapshots, Settings and App info as `MudNavLink`s, then
 `Components/SidebarFooter.razor` (connection status, clock, "PSPad · GPL
 v3"), the same footer component the permanent sidebar uses. Navigating
@@ -347,9 +362,10 @@ back.") and an outlined error button "Discard this change"
 configured once in `Program.cs` through `Theme/SmallMessages.cs` so both
 layouts share it: one at a time (`MaxDisplayedSnackbars = 1`,
 `NewestOnTop`, `PreventDuplicates`), 4 s, a close icon, 150 ms in and out,
-`Variant.Text` on an opaque `--pspad-message-ground` (white light, `#2C2C2C`
-dark), `TextPrimary` 13px, radius 10px, the icon in the severity colour.
-`BottomCenter`: on phones 16px above the 72px bottom nav, on desktop moved
+`Variant.Text` on an opaque `--pspad-message-ground` (white light,
+`hsl(H, 8%, 17%)` dark, H the accent's hue), `TextPrimary` 13px, radius
+10px, the icon in the severity colour.
+`BottomCenter`: on phones above `--pspad-bottom-bar-space`, on desktop moved
 to the bottom left of the content (past the open sidebar). App state never
 goes through a snackbar.
 
@@ -405,38 +421,35 @@ items either ("2 lists · 4 items", "2 lists · no open tasks"). Items are the
 reference lists' items that are not deleted. A page's loading branch renders `<PageHeading Title="" />`
 so the top bar never keeps the previous screen's title.
 
-**My Day** shows one day. `PageHeading Title="My Day"` (title … sync stamp
-and sync button, nothing else), then a `WeekStrip` (`Components/WeekStrip.razor`;
-`Day`, `Today`, `DayChanged`, `Busy`) showing the Monday–Sunday week that
-holds the day: a small ‹ (`pspad-week-prev`, "Previous week") and › (`pspad-week-next`,
-"Next week") moving the day by ±7 days, and seven `MudButton`s
-(`pspad-week-day`, `aria-label` "Thu, 8 Oct"), each a column of the weekday
-initial, a circle with the day number (34px; 32px below `md`, so seven
-days and both arrows fit a 360px phone) and a 5px dot when the day is in
-`Busy`. Today's button carries `pspad-week-day-today` and
-`aria-current="date"`, its circle a primary ring; the picked day carries
-`pspad-week-day-picked`, its circle filled primary with contrast text. A
-swipe on the days turns the week: `WeekStrip.SwipeDirection(dx, dy)` gives
-next (swipe left) or previous (swipe right) when the horizontal travel is
-at least 48px and more than the vertical. A **Today** button
-(`pspad-week-today`, outlined, primary) shows only when the day is not today,
-on every width, and a calendar icon button (`pspad-week-pick`, "Pick a
-date") opens a `MudDialog` (the `DueDateRow` pattern) holding a static
-`MudDatePicker`, whose actions are **Today** and **Cancel**; picking a day
-closes it.
+**My Day** shows one day (v2 since the Amber redesign,
+`specs/amber-redesign-design.md` §6). `PageHeading Title="My Day"
+TitleHidden="true"` keeps a visually hidden `h1` "My Day" from `md` up (the
+phone top bar's title is the `h1` below `md`: one `h1` per width); its `Lead`
+is `Components/DayTitle.razor`, the visible title: the picked day as a text
+button with a chevron — "Sun, 20 Dec" below `md`, "Sunday, 20 December"
+from `md` (`WeekHeading.ShortTitle` / `LongTitle`) — whose accessible name
+starts "Pick a date, …" and which opens a `MudDialog` holding a static
+`MudDatePicker` (actions **Today** and **Cancel**; picking a day closes it),
+over a muted caption "Today · Week 51 · 5 to do" (`WeekHeading.Caption`,
+the day word from `DueDayText.Describe`, the ISO week, the count of what is
+still to do). A **Today** button (`pspad-week-today`, outlined, primary)
+shows beside the title only when the day is not today.
 
-On desktop the strip is an outlined `MudPaper` across the content width
-under the heading: the arrows and days, then at its right
-`DueDateRow.Describe` of the day ("Today · Thu, 8 Oct" for Today, Tomorrow
-and Yesterday, else just "Fri, 16 Oct") over a muted "Week 41 · October
-2026" (ISO week), then Today and the calendar button. Between 960 and
-1100px the label block is hidden so the strip never overflows; the picked
-circle still names the day. Everything the strip renders (labels, month,
-aria-labels, weekday initials) is formatted in the invariant culture; only
-the words Today, Tomorrow and Yesterday come from `DueDateRow.Describe`.
-Below `md` it is a bar directly under `MobileTopBar`, full width with no
-side margins and a bottom border only: a header row with the picked day's
-"October 2026" and the Today/calendar buttons, the days below it.
+Under it a `WeekStrip` (`Components/WeekStrip.razor`; `Day`, `Today`,
+`DayChanged`, `Busy`) shows the Monday–Sunday week that holds the day as
+one row of seven `MudButton`s (`pspad-week-day`, `aria-label` "Thu, 8 Oct"),
+each the weekday initial, the day number and a 5px dot when the day is in
+`Busy`; no month line. Today's button carries `pspad-week-day-today` and
+`aria-current="date"`; the picked day carries `pspad-week-day-picked` and
+`aria-pressed="true"`. Below `md` the day number sits in a 32px circle
+(today ringed, picked filled with the accent) and there are no arrows; a
+swipe turns the week (`WeekStrip.SwipeDirection(dx, dy)`: next on a swipe
+left, previous on a swipe right, when the horizontal travel is at least 48px
+and more than the vertical). From `md` the days are 52×64px tiles (radius
+14px, Raised ground, 1px line), the picked one filled with the accent and
+its contrast text, with the ‹ (`pspad-week-prev`, "Previous week") and ›
+(`pspad-week-next`, "Next week") buttons moving the day by ±7 days.
+Everything the strip renders is formatted in the invariant culture.
 
 `Busy` is computed on the page from the already loaded tasks: each day of
 the visible week whose `TodayRule.Plan` has a Scheduled or any-time entry,
@@ -450,23 +463,30 @@ malformed `day` falls back to today. Arrows, days, swipes and the picker navigat
 `?day=…&task=…`, adding one `?day=…&task=new&due=…`, closing the panel
 keeps the day).
 
-**My Day adds tasks and ticks habits.** My Day's page-level action is a plain `MudFab` (`pspad-fab`, `aria-label` "Add task"). Habits show on My Day only on today and only when a live habit has "Show on My Day" (`HabitTiles`, one component in two shapes). Where the Tasks | Schedule tabs show (below 1280 px), a third tab **Habits** holds "Today +N · closes at midnight", a two-column grid of tiles (name, ± value, "today N×"), and an **All habits** link to `/habits`; the FAB hides on that tab as on Schedule. From 1280 px, where the tabs hide, a **Habits** card (`MudPaper`, region "Habits") tops the task column: heading, "today +N", **All habits ›** and one pill per habit ("Water +2 1×"). Tiles and pills are named "Tick {name}"; a tap sends `LogHabit` for today and shows the snackbar "Saved: {name} {+n}" whose History action opens `/habits`. My Day loads the points view once per reload, and only the points view after any sent command (a tick, a completion, a link in the task panel). The task panel carries a **Points** property row ("Not counted" or "+20"; presets, Custom…, Clear) for existing tasks, and a task row shows a "+N" chip. Add task opens the task panel's Add mode with no list and the due date
+**My Day adds tasks and ticks habits.** My Day has no floating add button at any width: the quick action **Task** (visible label "Task", accessible name "Add task") is its page-level action. Habits show on My Day only on today and only when a live habit has "Show on My Day" (`HabitTiles`, one component in two shapes). Where the Tasks | Schedule tabs show (below 1280 px), a third tab **Habits** holds "Today +N · closes at midnight", a two-column grid of tiles (name, ± value, "today N×"), and an **All habits** link to `/habits`. From 1280 px, where the tabs hide, the habits are a `PanelTile` in the tiles column (title Habits linking to `/habits`, the day result and one pill per habit, "Water +2 1×"). Tiles and pills are named "Tick {name}"; a tap sends `LogHabit` for today and shows the snackbar "Saved: {name} {+n}" whose History action opens `/habits`. My Day loads the points view once per reload, and only the points view after any sent command (a tick, a completion, a link in the task panel). The task panel carries a **Points** property row ("Not counted" or "+20"; presets, Custom…, Clear) for existing tasks, and a task row shows a "+N" chip. Add task opens the task panel's Add mode with no list and the due date
 prefilled: `TaskQuery.ForNewTask(uri, due: day)` gives
 `?task=new&due=yyyy-MM-dd` for the day on screen, or for today when the
-day on screen is in the past — a task is never added into the past. On a
-phone it sits above `BottomNav` like every other page FAB, beside the
-raised My Day button, not replacing it.
+day on screen is in the past — a task is never added into the past.
 
-The day is two parts inside `pspad-day`: the task sections
-(`pspad-day-lists`) and the Schedule (`pspad-day-schedule`). From 1280px they
-are a grid, sections on the left and a 380px schedule column on the right;
-from 1600px the schedule is a band above the sections. Between `md` and
-1280px both columns were too narrow to read (a task row lost its name), so
-below 1280px a pill-shaped tab bar under the week strip (`pspad-day-tabs`: **Tasks** and
-**Schedule · N**, N the pending scheduled count, plain **Schedule** at zero)
-picks one; `pspad-day` carries
-`pspad-day-tab-tasks` or `pspad-day-tab-schedule`, and the page opens on
-Tasks.
+A quick actions group (`DayQuickActions`, group "Quick actions",
+`pspad-day-actions`) sits under the week strip, above the tabs: Task,
+Expense, Income and Inbox. Below 600px it is one Raised tile of four
+columns, each a 44px tinted circle with the accent icon over a 12.5px label;
+from 600px a row of 48px pills (Raised ground, 1px line) with a 32px tinted
+icon circle and the label, wrapping to two rows when the task column is
+narrow (about 308px at 1280px). Expense and Income show only when a home
+budget is picked in Settings.
+
+The day is three parts inside `pspad-day`: the task sections
+(`pspad-day-lists`), the Schedule (`pspad-day-schedule`) and the tiles
+(`pspad-day-side`). From 1280px they are a grid `minmax(0,1fr) 320px 280px`
+— quick actions and sections, schedule, tiles. Below 1280px underline tabs
+(`pspad-day-tabs`, `role="tablist"`: **Tasks**, **Schedule · N** with N the
+pending scheduled count or plain **Schedule** at zero, and **Habits** when a
+habit shows) pick one; the active tab has text-primary weight 600 and a 3px
+accent underline. `pspad-day` carries `pspad-day-tab-tasks`,
+`-schedule` or `-habits`, and the page opens on Tasks; the tiles follow the
+sections on the Tasks tab.
 
 Task sections, top to bottom, each hidden when empty:
 
@@ -490,10 +510,18 @@ Task sections, top to bottom, each hidden when empty:
 Each section is one `RowGroup` of `TaskRow`s with `pspad-row-ledger`, a
 size container: when the group is at least 560px wide a row is one line
 with its details in a 280px right-hand column; narrower, the details sit
-under the name, so a name is never squeezed out. A task
+under the name and wrap onto further lines rather than clip, so a name is
+never squeezed out and a time or date is never cut mid-character. A task
 there because of a step deadline lists the steps due by the day under its
 row, each with its own tick (`DayStepRow`, `step-deadlines-design.md` §2.5);
 the task's tick still completes the task.
+
+The tiles grid (`pspad-day-tiles`) holds `BudgetMonthTile` (this month for
+the home budget), the habits tile (from 1280px, today only) and
+`GoalsDueTile` (goals due soonest), all built on `PanelTile`. Below 1280px it
+follows the sections with 1 column under 600px and 2 from 600px; from
+1280px it is the 280px right column, one tile per row. See
+`specs/home-panel-design.md`.
 
 **Schedule** (`Color.Primary` heading, always present) is
 `Components/DayTimeline`, under a muted "Schedule empty for today." /
@@ -501,8 +529,8 @@ the task's tick still completes the task.
 timeline of the whole day that fits the screen and never scrolls — busy
 hours larger, three or more empty hours folded into one band you can open,
 hour labels in a 52px gutter, a dashed half-hour line, and a click on an
-empty half hour adding a task at that time; from 1600px it runs left to
-right above the tasks (`my-day-schedule-design.md`). Each task is a block placed by its time
+empty half hour adding a task at that time; it runs top to bottom at every
+width (`my-day-schedule-design.md`). Each task is a block placed by its time
 (`pspad-timeline-task`, at least 24px; a task without an end takes 30
 minutes; an overnight end counts as 24:00 and adds the muted `(+1)`,
 `pspad-schedule-nextday`), holding its checkbox, `09:30–11:00`
@@ -612,7 +640,8 @@ the same row, star and meta treatment.
 - The name on one line, cut with an ellipsis, the full name as its `title`.
 - A second line only when there is something to show; without one the name
   centres vertically in the same fixed height. It never wraps: what does
-  not fit is clipped.
+  not fit is clipped. The exception is a My Day ledger narrower than 560px,
+  where the second line wraps (see My Day).
 - Only the star on the right (none on an Inbox card).
 
 A task's second line runs, in this order: the time (`TimeRow.Describe`:
@@ -1346,7 +1375,7 @@ icon reads unambiguously on its own.
 | Page | Page-level actions | Result |
 |---|---|---|
 | Area | New list, Edit area & order lists (→ area panel), Delete area | FAB Menu |
-| My Day | Add task (→ new-task panel) | plain `MudFab` |
+| My Day | Add task (→ new-task panel) | no FAB: the quick action Task ("Add task") |
 | Goals | Add goal (→ new-goal panel) | plain `MudFab` |
 | Goal | Edit goal (→ goal panel), Delete goal | FAB Menu |
 | List | Add task (→ new-task panel) or Add item (→ new-item panel) for a `Reference` list, plus Edit list (→ list panel) and Delete list for the owner | FAB Menu |
@@ -1375,56 +1404,68 @@ container drops the "and its …" clause.
 
 ## 4. Visual & theming
 
-**Palette.** Defined once in `Theme/PSPadTheme.cs`, built from MudBlazor's
-Material colour constants (`Colors.Green.Darken3`, `Colors.Gray.Lighten4`, …),
-never a hex literal in a component. Grounds are Material neutrals; only the
-accent is coloured, so a user-picked accent never clashes with a tinted
-surface:
+**Palette.** Defined once in `Theme/PSPadTheme.cs`; hex literals live only
+there and in `Theme/Neutrals.cs`, never in a component. Since the Amber
+redesign (`specs/amber-redesign-design.md` §2) the neutrals carry a faint
+tint of the accent's hue `H` (the HSL hue of the theme's light primary), for
+every preset and custom colour, through `Neutrals.Light` / `Neutrals.Dark`:
 
 | Token | Light | Dark |
 |---|---|---|
-| Primary | accent, Material 700–900 | accent, Material 200–300 |
-| Secondary | accent, one step deeper | accent, Material 100 |
-| Error | `Red.Darken2` | `Red.Lighten2` |
-| Warning | `Orange.Darken4` | `Orange.Lighten2` |
+| Primary | accent (Amber `#8A5A00`) | accent (Amber `#F2B84B`, ink `#241A06`) |
+| Secondary | accent, one step deeper (Amber `#6B4500`) | accent, lighter (Amber `#F7CF7F`) |
+| Error | `Red.Darken3` `#C62828` | `#F28B82` |
+| Warning | `DeepOrange.Darken3` `#D84315` | `DeepOrange.Lighten2` `#FF8A65` |
 | Success | `Green.Darken3` (never follows the accent) | `Green.Lighten2` |
-| Background | `Gray.Lighten4` `#F5F5F5` | `#121212` |
-| Surface, drawer | `#FFFFFF` | `#1E1E1E` |
-| Appbar | `#FFFFFF` | `#272727` |
+| Background | `hsl(H,30%,95%)` | `hsl(H,12%,5%)` |
+| Surface, drawer | `#FFFFFF` | `hsl(H,10%,8%)` |
+| Appbar | `#FFFFFF` | `hsl(H,10%,12%)` |
 | Lines | `Gray.Darken1` | `Gray.Darken1` |
-| TextPrimary / TextSecondary | `Gray.Darken4` / `Gray.Darken2` | `Gray.Lighten3` / `Gray.Lighten1` |
+| TextPrimary | `hsl(H,15%,10%)` | `hsl(H,22%,93%)` |
+| TextSecondary | `hsl(H,8%,38%)` | `hsl(H,8%,69%)` |
 
-**Accent** is one of seven presets — Green (default), Teal, Blue, Indigo,
-Purple, Pink, Orange — or a **custom** colour. `PSPadTheme.For(accent)` hands
-back one cached `MudTheme` per preset; `PSPadTheme.ForCustom(hex)` derives the
-four accent shades from the picked colour by moving only its HSL lightness —
-deepened for light mode until it holds 4.5:1 on the background, lightened for
-dark mode until dark text holds 4.5:1 on it — so the hue the user picked
-survives and contrast still holds. `ThemePreference` builds the theme once per
-change and the `MudThemeProvider` takes `ThemePreference.Theme`.
-`PSPadThemeTests` checks every preset and a set of awkward custom colours
-(yellow, white, black, grey, pure primaries) in both modes: 4.5:1 for text
-(primary on every ground, text on a filled accent, drawer and appbar text),
-3:1 for lines and drawer icons. A new preset that fails these does not ship.
+For Amber that is `#F6F3EE`, `#1D1B16`, `#696359` light and
+`#0E0D0B`, `#161512`, `#22201C`, `#F1EEE9`, `#B6B2AA` dark (as `DESIGN.md`
+records). An achromatic
+custom accent (saturation 0) gets untinted greys at the same lightness.
 
-**Surface tokens.** `wwwroot/css/app.css` defines CSS custom properties on
-`:root`, overridden under `[data-theme="dark"]` on `<html>`. `index.html` sets
-`data-theme` before Blazor boots so the first paint is right;
-`ThemePreference` resets it to the effective mode on every initialise
-(including an OS flip in System mode) and every mode change, so the tokens
-follow a switch without a reload:
+**Accent** is one of eight presets — **Amber** (default, first), Green,
+Teal, Blue, Indigo, Purple, Pink, Orange — or a **custom** colour, picked in
+Settings. `ThemePreference` falls back to Amber only when the device has no
+stored accent; a stored one is kept. `PSPadTheme.For(accent)` hands back one
+cached `MudTheme` per preset; `PSPadTheme.ForCustom(hex)` derives the four
+accent shades from the picked colour by moving only its HSL lightness —
+deepened for light mode until it holds 4.5:1 on the tinted background,
+lightened for dark mode until dark text holds 4.5:1 on it — so the hue the
+user picked survives and contrast still holds. `ThemePreference` builds the
+theme once per change and the `MudThemeProvider` takes
+`ThemePreference.Theme`. `PSPadThemeTests` checks every preset and a set of
+awkward custom colours (yellow, white, black, grey, pure primaries) in both
+modes: 4.5:1 for text (primary on every ground, text on a filled accent,
+drawer and appbar text, TextPrimary and TextSecondary on the background),
+3:1 for lines and drawer icons; the neutrals share the accent's hue; Warning
+differs from the accent. A new preset that fails these does not ship.
+
+**Surface tokens.** `wwwroot/css/app.css` defines the line and tint tokens
+on `:root` from MudBlazor's palette variables, so they follow the theme
+without a dark override; `Components/ThemeGrounds.razor` (rendered by
+`AppShell` and `PublicLayout`) writes `--pspad-raised` and
+`--pspad-message-ground` from the current theme's `Neutrals`. `index.html`
+sets `data-theme` and paints the boot splash on Amber grounds (`#F6F3EE`
+light, `#0E0D0B` dark) before Blazor boots; `ThemePreference` resets
+`data-theme` to the effective mode on every initialise (including an OS
+flip in System mode) and every mode change:
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--pspad-line` | `rgba(0,0,0,.08)` | `rgba(255,255,255,.07)` | card and panel edges, dividers |
-| `--pspad-line-strong` | `rgba(0,0,0,.16)` | `rgba(255,255,255,.14)` | 2× `--pspad-line`; the empty state's dashed border |
-| `--pspad-hover` | `rgba(0,0,0,.04)` | `rgba(255,255,255,.04)` | row hover, count pills, inactive chips |
-| `--pspad-tint` | primary at 12% over transparent | same | selected and active fills, icon tiles (the sidebar's active link) |
-| `--pspad-raised` | `#FFFFFF` | `#1B1B1B` | card surface |
-| `--pspad-card-shadow` | `0 1px 2px rgba(0,0,0,.06)` | `0 1px 2px rgba(0,0,0,.3)` | card elevation |
+| `--pspad-line` | TextPrimary 9% over transparent | same | card and panel edges, dividers |
+| `--pspad-line-strong` | TextPrimary 16% | same | hover border, the empty state's dashed border |
+| `--pspad-hover` | TextPrimary 5% | same | row hover, count pills, inactive chips |
+| `--pspad-tint` | primary 12% over transparent | same | selected fills, icon tiles, quick action circles |
+| `--pspad-raised` | `#FFFFFF` | `hsl(H,9%,10%)` | card surface, quick actions, week tiles |
+| `--pspad-message-ground` | `#FFFFFF` | `hsl(H,8%,17%)` | snackbars |
+| `--pspad-card-shadow` | `none` | `none` | flat cards |
 
-`PSPadTheme.LightRaised` and `DarkRaised` hold the raised values in C# so the
-contrast tests can use them; a test keeps them in sync with `app.css`.
 `LayoutProperties.DefaultBorderRadius` is 12px.
 
 **Decorative lines are exempt from the 3:1 rule.** `LinesDefault`,
@@ -1439,7 +1480,7 @@ awkward custom accent, light and dark, in `PSPadThemeTests`:
 - muted meta text, `TextSecondary` on `--pspad-raised`: 4.5:1.
 
 **Surfaces.** Every `MudPaper Outlined="true"` is `--pspad-raised` with a
-`1px solid var(--pspad-line)` border, 12px radius and `--pspad-card-shadow`.
+`1px solid var(--pspad-line)` border, 12px radius and no shadow.
 Clickable cards (`pspad-day-task`, `pspad-task-card`, `pspad-goal-card`,
 `pspad-inbox-card`) take a stronger border on hover and on keyboard focus
 (`:focus-visible`, or a focused control inside); `.pspad-row` likewise takes
@@ -1450,9 +1491,9 @@ shadow, so they do not look sunken below the drawer. `MudExpansionPanels`
 feed) is one rounded card with a soft border and no hard rules; `MudDivider`
 inside cards and panels uses `--pspad-line`. Outlined inputs are 10px radius;
 `MudButton` (not icon buttons) and `MudChip` are pills (`999px`), except the
-`WeekStrip` day buttons (12px) and the card's "Show all" text link. More
-specific rules outrank the card look: the phone `WeekStrip` stays edge to
-edge (no radius, bottom border only, no shadow). The card icon tile deepens its tint to 20% on hover
+`WeekStrip` day buttons (12px on a phone, 14px tiles from `md`), the
+quick actions (a 16px tile on a phone), the rail links (16px rounded
+squares) and the card's "Show all" text link. The card icon tile deepens its tint to 20% on hover
 and shows a 2px primary outline on keyboard focus.
 
 **Chips and toggles.** `AreaChips` are pill chips without outline: the
@@ -1532,33 +1573,44 @@ the example. The Consistency heatmap is not a `MudChart` — see §1.
 
 ## 5. Navigation & auth screen shapes
 
-**Sidebar**, top to bottom, one navigation tree at `md`+: a
+**Sidebar** (`Layout/NavSidebar.razor`), from `lg` (≥1280px), 260px on the
+Surface, top to bottom (`specs/amber-redesign-design.md` §4): a
 non-interactive `AccountBadge` (avatar, display name, email — a label, not
-a control), then a nav group of **My Day / Inbox / Goals / Statistics /
-List snapshots**,
-divider, a collapsible **Budgets** group (header links `/budgets`; active budgets
-in creation order, then **+ New budget**, which opens `BudgetPanel` via
-`?budget=new` on the current page), a collapsible **Areas** group holding the user's areas in
-`Position` order (expanded state per device in local storage key
-`pspad.navgroups`; a collapsed header reads "Label · N"; `adr/0060`), then **Shared with me**
-(`People` icon) when the user has a member list, then **+ New area**,
-divider, **Settings** / **App info**, then a spacer, then a footer
-(connection status, current date/time, "PSPad · GPL v3"). There is no search field in
-the sidebar (temporarily unreachable from the UI, tracked as a known gap,
-not a page to recreate speculatively) and no dropdown on the account badge.
-Below `md` there is no sidebar: phones navigate through `MobileTopBar` and
-`BottomNav` instead, with the sidebar's account badge, Settings, App info
-and footer moved into `AccountDrawer` (`adr/0050`).
+a control); **My Day** (count) / **Inbox** (count) / **Goals** / **Habits** /
+**Statistics** / **List snapshots**; a **Money** section (label 11.5px caps)
+with **Budgets** → `/budgets` (count of active budgets) and **Portfolio** →
+`/investments` (count of open accounts) — no per-budget or per-account
+links, New budget and Import from XTB live on those pages; an **Areas**
+section whose label links `/areas` and whose chevron collapses it (expanded
+state per device in local storage key `pspad.navgroups`; collapsed it reads
+"Areas · N"; `adr/0060`), holding the user's areas in `Position` order, then
+**Shared with me** (`People` icon) when the user has a member list, then
+**+ New area** last; divider, **Settings** / **App info**, a spacer, then
+the footer (connection status, current date/time, "PSPad · GPL v3"). There
+is no search field in the sidebar (temporarily unreachable from the UI,
+tracked as a known gap) and no dropdown on the account badge.
 
-At `md`+ the sidebar is still `MudNavMenu`/`MudNavLink`, styled through a
-`pspad-nav` class: 12px padding inside the drawer, links with an 8px radius
-and 2px gap, outlined icons (`Icons.Material.Outlined.*`), counts as a
-right-aligned muted number (not in the label) and the group headers above the
-Budgets and Areas groups. The active link is tinted with the primary at 12%
-(`color-mix` on `--mud-palette-primary`, so every accent and dark mode
-follow) at medium weight; its text uses `--mud-palette-text-primary` and
-only its icon is primary, to hold the 4.5:1 contrast rule on the tint
-(`PSPadThemeTests.TheActiveSidebarLinkReadsOnItsTint`).
+It is `MudNavMenu`/`MudNavLink`, styled through a `pspad-nav` class: 12px
+padding inside the drawer, links are pills (44px tall, 40px in Money and
+Areas, radius 22px, 14px text, 2px apart), outlined icons
+(`Icons.Material.Outlined.*`), counts as a right-aligned muted number (not
+in the label). The active link is filled with the accent and its contrast
+text (`--mud-palette-primary` / `--mud-palette-primary-text`), weight 600,
+icon and count included; hover is `--pspad-hover`.
+
+**Rail** (`Layout/NavRail.razor`), 960–1279.98px, 76px: a `nav` landmark
+"Main" holding the avatar button (opens `AccountDrawer`), then 48px icon
+links with radius 16px — My Day, Inbox (error `MudBadge` with the count),
+Goals, Habits, Statistics, a divider, Budgets, Portfolio, a divider, Areas
+(→ `/areas`), a spacer, Settings. Each has an `aria-label` (Inbox adds its
+count) and a right-hand `MudTooltip` with its name; the active one (a pure
+function of the path's first segment, `/lists/…` counting as Areas) is
+filled with the accent and carries `aria-current="page"`. A 2px accent
+outline shows on keyboard focus.
+
+Below `md` there is no drawer: phones navigate through `MobileTopBar` and
+`BottomNav`, with the account badge, Goals, Statistics, List snapshots,
+Settings, App info and the footer in `AccountDrawer` (`adr/0050`).
 
 **Budgets** (`adr/0059`, `adr/0060`; full design `specs/money-design.md` §6).
 `/budgets` lists budget cards with a "Show archived" switch, an empty state and

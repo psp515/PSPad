@@ -1,0 +1,15 @@
+<span class="@($"pspad-chart-legend {Class}".Trim())">
+    @foreach (var item in Items)
+    {
+        <span class="pspad-chart-legend-item">
+            <span class="pspad-chart-legend-swatch" aria-hidden="true" style="@($"background-color:{item.Color}")"></span>
+            @item.Label
+        </span>
+    }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ChartLegendItem> Items { get; set; } = [];
+
+    [Parameter] public string Class { get; set; } = "";
+}

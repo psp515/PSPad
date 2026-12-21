@@ -158,13 +158,13 @@ public class ThemePreferenceTests
     }
 
     [Fact]
-    public async Task WithNoAccentStoredItIsGreen()
+    public async Task WithNoAccentStoredItIsAmber()
     {
         var preference = new ThemePreference(new FakeJsRuntime());
 
         await preference.InitialiseAsync(systemPrefersDark: false);
 
-        Assert.Equal(Accent.Green, preference.Accent);
+        Assert.Equal(Accent.Amber, preference.Accent);
     }
 
     [Fact]
@@ -243,7 +243,7 @@ public class ThemePreferenceTests
     }
 
     [Fact]
-    public async Task AStoredCustomAccentWithAGarbledColourFallsBackToGreen()
+    public async Task AStoredCustomAccentWithAGarbledColourFallsBackToAmber()
     {
         var js = new FakeJsRuntime();
         js.Storage["pspad.accent"] = nameof(Accent.Custom);
@@ -252,7 +252,7 @@ public class ThemePreferenceTests
 
         await preference.InitialiseAsync(systemPrefersDark: false);
 
-        Assert.Equal(Accent.Green, preference.Accent);
+        Assert.Equal(Accent.Amber, preference.Accent);
         Assert.Null(preference.CustomColor);
     }
 }

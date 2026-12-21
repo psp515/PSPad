@@ -3,12 +3,12 @@ import { createArea } from '../helpers/areas';
 import { createList, openList } from '../helpers/lists';
 import { chooseProperty } from '../helpers/panels';
 import {
-  addHabit, cardResult, dayResult, enterPoints, habitsCard, linkedTasks, linkTask, openHabitsPage, openLinkTask, plusTile, taskOption, tickHabit,
+  addHabit, cardResult, dayResult, enterPoints, habitsCard, linkedTasks, linkTask, openHabitsPage, openLinkTask, taskOption, tickHabit, toSpendFigure,
 } from '../helpers/points';
 import { phoneViewport } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 import { addTask, closeTask, completeTaskRow, openTask } from '../helpers/tasks';
-import { goToMyDay, setDueDate } from '../helpers/today';
+import { daySection, goToMyDay, quickActions, setDueDate } from '../helpers/today';
 
 test('habits are ticked from the My Day card, tasks earn points, pools are spent and an entry is deleted', async ({ page, account }) => {
   const water = `Water ${account.suffix}`;
@@ -63,13 +63,13 @@ test('habits are ticked from the My Day card, tasks earn points, pools are spent
     await expect(dialog).toBeHidden();
   });
 
-  await test.step('the Habits page lists the task entry, then Spend and Pay off move the plus pool', async () => {
+  await test.step('the Habits page lists the task entry, then Spend and Pay back move the points to spend', async () => {
     await expect(page.getByText(`${invoice} · Task`)).toBeVisible();
-    await expect(plusTile(page)).toHaveText(/^Plus · to spend\s*0\s*Spend$/);
+    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*0\s*earned, not spent$/);
     await enterPoints(page, 'Spend', 5);
-    await expect(plusTile(page)).toHaveText(/^Plus · to spend\s*-5\s*Spend$/);
-    await enterPoints(page, 'Pay off', 3);
-    await expect(plusTile(page)).toHaveText(/^Plus · to spend\s*-8\s*Spend$/);
+    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*−5\s*earned, not spent$/);
+    await enterPoints(page, 'Pay back', 3);
+    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*−8\s*earned, not spent$/);
   });
 
   await test.step('deleting one Water entry lowers today to +22', async () => {
@@ -103,10 +103,12 @@ test('Link a task explains there is nothing to link, and a phone ticks habits fr
     await addHabit(page, water, '2', true);
   });
 
-  await test.step('the Habits tab ticks Water and hides the add button', async () => {
+  await test.step('the Habits tab replaces the task list under the quick actions and ticks Water', async () => {
     await goToMyDay(page);
+    await expect(daySection(page, 'anytime')).toBeVisible();
     await page.getByRole('tab', { name: 'Habits' }).click();
-    await expect(page.getByRole('button', { name: 'Add task', exact: true })).toBeHidden();
+    await expect(daySection(page, 'anytime')).toBeHidden();
+    await expect(quickActions(page).getByRole('button', { name: 'Add task', exact: true })).toBeVisible();
     await tickHabit(page, water);
     await expect(page.getByText(`Saved: ${water} +2`)).toBeVisible();
     await expect(dayResult(page, '+2')).toBeVisible();

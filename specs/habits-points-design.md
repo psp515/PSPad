@@ -176,19 +176,23 @@ client syncs the new snapshot.
   the task column: "today +12", **All habits ›**, one pill per habit
   ("Water +2 1×"). A tap sends `LogHabit` for today and shows a snackbar
   "Saved: Water +2 · History"; the History action opens `/habits`.
-- **Habits page** `/habits`, in the desktop sidebar under Goals:
-  - Header: back, title, an icon button **New entry** (the entry sheet); below
-    it today's live result ("closes at midnight") and **New habit**.
-  - Left column: habits (value, today/week/month counts, "on My Day", a
-    **Tick** button), then **Tasks that count** (linked tasks with value and
-    counts) with **Link a task**.
-  - Right column: two pool tiles (**Plus · to spend** with **Spend**,
-    **Minus · keep near 0** with **Pay off**), the day-result bar chart (up
-    green, down red, today dashed; 14 days / 30 days / year; the baseline sits
-    where the data needs it, so an all-plus range has no empty lower half) and
-    **History** (today open with its entries, each deletable but `Task`;
-    closed days collapsed with result and pool, expandable).
-  - A phone stacks the same order in one column.
+- **Habits page** `/habits`, in the desktop sidebar under Goals; layout and
+  copy per `specs/screens-unify-design.md` §7:
+  - Header: title, subline "Today +3 · resets at midnight"; no back arrow.
+  - Main column: **Habits** as open rows (a round tick on the left, value,
+    "today N× · this week N×", a pin when on My Day; the row opens the
+    habit) ending in **New habit**; **Tasks that earn points** as open rows
+    (the row opens the points editor, which also unlinks) ending in **Link a
+    task**; **History** as open rows by day for the last 7 days (today open
+    with its entries, each deletable but `Task`; closed days expandable) and
+    **Show older**.
+  - Side column (from 1280px): the **Points** tile (**To spend** and
+    **Owed** figures; `⋮` with **Spend**, **Pay back**, **Add entry**) and
+    the **Daily score** tile (bars up in success, down in error, today
+    dashed; 14 days / 30 days / Year chips; the baseline sits where the data
+    needs it; fewer than two scored days show one sentence).
+  - A phone stacks Points, Habits, Tasks that earn points, Daily score,
+    History.
 - **Link a task**: a search field over the person's open tasks in live lists
   (empty search: the ten newest; otherwise name matches, those starting with
   the text first), each with "Area › List" and "due today" or "repeats"; a
@@ -198,8 +202,9 @@ client syncs the new snapshot.
   open task at all the dialog says "No tasks to link yet" with **Close** and
   **Go to Areas**. Opened from the task panel's Custom… the task is fixed and
   shown by name.
-- **Entry sheet**: kind (Behaviour ±, Spend, Pay off minus, Reduce minus),
-  points, note, a before → after preview of both pools.
+- **Entry sheet**: kind (Behaviour ±, Spend points, Pay back owed points,
+  Reduce owed points), points, note, a before → after preview of To spend and
+  Owed.
 - **Linking from a task**: the task panel gets a **Points** property row
   (value or "Not counted"), which sends `LinkTaskPoints` / `UnlinkTaskPoints`;
   a linked task's row shows its value as a chip (+20).

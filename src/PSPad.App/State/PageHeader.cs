@@ -16,13 +16,15 @@ public sealed class PageHeader
 
     public RenderFragment? Actions { get; private set; }
 
+    public RenderFragment? Overflow { get; private set; }
+
     public event Action? Changed;
 
     public void Set(string title, string? subtitle, string? backHref, string? backLabel = null, string? icon = null,
-        RenderFragment? actions = null)
+        RenderFragment? actions = null, RenderFragment? overflow = null)
     {
         if (title == Title && subtitle == Subtitle && backHref == BackHref && backLabel == BackLabel && icon == Icon
-            && actions is null && Actions is null)
+            && actions is null && Actions is null && overflow is null && Overflow is null)
         {
             return;
         }
@@ -33,6 +35,7 @@ public sealed class PageHeader
         BackLabel = backLabel;
         Icon = icon;
         Actions = actions;
+        Overflow = overflow;
         Changed?.Invoke();
     }
 }

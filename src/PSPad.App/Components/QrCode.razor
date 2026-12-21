@@ -1,7 +1,7 @@
 @using QRCoder
 @inject IStringLocalizer<SharingStrings> T
 
-<MudPaper Outlined="true" Class="pa-2 d-inline-flex" Style="background:#fff">
+<MudPaper Outlined="true" Class="pa-2 d-inline-flex pspad-qr-code">
     <img class="pspad-qr" src="@_source" width="@Size" height="@Size" alt="@(Label ?? T["QrCode"].Value)" />
 </MudPaper>
 

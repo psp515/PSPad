@@ -19,12 +19,8 @@
 
 @if (_empty)
 {
-    <MudGrid Spacing="4">
-        <MudItem xs="12" sm="6" lg="4" xl="3">
-            <EmptyState Icon="@Icons.Material.Outlined.Folder" Message="@T["NoAreasYet"]" CreateText="@T["NewArea"]"
-                        OnCreate="@NewArea" />
-        </MudItem>
-    </MudGrid>
+    <EmptyState Icon="@Icons.Material.Outlined.Folder" Message="@T["NoAreasYet"]" CreateText="@T["NewArea"]"
+                OnCreate="@NewArea" />
 }
 else
 {

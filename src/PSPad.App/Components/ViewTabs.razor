@@ -1,0 +1,60 @@
+<div class="@($"pspad-view-tabs {(Stretch ? "pspad-view-tabs-stretch" : "")} {Class}".Trim())">
+    @if (IsLinkMode)
+    {
+        <nav class="pspad-view-tabs-list" aria-label="@Label">
+            @foreach (var item in Items)
+            {
+                var selected = item.Value == Selected;
+                <a href="@item.Href" class="@TabClass(selected)" aria-current="@(selected ? "page" : null)">@TabText(item)</a>
+            }
+        </nav>
+    }
+    else
+    {
+        <div class="pspad-view-tabs-list" role="tablist" aria-label="@Label">
+            @foreach (var item in Items)
+            {
+                var selected = item.Value == Selected;
+                <button type="button" class="@TabClass(selected)" role="tab" aria-selected="@(selected ? "true" : "false")"
+                        @onclick="@(() => SelectAsync(item))">@TabText(item)</button>
+            }
+        </div>
+    }
+    @if (Trail is not null)
+    {
+        <div class="pspad-view-tabs-trail">@Trail</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<ViewTab> Items { get; set; } = [];
+
+    [Parameter] public string? Selected { get; set; }
+
+    [Parameter] public EventCallback<string> SelectedChanged { get; set; }
+
+    [Parameter] public string? Label { get; set; }
+
+    [Parameter] public bool Stretch { get; set; }
+
+    [Parameter] public string Class { get; set; } = "";
+
+    [Parameter] public RenderFragment? Trail { get; set; }
+
+    bool IsLinkMode => Items.Count > 0 && Items.All(item => item.Href is not null);
+
+    static string TabClass(bool selected) => selected ? "pspad-view-tab pspad-view-tab-active" : "pspad-view-tab";
+
+    static RenderFragment TabText(ViewTab item) =>
+        @<text>@item.Label@if (item.Count is { } count){<span class="pspad-view-tab-count"> · @count</span>}</text>;
+
+    async Task SelectAsync(ViewTab item)
+    {
+        if (item.Value == Selected)
+        {
+            return;
+        }
+
+        await SelectedChanged.InvokeAsync(item.Value);
+    }
+}

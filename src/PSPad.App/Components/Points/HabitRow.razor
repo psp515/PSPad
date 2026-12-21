@@ -1,18 +1,22 @@
 @using PSPad.App.State.Points
 @inject IStringLocalizer<PointsStrings> T
 
-<MudPaper Outlined="true" Class="pa-2 d-flex align-center gap-2 pspad-habit-row">
-    <MudLink Class="flex-grow-1" Typo="Typo.body1" Color="Color.Default" Underline="Underline.None"
-             OnClick="@OnEdit" aria-label="@T["EditHabitNamed", Count.Habit.Name].Value">
-        <span>@Count.Habit.Name</span>
-        <MudText Typo="Typo.body2" Inline="true" Color="@(Count.Habit.Points > 0 ? Color.Success : Color.Error)">@PointsText.Signed(Count.Habit.Points)</MudText>
-        <MudText Typo="Typo.caption" Class="pspad-muted d-block">
-            @T["TodayCount", Count.Today] · @T["WeekCount", Count.Week] · @T["MonthCount", Count.Month]@(Count.Habit.ShowOnMyDay ? $" · {T["OnMyDay"]}" : "")
-        </MudText>
-    </MudLink>
-    <MudButton StartIcon="@Icons.Material.Filled.Add" Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Small"
-               OnClick="@OnTick" aria-label="@T["TickHabitNamed", Count.Habit.Name].Value">@T["Tick"]</MudButton>
-</MudPaper>
+<div class="pspad-row pspad-row-has-meta pspad-habit-row d-flex align-center gap-2 pr-1">
+    <span class="pspad-priority-slot" aria-hidden="true"></span>
+    <MudIconButton Icon="@Icons.Material.Filled.Add" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary"
+                   Class="pspad-habit-tick" OnClick="@OnTick" aria-label="@T["TickHabitNamed", Count.Habit.Name].Value" />
+    <button type="button" class="pspad-row-body pspad-habit-open" @onclick="@OnEdit" aria-label="@T["EditHabitNamed", Count.Habit.Name].Value">
+        <span class="pspad-habit-name">
+            <span class="pspad-row-name">@Count.Habit.Name</span>
+            <span class="@($"pspad-habit-points {(Count.Habit.Points > 0 ? "pspad-habit-points-up" : "pspad-habit-points-down")}")">@PointsText.Signed(Count.Habit.Points)</span>
+        </span>
+        <span class="pspad-row-meta pspad-muted">@TodayText · @T["WeekCount", Count.Week]</span>
+    </button>
+    @if (Count.Habit.ShowOnMyDay)
+    {
+        <MudIcon Icon="@Icons.Material.Outlined.PushPin" Size="Size.Small" Class="pspad-muted pspad-habit-pin" Title="@T["OnMyDay"].Value" />
+    }
+</div>
 
 @code {
     [Parameter, EditorRequired] public HabitCount Count { get; set; } = null!;
@@ -20,4 +24,8 @@
     [Parameter] public EventCallback OnTick { get; set; }
 
     [Parameter] public EventCallback OnEdit { get; set; }
+
+    string TodayText => Count.Today > 0
+        ? T["TodayCount", Count.Today].Value
+        : Count.Habit.Points > 0 ? T["NotYetToday"].Value : T["NotToday"].Value;
 }

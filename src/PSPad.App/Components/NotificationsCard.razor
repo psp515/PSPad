@@ -12,41 +12,50 @@
 @inject IStringLocalizer<SettingsStrings> T
 @implements IDisposable
 
-<MudItem xs="12" sm="6" lg="4" xl="3">
-    <MudPaper Outlined="true" Class="pa-4 pspad-notifications" id="notifications" role="region" aria-label="@T["Notifications"].Value">
-        <SectionHeading Title="@T["Notifications"]" />
-        @switch (_state)
-        {
-            case PushCardState.Unsupported:
-                <MudText Typo="Typo.body2">@T["NotificationsUnsupported"]</MudText>
-                break;
-            case PushCardState.NeedsHomeScreen:
-                <MudText Typo="Typo.body2">@T["NotificationsHomeScreen"]</MudText>
-                break;
-            case PushCardState.Denied:
-                <MudText Typo="Typo.body2">@T["NotificationsBlocked"]</MudText>
-                break;
-            case PushCardState.Off:
-                <MudText Typo="Typo.body2" Class="mb-3">@T["NotificationsExplain"]</MudText>
-                <MudButton Class="pspad-notifications-on" Variant="Variant.Outlined" Color="Color.Primary"
-                           Disabled="@Blocked" OnClick="@TurnOnAsync">@T["NotificationsTurnOn"]</MudButton>
-                break;
-            case PushCardState.On:
-                <MudText Typo="Typo.body2" Class="mb-3">@T["NotificationsOn"]</MudText>
-                <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2">
-                    <MudButton Class="pspad-notifications-test" Variant="Variant.Outlined" Color="Color.Primary"
-                               Disabled="@Blocked" OnClick="@SendTestAsync">@T["NotificationsSendTest"]</MudButton>
-                    <MudButton Class="pspad-notifications-off" Variant="Variant.Outlined"
-                               Disabled="@Blocked" OnClick="@TurnOffAsync">@T["NotificationsTurnOff"]</MudButton>
-                </MudStack>
-                break;
-        }
-        @if (!Connectivity.IsOnline && _state is (PushCardState.Off or PushCardState.On))
-        {
-            <MudText Typo="Typo.caption" Class="d-block mt-2">@T["RequiresConnection"]</MudText>
-        }
-    </MudPaper>
-</MudItem>
+<SettingGroup Title="@T["Notifications"]">
+    <SettingRow Id="notifications" Label="@T["RemindersOnThisDevice"]">
+        <HintContent>
+            @switch (_state)
+            {
+                case PushCardState.Unsupported:
+                    @T["NotificationsUnsupported"]
+                    break;
+                case PushCardState.NeedsHomeScreen:
+                    @T["NotificationsHomeScreen"]
+                    break;
+                case PushCardState.Denied:
+                    @T["NotificationsBlocked"]
+                    <span class="d-block">@T["NotificationsAllowThenCheck"]</span>
+                    break;
+                case PushCardState.Off:
+                    @T["NotificationsExplain"]
+                    break;
+                case PushCardState.On:
+                    @T["NotificationsOn"]
+                    break;
+            }
+            @if (!Connectivity.IsOnline && _state is (PushCardState.Off or PushCardState.On))
+            {
+                <span class="d-block">@T["RequiresConnection"]</span>
+            }
+        </HintContent>
+        <ChildContent>
+            @switch (_state)
+            {
+                case PushCardState.Denied:
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" OnClick="@CheckAgainAsync">@T["NotificationsCheckAgain"]</MudButton>
+                    break;
+                case PushCardState.Off:
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Disabled="@Blocked" OnClick="@TurnOnAsync">@T["NotificationsTurnOn"]</MudButton>
+                    break;
+                case PushCardState.On:
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Disabled="@Blocked" OnClick="@SendTestAsync">@T["NotificationsSendTest"]</MudButton>
+                    <MudButton Variant="Variant.Text" Color="Color.Default" Disabled="@Blocked" OnClick="@TurnOffAsync">@T["NotificationsTurnOff"]</MudButton>
+                    break;
+            }
+        </ChildContent>
+    </SettingRow>
+</SettingGroup>
 
 @code {
     PushCardState? _state;
@@ -79,6 +88,15 @@
         catch (JSException)
         {
             _state = PushCardState.Unsupported;
+        }
+    }
+
+    async Task CheckAgainAsync()
+    {
+        await ReloadAsync();
+        if (_state is PushCardState.Denied)
+        {
+            Snackbar.Add(T["NotificationsStillBlocked"], Severity.Info);
         }
     }
 

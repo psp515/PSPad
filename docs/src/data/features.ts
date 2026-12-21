@@ -16,7 +16,7 @@ export const features: Feature[] = [
     how: 'Every screen says when it last updated. Pull down on a phone or press refresh on a computer. A device untouched for 7 days asks you to sign in again.' },
   { id: 'today', title: 'My Day',
     does: 'Everything due today or earlier, from every area, on one screen.',
-    how: 'Timed tasks come first in order, then anything-time tasks, with overdue pinned on top, in your own time zone. The schedule fits the screen with empty hours folded, runs left to right on a wide screen, and a click on an empty half hour adds a task there. A week strip opens any other day, and still shows what will be overdue by then; the add button puts a new task on the day you are looking at, in the list you pick. Finished tasks can stay on the schedule, faded, if you turn that on in Settings.' },
+    how: 'Timed tasks come first in order, then anything-time tasks, with overdue pinned on top, in your own time zone. The schedule fits the screen with empty hours folded, runs left to right on a wide screen, and a click on an empty half hour adds a task there. A week strip opens any other day, and still shows what will be overdue by then; the add button puts a new task on the day you are looking at, in the list you pick. Finished tasks can stay on the schedule, faded, if you turn that on in Settings. Quick buttons add a task, an expense, an income or an Inbox item without leaving the page; tiles show this month for the budget you pick in Settings and the goals due soonest.' },
   { id: 'inbox', title: 'Inbox',
     does: 'Capture anything in one tap and sort it out later.',
     how: 'An item becomes a full task by setting list, date, priority, goal, steps, or just remove it.' },
@@ -50,9 +50,9 @@ export const features: Feature[] = [
   { id: 'fixed-costs', title: 'Fixed costs',
     does: 'Monthly bills and incomes, tied to the task that reminds you of them.',
     how: 'Give a fixed cost a name, a category and a PLN amount, and link it to a task. Tick the task and the amount lands in the budget as an expense or income on that day, once. The Fixed view shows what is due and what is already recorded this month. If one month differs, correct that entry in Entries.' },
-  { id: 'investments', title: 'Investments',
+  { id: 'investments', title: 'Portfolio',
     does: 'Brokerage accounts, positions and profit, per account and in PLN.',
-    how: 'Import one XTB export or several at once; a preview per file lists every wrong row before anything is saved. A price chart marks your buys and sells. Currency accounts count the PLN you actually paid for the currency, and transfers between your own accounts are not counted twice. Copy an account into a budget’s balance on a day you choose. Record a stock split, or apply one Yahoo Finance reports, and every figure follows it in post-split shares.' },
+    how: 'Import one XTB export or several at once; a preview per file lists every wrong row before anything is saved. A price chart marks your buys and sells. Currency accounts count the PLN you actually paid for the currency, and transfers between your own accounts are not counted twice. Copy an account into a budget’s balance on a day you choose. Record a stock split, or apply one Yahoo Finance reports, and every figure follows it in post-split shares. The Portfolio page leads with value, total profit and net deposits, keeps every other figure under Show all figures, and shows how your holdings split in one allocation bar.' },
   { id: 'import', title: 'Spreadsheet import',
     does: 'Bring a budget’s history in from two CSV files.',
     how: 'Comma or semicolon, Polish characters included. A preview shows every row before anything is saved.' },
@@ -63,8 +63,8 @@ export const features: Feature[] = [
     does: 'A read-only link to a list that anyone can open, no account needed.',
     how: 'Visitors tick things off and you see it on your copy. The link expires when you say: a day, a week, a month or a date.' },
   { id: 'habits', title: 'Habits and points',
-    does: 'Habits and points for good and bad behaviour, a day result, and two pools.',
-    how: 'Tick a habit from My Day or give a task points that count when you finish it. Each day closes into a plus pool to spend and a minus pool to pay off. The Habits page shows the pools, a day-result chart and every entry, and entries from habits and hand entries can be deleted.' },
+    does: 'Habits and points for good and bad behaviour, a daily score, points to spend and points owed.',
+    how: 'Tick a habit from My Day or the Habits page, or give a task points that it earns when you finish it. Each day closes into points to spend or points owed, which you pay back. The Habits page shows both, a daily score chart and the last week of entries, and entries from habits and hand entries can be deleted.' },
   { id: 'statistics', title: 'Statistics',
     does: 'Charts and a heatmap of the days you finished things.',
     how: 'Built from what actually happened, so a deleted task still counts the day it was done.' },
@@ -79,7 +79,7 @@ export const features: Feature[] = [
     how: 'Install it from the browser for the offline app. Areas switch with a row of chips.' },
   { id: 'yours', title: 'Yours',
     does: 'Your server, your Keycloak, your data, as many users as you invite.',
-    how: 'Everyone gets private areas, lists, goals and an Inbox. Time zone, theme, accent colour and account deletion sit in Settings.' }
+    how: 'Everyone gets private areas, lists, goals and an Inbox. Time zone, theme, accent colour and account deletion sit in Settings. Amber is the default accent; pick another preset or any colour and the whole palette follows it.' }
 ]
 
 export const planned: Planned[] = [

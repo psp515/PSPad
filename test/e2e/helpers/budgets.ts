@@ -22,11 +22,45 @@ export function budgetIdFromUrl(page: Page): string {
 
 export async function showView(page: Page, view: BudgetView) {
   await viewToggle(page, view).click();
+  await expect(viewToggle(page, view)).toHaveAttribute('aria-current', 'page');
+}
+
+export function budgetViews(page: Page): Locator {
+  return page.getByRole('navigation', { name: 'Budget views', exact: true });
+}
+
+export async function chooseBudgetAction(page: Page, item: string | RegExp) {
+  const choice = typeof item === 'string'
+    ? page.getByRole('menuitem', { name: item, exact: true })
+    : page.getByRole('menuitem', { name: item });
+  await expect(async () => {
+    if (!(await choice.isVisible())) {
+      await page.getByRole('button', { name: 'More actions', exact: true }).click({ timeout: 2_000 });
+    }
+    await choice.click({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  await expect(choice).toHaveCount(0);
 }
 
 export async function openBudgetSettings(page: Page) {
-  await page.getByRole('button', { name: 'Budget settings' }).click();
+  await chooseBudgetAction(page, 'Settings');
   await expect(region(page, 'Budget')).toBeVisible();
+}
+
+export async function openBudgetMembers(page: Page) {
+  await (await membersMenuItem(page)).click();
+  await expect(panel(page)).toBeVisible();
+}
+
+export async function membersMenuItem(page: Page): Promise<Locator> {
+  const item = page.getByRole('menuitem', { name: /^Members/ });
+  await expect(async () => {
+    if (!(await item.isVisible())) {
+      await page.getByRole('button', { name: 'More actions', exact: true }).click({ timeout: 2_000 });
+    }
+    await expect(item).toBeVisible({ timeout: 2_000 });
+  }).toPass({ timeout: 30_000 });
+  return item;
 }
 
 export async function pickOption(page: Page, trigger: Locator, option: string) {
@@ -235,7 +269,7 @@ export function entryRow(scope: Page | Locator, name: string): Locator {
 }
 
 export function viewToggle(page: Page, view: BudgetView): Locator {
-  return page.getByRole('checkbox', { name: view, exact: true });
+  return budgetViews(page).getByRole('link', { name: view, exact: true });
 }
 
 const returnCaption = 'Return · ';

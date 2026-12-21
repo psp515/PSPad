@@ -1,16 +1,22 @@
 @inject IStringLocalizer<InvestmentsStrings> T
 @inject IDialogService Dialogs
 
-<MudPaper Outlined="true" Class="pa-3 pspad-value-chart">
-    <div class="d-flex align-start gap-2">
-        <SectionHeading Title="@T["ValueOverTime"]" Hint="@T["VsNetDeposits"]" Class="flex-grow-1" />
+<PanelTile Title="@T["ValueOverTime"]" Icon="@Icons.Material.Outlined.ShowChart" Class="pspad-value-chart">
+    <Trail>
+        <RangeChips Value="@_range" ValueChanged="@(range => _range = range)" />
         <MudIconButton Icon="@Icons.Material.Filled.OpenInFull" Size="Size.Small" Class="pspad-value-chart-expand"
                        aria-label="@T["ExpandChart"].Value" OnClick="@ExpandAsync" />
-    </div>
-    <ValueChartPlot Points="@Points" Today="@Today" Currency="@Currency" />
-</MudPaper>
+    </Trail>
+    <ChildContent>
+        <ValueChartPlot Points="@Points" Today="@Today" Currency="@Currency" Range="@_range"
+                        Mode="@_mode" ModeChanged="@(mode => _mode = mode)" />
+    </ChildContent>
+</PanelTile>
 
 @code {
+    ChartRange _range = ChartRange.OneYear;
+    ValueChartMode _mode = ValueChartMode.Value;
+
     [Parameter, EditorRequired] public IReadOnlyList<ValuePoint> Points { get; set; } = [];
 
     [Parameter, EditorRequired] public DateOnly Today { get; set; }
@@ -24,6 +30,8 @@
             { dialog => dialog.Points, Points },
             { dialog => dialog.Today, Today },
             { dialog => dialog.Currency, Currency },
+            { dialog => dialog.Range, _range },
+            { dialog => dialog.Mode, _mode },
         };
         await Dialogs.ShowAsync<ValueChartDialog>(T["ValueOverTime"], parameters,
             new DialogOptions { FullScreen = true, CloseButton = true, CloseOnEscapeKey = true });

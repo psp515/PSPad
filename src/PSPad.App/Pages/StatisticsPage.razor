@@ -3,17 +3,30 @@
 @using PSPad.Abstractions
 @using PSPad.App.Components
 @using PSPad.App.State
+@using PSPad.App.State.Viewport
 @using PSPad.App.Statistics
+@using PSPad.App.Sync
+@using PSPad.App.Theme
 @using PSPad.Contracts
 @inject IStatisticsSource Source
 @inject StatisticsCache Cache
 @inject AppState State
 @inject IClock Clock
 @inject NavigationManager Navigation
+@inject ThemePreference Preference
+@inject ISyncStatus SyncStatus
+@inject IViewport Viewport
 @inject IStringLocalizer<StatisticsStrings> T
 @inject IStringLocalizer<SharedStrings> Shared
+@implements IAsyncDisposable
 
-<PageHeading Title="@Shared["Statistics"]" />
+<PageHeading Title="@Shared["Statistics"]" Subtitle="@RangeSubtitle" Icon="@Icons.Material.Outlined.History">
+    <Actions>
+        <div class="d-none d-md-flex">@Ranges</div>
+    </Actions>
+</PageHeading>
+
+<div class="d-flex d-md-none mb-3">@Ranges</div>
 
 @if (_offline)
 {
@@ -22,196 +35,221 @@
     </MudAlert>
 }
 
+<ViewTabs Items="@Views" @bind-Selected="_view" Label="@T["StatisticsViews"]" Class="mb-4" />
+
 @if (!_loaded)
 {
     <RowSkeleton Count="4" />
 }
-else
+else if (_view == ActivityView)
 {
-    @if (_overview is { } overview)
-    {
-        <MudGrid Spacing="4" Class="mb-4">
-            <MudItem xs="6" sm="3">
-                <StatTile Label="@T["DoneToday"]" Value="@overview.Tiles.DoneToday" />
-            </MudItem>
-            <MudItem xs="6" sm="3">
-                <StatTile Label="@T["OpenedToday"]" Value="@overview.Tiles.OpenedToday" />
-            </MudItem>
-            <MudItem xs="6" sm="3">
-                <StatTile Label="@T["LastSevenDays"]" Value="@overview.Tiles.DoneThisWeek" />
-            </MudItem>
-            <MudItem xs="6" sm="3">
-                <StatTile Label="@T["NetChange"]" Value="@overview.Tiles.NetChange" Signed="true" />
-            </MudItem>
-        </MudGrid>
+    <StatisticsActivity Records="@_records" Zone="@Zone" OnOpen="@Open" OnLoadOlder="@LoadOlderAsync" />
+}
+else if (_overview is { } overview)
+{
+    var figures = StatisticsFigures.Of(overview);
 
-        <div class="d-flex flex-wrap align-center justify-space-between gap-3 mb-4">
-            <MudToggleGroup T="int" Value="_days" ValueChanged="SetDaysAsync"
-                             SelectionMode="SelectionMode.SingleSelection" Color="Color.Primary">
-                <MudToggleItem Value="30" Text="@T.Plural(30, "DaysRange")" />
-                <MudToggleItem Value="90" Text="@T.Plural(90, "DaysRange")" />
-                <MudToggleItem Value="365" Text="@T.Plural(365, "DaysRange")" />
-            </MudToggleGroup>
+    <FigureStrip Label="@T["Summary"]" Class="mb-6">
+        <Figure Label="@T["DoneToday"]" Value="@figures.DoneToday.ToString()"
+                Meta="@(figures.DoneTodayVersusYesterday is { } delta ? T["VersusYesterday", StatisticsFigures.Signed(delta)].Value : null)" />
+        <Figure Label="@T["AddedToday"]" Value="@figures.AddedToday.ToString()" />
+        <Figure Label="@T["DoneInSevenDays"]" Value="@figures.DoneInSevenDays.ToString()"
+                Meta="@T["PerDay", figures.DonePerDay.ToString("0.#")]" />
+        <Figure Label="@T["OpenTasks"]" Value="@figures.OpenTasks.ToString()"
+                Meta="@(figures.OpenSince is { } since ? T["ChangeSince", StatisticsFigures.Signed(figures.OpenChange), since.ToString("d MMM")].Value : null)" />
+    </FigureStrip>
 
-            @if (_updatedAt is not null)
-            {
-                <MudText Typo="Typo.caption" Color="Color.Secondary">
-                    @UpdatedLabel()
-                </MudText>
-            }
-        </div>
-
-        var completionsSeries = CompletionsSeries(overview);
-        var completionsLabels = ChartAxis.Labels(overview.Completions, day => day.Day);
-        var completionsOptions = StackedAxisOptions(overview.Completions);
-        var openedSeries = LineSeries(T["SeriesOpened"], overview.Opened);
-        var openedLabels = ChartAxis.Labels(overview.Opened, day => day.Day);
-        var openedOptions = LineAxisOptions(overview.Opened);
-        var outstandingSeries = LineSeries(T["SeriesOutstanding"], overview.Outstanding);
-        var outstandingLabels = ChartAxis.Labels(overview.Outstanding, day => day.Day);
-        var outstandingOptions = LineAxisOptions(overview.Outstanding);
-        var maxGoalCount = Math.Max(overview.ByGoal.Count == 0 ? 0 : overview.ByGoal.Max(goal => goal.Count), 1);
-        var capturesSeries = BarSeries(T["SeriesCaptured"], overview.InboxCaptures);
-        var capturesLabels = ChartAxis.Labels(overview.InboxCaptures, week => week.WeekStart, DaySpanOf(overview.InboxCaptures));
-        var capturesOptions = BarAxisOptions(overview.InboxCaptures);
-
-        <MudGrid Spacing="4" Class="mb-4">
-            <MudItem xs="12" md="6">
-                <MudPaper Outlined="true" Class="pa-3">
-                    <SectionHeading Title="@T["CompletionsPerDay"]" />
-                    <MudChart ChartType="ChartType.StackedBar" ChartSeries="@completionsSeries"
-                              ChartLabels="@completionsLabels" ChartOptions="@completionsOptions"
-                              Width="100%" Height="260px" />
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12" md="6">
-                <MudPaper Outlined="true" Class="pa-3">
-                    <SectionHeading Title="@T["TasksOpenedPerDay"]" />
-                    <MudChart ChartType="ChartType.Line" ChartSeries="@openedSeries"
-                              ChartLabels="@openedLabels" ChartOptions="@openedOptions"
-                              Width="100%" Height="260px" />
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12" md="6">
-                <MudPaper Outlined="true" Class="pa-3">
-                    <SectionHeading Title="@T["OpenTasksOutstanding"]" />
-                    <MudChart ChartType="ChartType.Line" ChartSeries="@outstandingSeries"
-                              ChartLabels="@outstandingLabels" ChartOptions="@outstandingOptions"
-                              Width="100%" Height="260px" />
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12" md="6">
-                <MudPaper Outlined="true" Class="pa-3">
-                    <SectionHeading Title="@T["WhereTheWorkWent"]" />
-                    <MudStack Spacing="3">
-                        @foreach (var goal in overview.ByGoal)
-                        {
-                            <div>
-                                <div class="d-flex justify-space-between mb-1">
-                                    <MudText Typo="Typo.body2">@goal.Name</MudText>
-                                    <MudText Typo="Typo.caption" Color="Color.Secondary">@goal.Count</MudText>
-                                </div>
-                                <MudProgressLinear Color="Color.Primary" Rounded="true" Min="0"
-                                                    Max="@maxGoalCount" Value="@goal.Count" aria-label="@goal.Name" />
-                            </div>
-                        }
-                    </MudStack>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
-
-        <MudGrid Spacing="4" Class="mb-4">
-            <MudItem xs="12" md="6">
-                <MudPaper Outlined="true" Class="pa-3">
-                    <SectionHeading Title="@T["Consistency"]" />
-                    <ConsistencyHeatmap Days="@overview.Heatmap" Today="@State.Today" />
-                </MudPaper>
-            </MudItem>
-            <MudItem xs="12" md="6">
-                <MudPaper Outlined="true" Class="pa-3">
-                    <SectionHeading Title="@T["CapturedEachWeek"]" />
-                    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="mb-2 d-block">
-                        @T["CapturedEachWeekExplain"]
-                    </MudText>
-                    <MudChart ChartType="ChartType.Bar" ChartSeries="@capturesSeries"
-                              ChartLabels="@capturesLabels" ChartOptions="@capturesOptions"
-                              Width="100%" Height="260px" />
-                    <div class="pspad-sr-only">
-                        <table>
-                            <caption>@T["CapturedEachWeek"]</caption>
-                            <thead>
-                                <tr>
-                                    <th scope="col">@T["WeekOf"]</th>
-                                    <th scope="col">@T["Captured"]</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var week in overview.InboxCaptures)
-                                {
-                                    <tr>
-                                        <td>@week.WeekStart.ToString("yyyy-MM-dd")</td>
-                                        <td>@week.Count</td>
-                                    </tr>
-                                }
-                            </tbody>
-                        </table>
-                    </div>
-                </MudPaper>
-            </MudItem>
-        </MudGrid>
-    }
-
-    <MudExpansionPanels Elevation="0" Outlined="true" Class="mb-4">
-        <MudExpansionPanel Text="@T["EverythingThatHappened"]">
-            @foreach (var day in _records.GroupBy(DayOf))
-            {
-                <MudText Typo="Typo.subtitle1" Class="mt-4">@day.Key.ToString("d MMM yyyy")</MudText>
-                @foreach (var record in day)
+    <div class="pspad-stats-grid">
+        <PanelTile Title="@T["DonePerDay"]" Icon="@Icons.Material.Outlined.TaskAlt" Class="pspad-stats-chart">
+            <Trail>
+                @if (ChartShapes.Of(overview.Completions.Select(day => day.Planned + day.Unplanned)) == ChartShape.Enough)
                 {
-                    @if (record.CurrentStatus == "Gone")
-                    {
-                        <MudPaper Outlined="true" Class="mb-2 pspad-record-gone">
-                            <div class="px-3 py-2">
-                                <RecordRow Record="@record" />
-                            </div>
-                        </MudPaper>
-                    }
-                    else
-                    {
-                        <MudPaper Outlined="true" Class="mb-2">
-                            <div class="px-3 py-2" style="cursor:pointer" @onclick="@(() => Open(record))">
-                                <RecordRow Record="@record" />
-                            </div>
-                        </MudPaper>
-                    }
+                    <ChartLegend Items="@DoneLegend" />
                 }
-            }
+            </Trail>
+            <ChildContent>
+                @switch (ChartShapes.Of(overview.Completions.Select(day => day.Planned + day.Unplanned)))
+                {
+                    case ChartShape.Nothing:
+                        <EmptyState Inline="true" Message="@T["NothingDone"]" />
+                        break;
+                    case ChartShape.OnePoint:
+                        <EmptyState Inline="true" Message="@T["OnlyOneDay"]" />
+                        break;
+                    default:
+                        <div class="pspad-chart-plot">
+                            <MudChart ChartType="ChartType.StackedBar" ChartSeries="@CompletionsSeries(overview)"
+                                      ChartLabels="@DayLabels(overview.Completions, day => day.Day)"
+                                      ChartOptions="@DoneOptions(overview.Completions)" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                        </div>
+                        break;
+                }
+            </ChildContent>
+        </PanelTile>
 
-            @if (_records.Count > 0)
+        <PanelTile Title="@T["WhereTheWorkWent"]" Icon="@Icons.Material.Outlined.Flag" Class="pspad-stats-goals">
+            @{ var goals = StatisticsFigures.Ranked(overview.ByGoal); }
+            @if (goals.Count == 0)
             {
-                <MudButton OnClick="@LoadOlderAsync">@T["LoadOlder"]</MudButton>
+                <EmptyState Inline="true" Message="@T["NoWorkOnGoals"]" CreateText="@Shared["Goals"]" CreateHref="/goals" />
             }
-        </MudExpansionPanel>
-    </MudExpansionPanels>
+            else
+            {
+                <ul class="pspad-stats-goal-rows">
+                    @foreach (var goal in goals)
+                    {
+                        <li class="pspad-stats-goal-row">
+                            <span class="pspad-stats-goal-name">@goal.Name</span>
+                            <span class="pspad-stats-goal-count">@goal.Count</span>
+                            <MudProgressLinear Class="pspad-stats-goal-bar" Color="Color.Primary" Rounded="true" Min="0"
+                                               Max="@goals[0].Count" Value="@goal.Count" aria-label="@goal.Name" />
+                        </li>
+                    }
+                </ul>
+            }
+        </PanelTile>
+
+        <PanelTile Title="@T["OpenTasks"]" Icon="@Icons.Material.Outlined.FormatListBulleted" Class="pspad-stats-chart">
+            @switch (ChartShapes.Of(overview.Outstanding.Select(day => day.Count)))
+            {
+                case ChartShape.Nothing:
+                    <EmptyState Inline="true" Message="@T["NothingOpen"]" />
+                    break;
+                case ChartShape.OnePoint:
+                    <EmptyState Inline="true" Message="@T["OnlyOneDay"]" />
+                    break;
+                default:
+                    var openSeries = OpenSeries(overview);
+                    <div class="pspad-chart-plot">
+                        <MudChart ChartType="ChartType.Line" ChartSeries="@openSeries"
+                                  ChartLabels="@DayLabels(overview.Outstanding, day => day.Day)"
+                                  ChartOptions="@OpenOptions(overview.Outstanding, openSeries[0])" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                    </div>
+                    break;
+            }
+        </PanelTile>
+
+        <PanelTile Title="@T["InboxCapturesPerWeek"]" Icon="@Icons.Material.Outlined.Inbox" Class="pspad-stats-chart">
+            @switch (ChartShapes.Of(overview.InboxCaptures.Select(week => week.Count)))
+            {
+                case ChartShape.Nothing:
+                    <EmptyState Inline="true" Message="@T["NothingCaptured"]" />
+                    break;
+                case ChartShape.OnePoint:
+                    <EmptyState Inline="true" Message="@T["OnlyOneWeek"]" />
+                    break;
+                default:
+                    <div class="pspad-chart-plot">
+                        <MudChart ChartType="ChartType.Bar" ChartSeries="@CapturesSeries(overview)"
+                                  ChartLabels="@DayLabels(overview.InboxCaptures, week => week.WeekStart, DaySpanOf(overview.InboxCaptures))"
+                                  ChartOptions="@CapturesOptions(overview.InboxCaptures)" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                    </div>
+                    break;
+            }
+            <div class="pspad-sr-only">
+                <table>
+                    <caption>@T["CapturedEachWeek"]</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">@T["WeekOf"]</th>
+                            <th scope="col">@T["Captured"]</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var week in overview.InboxCaptures)
+                        {
+                            <tr>
+                                <td>@week.WeekStart.ToString("yyyy-MM-dd")</td>
+                                <td>@week.Count</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </PanelTile>
+
+        <PanelTile Title="@T["Consistency"]" Icon="@Icons.Material.Outlined.CalendarMonth" Class="pspad-stats-wide">
+            <ConsistencyHeatmap Days="@overview.Heatmap" Today="@State.Today" />
+        </PanelTile>
+    </div>
 }
 
 @code {
     const int RecordsPageSize = 50;
     const int DefaultDays = 30;
+    const int Year = 365;
+    const string OverviewView = "overview";
+    const string ActivityView = "activity";
+    const double UnplannedAlpha = 0.45;
+    const double OpenAreaOpacity = 0.16;
+
+    static readonly int[] RangeDays = [30, 90, Year];
 
     bool _loaded;
     bool _offline;
+    bool _isDesktop = true;
     int _days = DefaultDays;
+    string _view = OverviewView;
+    DateTimeOffset? _lastSyncSeen;
     StatisticsOverview? _overview;
     IReadOnlyList<StatisticsRecordView> _records = [];
-    DateTimeOffset? _updatedAt;
+
+    IReadOnlyList<ViewTab> Views => [new(OverviewView, T["Overview"]), new(ActivityView, T["Activity"])];
+
+    string RangeSubtitle => _days == Year ? T["LastYear"] : T["LastDays", _days];
+
+
+    int MaxLabels => _isDesktop ? ChartAxis.MaxLabels : ChartAxis.PhoneMaxLabels;
+
+    ChartColors Colors => ChartTheme.ColorsOf(Preference.Theme, Preference.IsDark);
+
+    string Unplanned => new MudBlazor.Utilities.MudColor(Colors.Series).SetAlpha(UnplannedAlpha)
+        .ToString(MudBlazor.Utilities.MudColorOutputFormats.HexA);
+
+    IReadOnlyList<ChartLegendItem> DoneLegend => [new(T["SeriesPlanned"], Colors.Series), new(T["SeriesUnplanned"], Unplanned)];
+
+    RenderFragment Ranges =>
+        @<div class="pspad-stats-ranges" role="group" aria-label="@T["Range"].Value">
+            @foreach (var days in RangeDays)
+            {
+                <FilterChip Text="@RangeLabel(days)" Selected="@(days == _days)" OnClick="@(() => SetDaysAsync(days))" />
+            }
+        </div>;
+
+    string RangeLabel(int days) => days == Year ? T["YearRange"] : T.Plural(days, "DaysRange");
 
     protected override async Task OnInitializedAsync()
     {
+        Preference.Changed += OnRepaint;
+        SyncStatus.Changed += OnSyncChanged;
+        _lastSyncSeen = SyncStatus.LastSyncedAt;
+        await Viewport.SubscribeAsync(isDesktop =>
+        {
+            _isDesktop = isDesktop;
+            OnRepaint();
+        });
+
         _overview = await Cache.ReadAsync(_days);
         _loaded = _overview is not null;
 
         await RefreshAsync();
+    }
+
+    void OnRepaint() => InvokeAsync(StateHasChanged);
+
+    void OnSyncChanged()
+    {
+        if (SyncStatus.IsSyncing || SyncStatus.LastSyncedAt == _lastSyncSeen)
+        {
+            return;
+        }
+
+        _lastSyncSeen = SyncStatus.LastSyncedAt;
+        _ = InvokeAsync(async () =>
+        {
+            await RefreshAsync();
+            StateHasChanged();
+        });
     }
 
     async Task RefreshAsync()
@@ -228,7 +266,6 @@ else
             }
 
             _records = records;
-            _updatedAt = Clock.UtcNow;
             _offline = false;
         }
         catch (HttpRequestException)
@@ -252,6 +289,9 @@ else
         await RefreshAsync();
     }
 
+    string[] DayLabels<TPoint>(IReadOnlyList<TPoint> points, Func<TPoint, DateOnly> dayOf, int? formatOverRange = null) =>
+        ChartAxis.DayLabels(points, dayOf, MaxLabels, formatOverRange);
+
     List<ChartSeries<double>> CompletionsSeries(StatisticsOverview overview) =>
     [
         new ChartSeries<double>
@@ -266,37 +306,49 @@ else
         }
     ];
 
-    static List<ChartSeries<double>> LineSeries(string name, IReadOnlyList<DailyCountView> points) =>
+    List<ChartSeries<double>> OpenSeries(StatisticsOverview overview) =>
     [
-        new ChartSeries<double> { Name = name, Data = points.Select(point => (double)point.Count).ToArray() }
+        new ChartSeries<double> { Name = T["OpenTasks"], Data = overview.Outstanding.Select(day => (double)day.Count).ToArray() }
     ];
 
-    static List<ChartSeries<double>> BarSeries(string name, IReadOnlyList<WeeklyCountView> weeks) =>
+    List<ChartSeries<double>> CapturesSeries(StatisticsOverview overview) =>
     [
-        new ChartSeries<double> { Name = name, Data = weeks.Select(week => (double)week.Count).ToArray() }
+        new ChartSeries<double> { Name = T["SeriesCaptured"], Data = overview.InboxCaptures.Select(week => (double)week.Count).ToArray() }
     ];
 
-    static StackedBarChartOptions StackedAxisOptions(IReadOnlyList<DailyCompletionsView> days)
+    StackedBarChartOptions DoneOptions(IReadOnlyList<DailyCompletionsView> days)
     {
-        var max = days.Count == 0 ? 0 : days.Max(day => day.Planned + day.Unplanned);
-        return new StackedBarChartOptions { YAxisTicks = ChartAxis.Step(max), MaxNumYAxisTicks = ChartAxis.MaxTicks };
+        var options = Colors.ComparisonOptions<StackedBarChartOptions>();
+        options.ChartPalette = [Colors.Series, Unplanned];
+        options.YAxisTicks = ChartAxis.Step(days.Max(day => day.Planned + day.Unplanned));
+        options.MaxNumYAxisTicks = ChartAxis.MaxTicks;
+        return options;
     }
 
-    static LineChartOptions LineAxisOptions(IReadOnlyList<DailyCountView> points)
+    LineChartOptions OpenOptions(IReadOnlyList<DailyCountView> days, IChartSeries series)
     {
-        var max = points.Count == 0 ? 0 : points.Max(point => point.Count);
-        return new LineChartOptions { YAxisTicks = ChartAxis.Step(max), MaxNumYAxisTicks = ChartAxis.MaxTicks };
+        var options = Colors.SingleOptions<LineChartOptions>();
+        options.LineDisplayType = LineDisplayType.Area;
+        options.SeriesDisplayOverrides = new Dictionary<IChartSeries, MudBlazor.Charts.SeriesDisplayOverride>
+        {
+            [series] = new() { LineDisplayType = LineDisplayType.Area, FillOpacity = OpenAreaOpacity }
+        };
+        options.YAxisTicks = ChartAxis.Step(days.Max(day => day.Count));
+        options.MaxNumYAxisTicks = ChartAxis.MaxTicks;
+        return options;
     }
 
-    static BarChartOptions BarAxisOptions(IReadOnlyList<WeeklyCountView> weeks)
+    BarChartOptions CapturesOptions(IReadOnlyList<WeeklyCountView> weeks)
     {
-        var max = weeks.Count == 0 ? 0 : weeks.Max(week => week.Count);
-        return new BarChartOptions { YAxisTicks = ChartAxis.Step(max), MaxNumYAxisTicks = ChartAxis.MaxTicks };
+        var options = Colors.SingleOptions<BarChartOptions>();
+        options.ChartPalette = [Colors.Comparison];
+        options.YAxisTicks = ChartAxis.Step(weeks.Max(week => week.Count));
+        options.MaxNumYAxisTicks = ChartAxis.MaxTicks;
+        return options;
     }
 
     static int DaySpanOf(IReadOnlyList<WeeklyCountView> weeks) =>
         weeks.Count == 0 ? 0 : weeks[^1].WeekStart.DayNumber - weeks[0].WeekStart.DayNumber;
-
 
     async Task LoadOlderAsync()
     {
@@ -320,21 +372,12 @@ else
     void Open(StatisticsRecordView record) =>
         Navigation.NavigateTo($"{Navigation.Uri.Split('?')[0]}?task={record.TaskId}");
 
-    DateOnly DayOf(StatisticsRecordView record) =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(record.At, Zone).Date);
-
     TimeZoneInfo Zone => LocalToday.Zone(State.TimeZone);
 
-    string UpdatedLabel()
+    public async ValueTask DisposeAsync()
     {
-        var delta = Clock.UtcNow - _updatedAt!.Value;
-
-        return delta switch
-        {
-            _ when delta < TimeSpan.FromSeconds(45) => T["UpdatedJustNow"],
-            _ when delta < TimeSpan.FromMinutes(60) => T["UpdatedMinutesAgo", (int)delta.TotalMinutes],
-            _ when delta < TimeSpan.FromHours(24) => T["UpdatedHoursAgo", (int)delta.TotalHours],
-            _ => T.Plural((int)delta.TotalDays, "UpdatedDaysAgo")
-        };
+        Preference.Changed -= OnRepaint;
+        SyncStatus.Changed -= OnSyncChanged;
+        await Viewport.DisposeAsync();
     }
 }

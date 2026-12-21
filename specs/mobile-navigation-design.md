@@ -6,8 +6,10 @@ Mockups: https://claude.ai/artifact/RMCE7jAdQwnz1mQfoNMN9y (My Day, Areas tab,
 nested list, account drawer, bottom bar).
 
 Below `md` (960px) the app drops the navigation drawer for a top bar, a bottom
-navigation bar and a right-hand account drawer. From `md` up nothing changes:
-the permanent `NavSidebar` stays exactly as it is.
+navigation bar and a right-hand account drawer. From `md` up the drawer
+stays: since the Amber redesign (`specs/amber-redesign-design.md` §4) it is
+a 76px icon rail (`NavRail`) from 960 to 1279.98px and the full
+`NavSidebar` from 1280px.
 
 ## 1. Scope
 
@@ -79,20 +81,23 @@ screen also passes its status text as the subtitle.
 
 ### 2.3 Bottom bar — `Layout/BottomNav.razor`
 
-`MudAppBar Bottom="true"`, five equal slots in order:
+`MudAppBar Bottom="true"`, floating since the Amber redesign
+(`specs/amber-redesign-design.md` §5): 12px from the sides, 14px above the
+safe area, 68px tall, radius 34px, Appbar background, 1px `--pspad-line`.
+Five equal slots in order:
 
 | Slot | Target | Extra |
 |---|---|---|
 | Inbox | `/inbox` | `MudBadge` with `SidebarCounts.Inbox`, hidden at 0 |
 | Areas | `/areas` | |
-| My Day | `/` | raised `MudFab`, `Color.Primary`, always filled |
+| My Day | `/` | raised 58px `MudFab` with a 4px ring in the ground colour; filled accent on My Day, a Raised circle with an accent icon elsewhere |
 | Budgets | `/budgets` | |
 | Portfolio | `/investments` | `Icons.Material.Rounded.ShowChart`; the page title stays "Investments" |
 
 The four side slots are `MudButton`s: icon over label, the same Material icons
-as `NavSidebar`. The active slot gets a `Color.Primary` icon, a bold label and
-a tonal pill behind the icon. The active My Day button gets a tonal ring
-instead.
+as `NavSidebar`. The active slot is a 56px pill filled with the accent and
+its contrast text, label weight 600, with `aria-current="page"`; the others
+use secondary text.
 
 The active slot comes from `State/NavTab.cs`, a pure function of the path:
 
@@ -118,7 +123,8 @@ bottom:
 4. Spacer
 5. `SidebarFooter`
 
-Navigating closes it.
+Navigating closes it. It is `d-lg-none`: from 960 to 1279.98px the rail's
+avatar opens it too, and it closes itself when the window grows to 1280px.
 
 `Components/SidebarFooter.razor` is the footer lifted out of `NavSidebar`
 (connection status, clock, "PSPad · GPL v3") and used by both.
@@ -159,14 +165,17 @@ Below `md`:
 - **FAB.** Each page's FAB behaves as before (`adr/0033`). It sits above the
   bottom bar and is a Material-3 tonal container: a 24% primary/surface mix
   behind a primary-coloured icon. The raised My Day button is the only
-  solid accent circle.
-- **Padding.** `pspad-content`'s bottom padding is the FAB inset plus the
-  bottom bar's height, so neither covers the last row.
+  solid accent circle. My Day itself has no FAB at any width: its quick
+  action Task ("Add task") adds.
+- **Padding.** `--pspad-bottom-bar-space` (14px + 68px + the safe area) is
+  the space the floating bar takes; `pspad-content`'s bottom padding is the
+  FAB inset plus it, and the FAB and snackbar sit above it, so nothing
+  covers the last row.
 - **Scrollbars.** Scrolling containers hide their scrollbars
   (`scrollbar-width: none`, `::-webkit-scrollbar { display: none }`) and still
   scroll.
 
-At `md`+ all three stay as they are today.
+At `md`+ none of these phone rules applies (a page FAB keeps its desktop look).
 
 ## 3. Testing
 

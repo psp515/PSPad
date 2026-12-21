@@ -2,32 +2,31 @@
 
 @if (Exchanges.Count > 0)
 {
-    <MudPaper Outlined="true" Class="pa-3 pspad-currency-exchange" aria-label="@T["CurrencyExchange"].Value" role="region">
-        <SectionHeading Title="@T["CurrencyExchange"]" />
-        <div class="d-flex flex-column gap-3">
+    <PanelTile Title="@T["CurrencyExchange"]" Icon="@Icons.Material.Outlined.CurrencyExchange" Class="pspad-currency-exchange">
+        <div class="pspad-portfolio-figures">
             @foreach (var exchange in Exchanges)
             {
                 var text = CurrencyExchangeText.For(exchange, T);
-                <div @key="exchange.Currency" class="d-flex flex-column pspad-currency-exchange-row">
-                    <MudText Typo="Typo.body2"><strong>@exchange.Currency</strong>@(text.Bought is { } bought ? $" · {bought}" : "")</MudText>
+                <div @key="exchange.Currency" class="pspad-portfolio-exchange">
+                    <span class="pspad-portfolio-figure-label"><strong>@exchange.Currency</strong>@(text.Bought is { } bought ? $" · {bought}" : "")</span>
                     @if (text.Sold is { } sold)
                     {
-                        <MudText Typo="Typo.body2">@sold</MudText>
+                        <span class="pspad-portfolio-figure-meta">@sold</span>
                     }
                     @if (text.Held is { } held)
                     {
-                        <MudText Typo="Typo.body2">
+                        <span class="pspad-portfolio-figure-meta">
                             @held@if (text.Result is { } result)
                             {
                                 <span> · @T["ExchangeResult"] <span class="@InvestmentText.Tone(exchange.CurrencyResult)">@result</span></span>
                             }
-                        </MudText>
+                        </span>
                     }
-                    <MudText Typo="Typo.caption" Class="pspad-muted">@text.Span</MudText>
+                    <span class="pspad-portfolio-figure-meta">@text.Span</span>
                 </div>
             }
         </div>
-    </MudPaper>
+    </PanelTile>
 }
 
 @code {

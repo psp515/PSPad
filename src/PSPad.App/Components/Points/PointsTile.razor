@@ -1,0 +1,33 @@
+@using PSPad.App.Components
+@using PSPad.App.State.Points
+@inject IStringLocalizer<PointsStrings> T
+
+<PanelTile Title="@T["PointsTitle"].Value" Icon="@Icons.Material.Outlined.StarOutline" Class="pspad-points-tile">
+    <Trail>
+        <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true" AriaLabel="@T["PointsActions"].Value"
+                 AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight">
+            <MudMenuItem OnClick="@OnSpend">@T["Spend"]</MudMenuItem>
+            <MudMenuItem OnClick="@OnPayBack">@T["PayOff"]</MudMenuItem>
+            <MudMenuItem OnClick="@OnAddEntry">@T["AddEntry"]</MudMenuItem>
+        </MudMenu>
+    </Trail>
+    <ChildContent>
+        <div class="pspad-points-figures">
+            <Figure Label="@T["ToSpend"].Value" Value="@PointsText.Figure(ToSpend)" Meta="@T["ToSpendMeta"].Value" />
+            <Figure Label="@T["Owed"].Value" Value="@PointsText.Figure(Owed)" Meta="@T["OwedMeta"].Value"
+                    Tone="@(Owed > 0 ? FigureTone.Negative : FigureTone.Default)" />
+        </div>
+    </ChildContent>
+</PanelTile>
+
+@code {
+    [Parameter] public int ToSpend { get; set; }
+
+    [Parameter] public int Owed { get; set; }
+
+    [Parameter] public EventCallback OnSpend { get; set; }
+
+    [Parameter] public EventCallback OnPayBack { get; set; }
+
+    [Parameter] public EventCallback OnAddEntry { get; set; }
+}

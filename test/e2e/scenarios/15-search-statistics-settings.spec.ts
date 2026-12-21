@@ -7,10 +7,10 @@ import { captureFromAnotherDevice } from '../helpers/inbox';
 import { createList, listIdFromUrl, openList } from '../helpers/lists';
 import { goTo } from '../helpers/nav';
 import { closePanel, panel } from '../helpers/panels';
-import { goToSettings } from '../helpers/settings';
+import { chooseTheme, goToSettings, themeChoice } from '../helpers/settings';
 import { signIn } from '../helpers/sign-in';
 import {
-  capturesTable, heatmapDay, heatmapDays, heatmapMonthGroup, readoutDay, recordFeed, statRange, statTile,
+  capturesTable, expectStat, heatmapDay, heatmapDays, heatmapMonthGroup, readoutDay, recordFeed, statRange,
 } from '../helpers/statistics';
 import { syncNow } from '../helpers/sync';
 import { addTask, completeTaskRow, createTasksOn } from '../helpers/tasks';
@@ -57,10 +57,10 @@ test('search finds a task, statistics count it, settings change the look and sig
 
   await test.step('statistics count today, by goal and by week, and the heatmap answers a tap', async () => {
     await goTo(page, 'Statistics');
-    await expect(statTile(page, 'Done today')).toHaveText('3');
-    await expect(statTile(page, 'Last 7 days')).toHaveText('3');
-    await expect(statRange(page, 30)).toBeChecked();
-    await expect(statRange(page, 90)).not.toBeChecked();
+    await expectStat(page, 'Done today', '3');
+    await expectStat(page, 'Done in 7 days', '3');
+    await expect(statRange(page, 30)).toHaveAttribute('aria-pressed', 'true');
+    await expect(statRange(page, 90)).toHaveAttribute('aria-pressed', 'false');
     await expect(page.getByRole('progressbar', { name: goal })).toHaveAttribute('aria-valuenow', '2');
     await expect(page.getByRole('progressbar', { name: 'No goal' })).toHaveAttribute('aria-valuenow', '1');
     await expect(capturesTable(page).getByRole('row').last()).toHaveText(/ 1$/);
@@ -80,8 +80,8 @@ test('search finds a task, statistics count it, settings change the look and sig
     await expect(hint).toBeVisible();
 
     await statRange(page, 90).click();
-    await expect(statRange(page, 90)).toBeChecked();
-    await expect(statRange(page, 30)).not.toBeChecked();
+    await expect(statRange(page, 90)).toHaveAttribute('aria-pressed', 'true');
+    await expect(statRange(page, 30)).toHaveAttribute('aria-pressed', 'false');
     await expect(heatmapDays(page)).toHaveCount(90);
     await expect(heatmapMonthGroup(page, today)).toBeVisible();
   });
@@ -108,32 +108,30 @@ test('search finds a task, statistics count it, settings change the look and sig
   await test.step('an old History address leads to Statistics and shows its numbers', async () => {
     await page.goto('/history');
     await expect(page).toHaveURL(/\/statistics$/);
-    await expect(statTile(page, 'Done today')).toHaveText('3');
+    await expectStat(page, 'Done today', '3');
   });
 
   await test.step('with the statistics API unreachable, Statistics keeps the last numbers it had', async () => {
     await page.goto('/statistics');
-    await expect(statTile(page, 'Done today')).toHaveText('3');
+    await expectStat(page, 'Done today', '3');
     await page.route('**/api/statistics/**', route => route.abort());
     await page.reload();
     await expect(page.getByText('Offline — showing the last numbers we have.')).toBeVisible();
-    await expect(statTile(page, 'Done today')).toHaveText('3');
+    await expectStat(page, 'Done today', '3');
     await page.unroute('**/api/statistics/**');
   });
 
   await test.step('settings change theme, accent, currency and time zone, and they survive a reload', async () => {
     await goToSettings(page);
-    await page.getByRole('combobox', { name: 'Theme' }).click();
-    const modes = page.getByRole('option');
-    await expect(modes).toHaveText(['System', 'Light', 'Dark']);
-    await modes.getByText('Dark', { exact: true }).click();
+    await expect(themeChoice(page).getByRole('button')).toHaveText(['Light', 'Dark', 'System']);
+    await chooseTheme(page, 'Dark');
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 
     const accents = page.getByRole('group', { name: 'Accent colour' });
-    await expect(accents.getByRole('button', { name: 'Green accent' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(accents.getByRole('button', { name: 'Amber accent' })).toHaveAttribute('aria-pressed', 'true');
     await accents.getByRole('button', { name: 'Purple accent' }).click();
     await expect(accents.getByRole('button', { name: 'Purple accent' })).toHaveAttribute('aria-pressed', 'true');
-    await expect(accents.getByRole('button', { name: 'Green accent' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(accents.getByRole('button', { name: 'Amber accent' })).toHaveAttribute('aria-pressed', 'false');
     await accents.getByRole('button', { name: 'Custom accent' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click();
     await expect(page.getByRole('dialog')).toBeHidden();

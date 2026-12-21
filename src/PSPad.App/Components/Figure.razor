@@ -1,0 +1,42 @@
+<div class="@FigureClasses.Of(Size, Tone, Class)"
+     role="group" aria-labelledby="@_labelId">
+    <span class="pspad-figure-label" id="@_labelId">@Label</span>
+    <span class="pspad-figure-value">
+        @if (ValueContent is not null)
+        {
+            @ValueContent
+        }
+        else
+        {
+            @Value
+        }
+    </span>
+    @if (MetaContent is not null)
+    {
+        <span class="pspad-figure-meta">@MetaContent</span>
+    }
+    else if (!string.IsNullOrEmpty(Meta))
+    {
+        <span class="pspad-figure-meta">@Meta</span>
+    }
+</div>
+
+@code {
+    readonly string _labelId = $"figure-{Guid.NewGuid():N}";
+
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public string Value { get; set; } = "";
+
+    [Parameter] public RenderFragment? ValueContent { get; set; }
+
+    [Parameter] public string? Meta { get; set; }
+
+    [Parameter] public RenderFragment? MetaContent { get; set; }
+
+    [Parameter] public FigureSize Size { get; set; } = FigureSize.Strip;
+
+    [Parameter] public FigureTone Tone { get; set; } = FigureTone.Default;
+
+    [Parameter] public string Class { get; set; } = "";
+}

@@ -132,9 +132,7 @@
     }
 
     string TimelineStyle =>
-        $"--pspad-timeline-natural:{_axis.NaturalLength(HourLength)}px;--pspad-timeline-required:{_axis.RequiredLength}px;--pspad-timeline-cross:{CrossLength}px";
-
-    int CrossLength => _layout.CrossLength;
+        $"--pspad-timeline-natural:{_axis.NaturalLength(HourLength)}px;--pspad-timeline-required:{_axis.RequiredLength}px";
 
     void Unfold(int hour)
     {

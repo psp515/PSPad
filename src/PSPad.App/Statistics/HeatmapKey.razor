@@ -1,7 +1,7 @@
 @inject IStringLocalizer<StatisticsStrings> T
 
 <div class="pspad-heatmap-key">
-    <MudText Typo="Typo.caption" Color="Color.Secondary">@Caption</MudText>
+    <MudText Typo="Typo.caption" Class="pspad-muted">@Caption</MudText>
     <div class="pspad-heatmap-key-scale" aria-hidden="true">
         <span class="pspad-heatmap-key-label">@(Less ?? T["Less"])</span>
         @for (var level = 0; level < HeatmapLevel.Levels; level++)

@@ -1,0 +1,162 @@
+.pspad-settings {
+    max-width: 720px;
+}
+
+.pspad-settings .pspad-setting-group + .pspad-setting-group,
+.pspad-settings-delete {
+    margin-top: 24px;
+}
+
+.pspad-settings-delete {
+    border-top: 1px solid var(--pspad-line);
+}
+
+.pspad-settings-avatar.mud-avatar {
+    width: 40px;
+    height: 40px;
+    font-size: 16px;
+    color: var(--mud-palette-white);
+}
+
+.pspad-settings-account .pspad-setting-row-label {
+    font-weight: 600;
+}
+
+.pspad-settings-sync-failed .pspad-setting-row-label {
+    color: var(--mud-palette-error);
+}
+
+.pspad-theme-choice {
+    display: inline-flex;
+    padding: 3px;
+    gap: 2px;
+    border: 1px solid var(--pspad-line-strong);
+    border-radius: 999px;
+}
+
+.pspad-theme-option {
+    appearance: none;
+    min-height: 32px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--mud-palette-text-secondary);
+    cursor: pointer;
+}
+
+.pspad-theme-option:hover {
+    background-color: var(--pspad-hover);
+}
+
+.pspad-theme-option:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 1px;
+}
+
+.pspad-theme-option-selected,
+.pspad-theme-option-selected:hover {
+    background-color: var(--pspad-tint);
+    color: var(--mud-palette-text-primary);
+    font-weight: 600;
+}
+
+.pspad-accent-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.pspad-accent-picker .pspad-accent-swatch.mud-icon-button {
+    position: relative;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    overflow: visible;
+}
+
+.pspad-accent-picker .pspad-accent-swatch.mud-icon-button::after {
+    content: "";
+    position: absolute;
+    inset: -6px;
+}
+
+.pspad-accent-picker .pspad-accent-swatch .mud-icon-root {
+    font-size: 18px;
+}
+
+.pspad-accent-picker .pspad-accent-selected.mud-icon-button {
+    box-shadow: 0 0 0 2px var(--mud-palette-background), 0 0 0 4px var(--mud-palette-text-primary);
+}
+
+.pspad-setting-select {
+    width: 180px;
+    flex: none;
+}
+
+.pspad-setting-time-zone {
+    width: 220px;
+}
+
+.pspad-setting-select .mud-input-label {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.pspad-setting-select.mud-input-control {
+    margin-top: 0;
+}
+
+.pspad-setting-select .mud-input-control-input-container,
+.pspad-setting-select .mud-input {
+    margin-top: 0 !important;
+}
+
+.pspad-setting-select .mud-input-slot {
+    text-align: right;
+}
+
+.pspad-setting-select .mud-input {
+    font-size: 14px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-setting-select .mud-input-adornment .mud-icon-root {
+    font-size: 20px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-setting-switch.mud-input-control {
+    margin: 0;
+}
+
+.pspad-sync-rejections.mud-list {
+    padding: 0 0 8px;
+}
+
+@media (max-width: 599.98px) {
+    .pspad-accent-picker {
+        justify-content: flex-start;
+    }
+
+    .pspad-setting-select,
+    .pspad-setting-time-zone {
+        width: 100%;
+    }
+
+    .pspad-setting-select .mud-input-slot {
+        text-align: left;
+    }
+}
+
+.pspad-settings .pspad-setting-group > .pspad-section-heading.mud-typography {
+    color: var(--mud-palette-text-secondary);
+}

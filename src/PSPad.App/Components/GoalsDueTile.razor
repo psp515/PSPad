@@ -1,0 +1,27 @@
+@using PSPad.Module.Tasks.Goals
+@inject IStringLocalizer<TodayStrings> T
+@inject IStringLocalizer<GoalsStrings> GoalText
+
+@if (Goals.Count > 0)
+{
+    <PanelTile Title="@T["GoalsTile"]" Icon="@Icons.Material.Outlined.Flag" Href="/goals" Class="pspad-day-goals">
+        @foreach (var goal in Goals)
+        {
+            var left = goal.DueOn!.Value.DayNumber - Today.DayNumber;
+            <div class="pspad-day-goal" @key="goal.Id">
+                <MudLink Href="@($"/goals/{goal.Id}")" Underline="Underline.None" Class="pspad-day-goal-name">@goal.Name</MudLink>
+                <MudText Typo="Typo.caption" Class="@(left < 0 ? "mud-error-text" : "pspad-muted")">@Caption(left)</MudText>
+            </div>
+        }
+    </PanelTile>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<Goal> Goals { get; set; } = [];
+
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    string Caption(int left) => left < 0 ? GoalText.Plural(-left, "PaceOverdue")
+        : left == 0 ? GoalText["PaceDueToday"]
+        : GoalText.Plural(left, "PaceDaysLeft");
+}

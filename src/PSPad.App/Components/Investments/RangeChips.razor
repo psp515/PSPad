@@ -1,17 +1,21 @@
 @inject IStringLocalizer<InvestmentsStrings> T
 
-<MudChipSet T="ChartRange" SelectedValue="@Value" SelectedValueChanged="@ValueChanged" Class="pspad-stats-presets pspad-range-chips"
-            SelectionMode="SelectionMode.SingleSelection" CheckMark="false" Color="Color.Primary" Variant="Variant.Text"
-            SelectedColor="Color.Primary" Size="Size.Small">
-    <MudChip Value="ChartRange.ThreeMonths" aria-pressed="@Pressed(ChartRange.ThreeMonths)" Text="@T["Range3M"]" />
-    <MudChip Value="ChartRange.OneYear" aria-pressed="@Pressed(ChartRange.OneYear)" Text="@T["Range1Y"]" />
-    <MudChip Value="ChartRange.All" aria-pressed="@Pressed(ChartRange.All)" Text="@T["RangeAll"]" />
-</MudChipSet>
+<div class="d-flex flex-wrap gap-1 pspad-range-chips" role="group" aria-label="@T["ChartRange"].Value">
+    @foreach (var (range, key) in Ranges)
+    {
+        <FilterChip @key="range" Text="@T[key]" Selected="@(range == Value)" OnClick="@(() => ValueChanged.InvokeAsync(range))" />
+    }
+</div>
 
 @code {
+    static readonly (ChartRange Range, string Key)[] Ranges =
+    [
+        (ChartRange.ThreeMonths, "Range3M"),
+        (ChartRange.OneYear, "Range1Y"),
+        (ChartRange.All, "RangeAll")
+    ];
+
     [Parameter] public ChartRange Value { get; set; }
 
     [Parameter] public EventCallback<ChartRange> ValueChanged { get; set; }
-
-    string Pressed(ChartRange range) => range == Value ? "true" : "false";
 }

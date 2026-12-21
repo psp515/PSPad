@@ -13,6 +13,9 @@
             </MudItem>
         }
     </MudGrid>
+    <div class="pspad-portfolio-rows pspad-portfolio-add-account">
+        <AddRow Text="@T["AddAccount"]" OnClick="@OnAdd" />
+    </div>
     @if (Overview.Accounts.Any(account => account.IsArchived))
     {
         <MudSwitch T="bool" Class="mt-4 pspad-show-archived" @bind-Value="_showArchived" Color="Color.Primary" Label="@T["ShowArchived"]" />
@@ -23,6 +26,8 @@
     bool _showArchived;
 
     [Parameter, EditorRequired] public InvestmentOverview Overview { get; set; } = default!;
+
+    [Parameter] public EventCallback OnAdd { get; set; }
 
     [Parameter] public EventCallback<InvestmentAccount> OnEdit { get; set; }
 

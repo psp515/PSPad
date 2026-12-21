@@ -1,0 +1,39 @@
+@using PSPad.App.State
+@using PSPad.Module.Money.Budgets
+@using PSPad.Module.Money.Entries
+@using PSPad.Module.Money.Reading
+@using PSPad.Module.Money.Values
+@inject IStringLocalizer<TodayStrings> T
+
+@if (Budget is null)
+{
+    <PanelTile Title="@T["NoBudgetTitle"]" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Class="pspad-day-budget">
+        <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoBudgetHint"]</MudText>
+        <MudLink Href="/budgets" Class="mt-2 d-inline-block">@T["CreateBudget"]</MudLink>
+    </PanelTile>
+}
+else
+{
+    <PanelTile Title="@Budget.Name" Icon="@Icons.Material.Outlined.AccountBalanceWallet" Href="@($"/budgets/{Budget.Id}")" Class="pspad-day-budget">
+        <MudText Typo="Typo.caption" Class="pspad-muted d-block">@T["BudgetMonthNet", MoneyText.MonthTitle(Month)]</MudText>
+        <MudText Class="@(_totals.Net < 0 ? "pspad-day-budget-net mud-error-text" : "pspad-day-budget-net mud-primary-text")">@MoneyText.SignedPln(_totals.Net)</MudText>
+        <div class="pspad-day-budget-figures">
+            <MoneyFigure Label="@T["Income"]" Text="@MoneyText.Pln(_totals.Income)" />
+            <MoneyFigure Label="@T["Expenses"]" Text="@MoneyText.Pln(_totals.Expenses)" />
+        </div>
+    </PanelTile>
+}
+
+@code {
+    [Parameter] public Budget? Budget { get; set; }
+
+    [Parameter] public IReadOnlyList<MoneyEntry> Entries { get; set; } = [];
+
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    YearMonth Month => YearMonth.Of(Today);
+
+    MonthTotals _totals = null!;
+
+    protected override void OnParametersSet() => _totals = MonthTotals.For(Entries, Month);
+}

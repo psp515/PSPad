@@ -8,6 +8,9 @@
 @using PSPad.App.Components.Points
 @using PSPad.App.State.Dispatch
 @using PSPad.App.State.Points
+@using PSPad.Module.Money.Budgets
+@using PSPad.Module.Money.Entries
+@using PSPad.Module.Money.Preferences
 @using PSPad.Module.Presentation.UserViews
 @using PSPad.Module.Tasks.Goals
 @using PSPad.Module.Tasks.Lists
@@ -17,6 +20,9 @@
 @inject IDocumentStore<TaskList> ListStore
 @inject IDocumentStore<Goal> GoalStore
 @inject IDocumentStore<UserView> UserViewStore
+@inject IDocumentStore<Budget> BudgetStore
+@inject IDocumentStore<MoneyEntry> EntryStore
+@inject IDocumentStore<MoneyPreferences> MoneyPreferencesStore
 @inject AppState State
 @inject CommandSender Sender
 @inject NavigationManager Navigation
@@ -28,9 +34,16 @@
 @inject PointsQuery PointsQ
 @inject IStringLocalizer<PointsStrings> PointsT
 
-<PageHeading Title="@Shared["MyDay"]" />
+<PageHeading Title="@Shared["MyDay"]" TitleHidden="true">
+    <Lead>
+        <DayTitle Day="@_day" Today="@State.Today" ToDo="@ToDo" DayChanged="@GoToAsync" />
+        <div class="pspad-day-week-inline d-none d-md-flex">
+            <WeekStrip Day="@_day" Today="@State.Today" DayChanged="@GoToAsync" Busy="@_busy" />
+        </div>
+    </Lead>
+</PageHeading>
 
-<div class="pspad-day-bar mb-4">
+<div class="d-md-none mb-4">
     <WeekStrip Day="@_day" Today="@State.Today" DayChanged="@GoToAsync" Busy="@_busy" />
 </div>
 
@@ -40,6 +53,7 @@
 }
 else if (_day < State.Today)
 {
+    <DayQuickActions TaskDay="@State.Today" BudgetId="@_homeBudget?.Id" />
     <section class="pspad-day-completed mb-4" aria-label="@T["Completed"].Value">
         <SectionHeading Title="@T["Completed"]" Count="@_plan.Completed.Count" />
         @if (_plan.Completed.Count > 0)
@@ -65,24 +79,15 @@ else if (_day < State.Today)
             @Rows(_plan.Skipped)
         </section>
     }
+    @DayTiles
 }
 else
 {
     <div class="@DayClass">
-        <div class="pspad-day-tabs" role="tablist">
-                <MudButton Class="pspad-day-tab-tasks-button" Variant="@(_tab == DayTab.Tasks ? Variant.Filled : Variant.Text)"
-                           Color="Color.Primary" Size="Size.Small" OnClick="@(() => _tab = DayTab.Tasks)"
-                           aria-selected="@(_tab == DayTab.Tasks ? "true" : "false")" role="tab">@T["Tasks"]</MudButton>
-                <MudButton Class="pspad-day-tab-schedule-button" Variant="@(_tab == DayTab.Schedule ? Variant.Filled : Variant.Text)"
-                           Color="Color.Primary" Size="Size.Small" OnClick="@(() => _tab = DayTab.Schedule)"
-                           aria-selected="@(_tab == DayTab.Schedule ? "true" : "false")" role="tab">@ScheduleTabText</MudButton>
-                @if (ShowsHabits)
-                {
-                    <MudButton Class="pspad-day-tab-habits-button" Variant="@(_tab == DayTab.Habits ? Variant.Filled : Variant.Text)"
-                               Color="Color.Primary" Size="Size.Small" OnClick="@(() => _tab = DayTab.Habits)"
-                               aria-selected="@(_tab == DayTab.Habits ? "true" : "false")" role="tab">@PointsT["Habits"]</MudButton>
-                }
-        </div>
+        <DayQuickActions TaskDay="@_day" BudgetId="@_homeBudget?.Id" />
+
+        <ViewTabs Class="pspad-day-tabs" Stretch="true" Items="@DayTabs" Selected="@_tab.ToString()"
+                  SelectedChanged="@(value => _tab = Enum.Parse<DayTab>(value))" />
 
         @if (ShowsHabits)
         {
@@ -92,13 +97,6 @@ else
         }
 
         <div class="pspad-day-lists">
-            @if (ShowsHabits)
-            {
-                <div class="pspad-day-habits-card">
-                    <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" Pills="true" />
-                </div>
-            }
-
             @if (_plan.Overdue.Count > 0)
             {
                 <section class="pspad-day-overdue mb-4" aria-label="@T["Overdue"].Value">
@@ -167,19 +165,24 @@ else
                          ListNameOf="@(task => NameOf(task.ListId))"
                          OnToggle="@(toggled => ToggleAsync(toggled, _day))" OnOpen="@Open" OnAdd="@AddTaskAt" />
         </section>
+
+        <div class="pspad-day-side">
+            @DayTiles
+        </div>
     </div>
 }
-
-<MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" OnClick="@AddTask"
-        UserAttributes="@FabAttributes" />
 
 @code {
     bool ShowsHabits => _day == State.Today && _points?.Habits.Any(count => count.Habit.ShowOnMyDay) == true;
 
-    Dictionary<string, object> FabAttributes => new() { ["aria-label"] = TaskText["AddTask"].Value };
+    int ToDo => _plan.Overdue.Count + PendingScheduled + _plan.AnyTime.Count;
 
-    void AddTask() =>
-        Navigation.NavigateTo(TaskQuery.ForNewTask(Navigation.Uri, due: _day < State.Today ? State.Today : _day));
+    IReadOnlyList<ViewTab> DayTabs =>
+    [
+        new(nameof(DayTab.Tasks), T["Tasks"]),
+        new(nameof(DayTab.Schedule), ScheduleTabText),
+        .. ShowsHabits ? [new ViewTab(nameof(DayTab.Habits), PointsT["Habits"])] : Array.Empty<ViewTab>()
+    ];
 
     void AddTaskAt(TimeOnly time) =>
         Navigation.NavigateTo(TaskQuery.ForNewTask(Navigation.Uri, due: _day, time: time));
@@ -206,6 +209,8 @@ else
     IReadOnlyDictionary<Guid, TodoTask> _byId = new Dictionary<Guid, TodoTask>();
     IReadOnlyDictionary<Guid, string> _listNames = new Dictionary<Guid, string>();
     IReadOnlyList<Goal> _goals = [];
+    Budget? _homeBudget;
+    IReadOnlyList<MoneyEntry> _entries = [];
     readonly HashSet<Guid> _ticked = [];
 
     DayTab _tab = DayTab.Tasks;
@@ -268,8 +273,28 @@ else
         _showFinished = (await UserViewStore.LoadAsync(UserView.IdFor(State.UserId), CancellationToken.None))?.ShowFinishedOnSchedule ?? false;
         _scheduleDrawn = ScheduleEntries.For(_plan, _day, _showFinished);
         await ReloadPointsAsync();
+        await ReloadMoneyAsync();
         _loaded = true;
     }
+
+    async Task ReloadMoneyAsync()
+    {
+        var preferences = await MoneyPreferencesStore.LoadAsync(MoneyPreferences.IdFor(State.UserId), CancellationToken.None);
+        _homeBudget = HomeBudget.Pick(await BudgetStore.LoadAllAsync(State.UserId, CancellationToken.None), State.UserId, preferences?.HomeBudgetId);
+        _entries = _homeBudget is null
+            ? []
+            : [.. (await EntryStore.LoadAllAsync(State.UserId, CancellationToken.None)).Where(entry => entry.BudgetId == _homeBudget.Id)];
+    }
+
+    RenderFragment DayTiles =>
+        @<div class="pspad-day-tiles">
+            <BudgetMonthTile Budget="@_homeBudget" Entries="@_entries" Today="@State.Today" />
+            @if (ShowsHabits)
+            {
+                <HabitTiles Habits="@_points!.Habits" TodayResult="@_points.Today" Pills="true" />
+            }
+            <GoalsDueTile Goals="@GoalsDueSoon.Pick(_goals)" Today="@State.Today" />
+        </div>;
 
     RenderFragment Rows(IReadOnlyList<TodayEntry> entries, Func<TodoTask, RenderFragment>? trail = null) =>
         @<RowGroup Class="pspad-row-ledger">@RowItems(entries, trail)</RowGroup>;
@@ -384,6 +409,7 @@ else
     void OnCommandSent() => InvokeAsync(async () =>
     {
         await ReloadPointsAsync();
+        await ReloadMoneyAsync();
         StateHasChanged();
     });
 

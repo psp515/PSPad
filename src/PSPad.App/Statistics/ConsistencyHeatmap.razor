@@ -7,7 +7,7 @@
         @foreach (var month in Days.GroupBy(day => new DateOnly(day.Day.Year, day.Day.Month, 1)))
         {
             <div class="pspad-heatmap-month" role="group" aria-label="@month.Key.ToString("MMM yyyy")">
-                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="pspad-heatmap-month-label">
+                <MudText Typo="Typo.caption" Class="pspad-muted pspad-heatmap-month-label">
                     @month.Key.ToString("MMM yyyy")
                 </MudText>
                 @Grid(month.ToList())
@@ -18,7 +18,7 @@
     {
         @Grid(Days)
     }
-    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="pspad-heatmap-readout"
+    <MudText Typo="Typo.caption" Class="pspad-muted pspad-heatmap-readout"
              data-selected="@Flag(_selected is not null)" aria-live="polite">
         @Readout()
     </MudText>

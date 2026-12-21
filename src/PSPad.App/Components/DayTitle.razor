@@ -1,0 +1,53 @@
+@using PSPad.App.State
+@inject IStringLocalizer<TodayStrings> T
+@inject IStringLocalizer<SharedStrings> Shared
+
+<div class="pspad-day-title d-flex align-center gap-2">
+    <div class="pspad-day-title-text">
+        <MudButton Class="pspad-day-title-button" Variant="Variant.Text" EndIcon="@Icons.Material.Filled.ExpandMore"
+                   aria-label="@($"{T["PickADate"].Value}, {WeekHeading.Label(Day, Today, Shared)}")" OnClick="@(() => _picking = true)">
+            <span class="pspad-day-title-short">@WeekHeading.ShortTitle(Day, Today)</span>
+            <span class="pspad-day-title-long">@WeekHeading.LongTitle(Day, Today)</span>
+        </MudButton>
+        <MudText Typo="Typo.caption" Class="pspad-day-caption pspad-muted">@WeekHeading.Caption(Day, Today, ToDo, Shared, T)</MudText>
+    </div>
+    @if (Day != Today)
+    {
+        <MudButton Class="pspad-week-today" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
+                   OnClick="@(() => DayChanged.InvokeAsync(Today))">@Shared["Today"]</MudButton>
+    }
+</div>
+
+<MudDialog @bind-Visible="_picking" Class="pspad-day-dialog" ContentClass="pa-0" Options="@Options">
+    <DialogContent>
+        <MudDatePicker PickerVariant="PickerVariant.Static" Elevation="0" ShowToolbar="false" Date="@Day.ToDateTime(TimeOnly.MinValue)"
+                       DateChanged="@PickedAsync" />
+    </DialogContent>
+    <DialogActions>
+        <MudButton Class="pspad-day-dialog-today" Color="Color.Primary" OnClick="@(() => PickedAsync(Today.ToDateTime(TimeOnly.MinValue)))">@Shared["Today"]</MudButton>
+        <MudButton Color="Color.Primary" OnClick="@(() => _picking = false)">@Shared["Cancel"]</MudButton>
+    </DialogActions>
+</MudDialog>
+
+@code {
+    [Parameter, EditorRequired] public DateOnly Day { get; set; }
+
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    [Parameter] public int ToDo { get; set; }
+
+    [Parameter] public EventCallback<DateOnly> DayChanged { get; set; }
+
+    static readonly DialogOptions Options = new() { CloseOnEscapeKey = true, BackdropClick = true, NoHeader = true, MaxWidth = MaxWidth.ExtraSmall };
+
+    bool _picking;
+
+    async Task PickedAsync(DateTime? picked)
+    {
+        _picking = false;
+        if (picked is { } date)
+        {
+            await DayChanged.InvokeAsync(DateOnly.FromDateTime(date));
+        }
+    }
+}

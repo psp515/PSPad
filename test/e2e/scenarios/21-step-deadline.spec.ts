@@ -136,7 +136,7 @@ test('a step deadline puts its task on that day, and an overdue task carries to 
     await expect.poll(() => visibleWidth(row)).toBeGreaterThan(800);
     const roomyDetails = await visibleWidth(details);
 
-    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.setViewportSize({ width: 1540, height: 800 });
     await expect.poll(() => visibleWidth(row), { message: 'the row sits just above the 560px ledger width' }).toBeLessThan(600);
     expect(await visibleWidth(row)).toBeGreaterThanOrEqual(560);
     expect(await visibleWidth(details)).toBeLessThan(roomyDetails);

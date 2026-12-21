@@ -2,163 +2,178 @@
 @using PSPad.App.Statistics
 @using PSPad.Module.Money.Reading
 @using PSPad.Module.Money.Values
+@using PSPad.App.Theme
 @inject IStringLocalizer<BudgetsStrings> T
+@inject ThemePreference Preference
+@implements IDisposable
 
-<MudGrid Spacing="4" Class="mb-4">
-    <MudItem xs="12" md="5">
-        <div class="d-flex flex-column gap-4 pspad-stats-column">
-        <MudPaper Outlined="true" Class="pa-3 pspad-stats-forecast" role="region" aria-label="@T["Forecast", MoneyText.MonthTitle(Next)].Value">
-            <SectionHeading Title="@T["Forecast", MoneyText.MonthTitle(Next)]" Hint="@ForecastHint" />
-            @if (Usual.IsEmpty)
-            {
-                <MudText Typo="Typo.body2" Class="pspad-muted pspad-stats-forecast-empty">@T["ForecastNeedsMonth"]</MudText>
-            }
-            else
-            {
-                <div class="d-flex flex-wrap gap-4 mb-3">
-                    <MoneyFigure Class="pspad-stats-forecast-expenses" Label="@T["ExpectedExpenses"]" Text="@($"≈ {MoneyText.Pln(Usual.Expenses)}")" />
-                    <MoneyFigure Class="pspad-stats-forecast-income" Label="@T["ExpectedIncome"]" Text="@($"≈ {MoneyText.Pln(Usual.Income)}")" />
-                    <MoneyFigure Class="pspad-stats-forecast-saved" Label="@T["ExpectedSaved"]" Text="@($"≈ {MoneyText.SignedPln(Usual.Saved)}")"
-                                 Negative="@(Usual.Saved < 0)" />
-                </div>
-                <MudStack Spacing="2">
-                    @foreach (var usual in Usual.ExpenseCategories)
-                    {
-                        <div @key="usual.Category" class="pspad-stats-forecast-row">
-                            <div class="d-flex align-center gap-2 mb-1">
-                                <MudButton Class="pspad-category-open" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
-                                           OnClick="@(() => OnOpenCategory.InvokeAsync(usual.Category))">@usual.Category</MudButton>
-                                <MudSpacer />
-                                <MudText Typo="Typo.body2" Class="pspad-stats-forecast-amount">@MoneyText.Pln(usual.Average)</MudText>
-                            </div>
-                            <MudProgressLinear Color="Color.Primary" Rounded="true" Min="0" Max="@_forecastMax"
-                                               Value="@((double)usual.Average)" UserAttributes="@HiddenFromReaders" />
-                        </div>
-                    }
-                </MudStack>
-            }
-        </MudPaper>
-        <MudPaper Outlined="true" Class="pa-3 pspad-stats-ranking" role="region" aria-label="@T["WhereMoneyGoes"].Value">
-            <SectionHeading Title="@T["WhereMoneyGoes"]" />
+<div class="pspad-budget-stats">
+    <div class="pspad-budget-stats-side">
+        <PanelTile Class="pspad-stats-forecast" Title="@T["Forecast", MoneyText.MonthTitle(Next)]" Icon="@Icons.Material.Outlined.Insights">
+            <ChildContent>
+                @if (ForecastHint is { } hint)
+                {
+                    <p class="pspad-budget-tile-hint pspad-budget-forecast-hint">@hint</p>
+                }
+                @if (Usual.IsEmpty)
+                {
+                    <EmptyState Inline="true" Message="@T["ForecastNeedsMonth"]" />
+                }
+                else
+                {
+                    <div class="pspad-budget-forecast-figures">
+                        <Figure Size="FigureSize.Row" Label="@T["ExpectedExpenses"]" Value="@($"≈ {MoneyText.Pln(Usual.Expenses)}")" />
+                        <Figure Size="FigureSize.Row" Label="@T["ExpectedIncome"]" Value="@($"≈ {MoneyText.Pln(Usual.Income)}")" />
+                        <Figure Size="FigureSize.Row" Label="@T["ExpectedSaved"]" Value="@($"≈ {MoneyText.SignedPln(Usual.Saved)}")"
+                                Tone="@(Usual.Saved < 0 ? FigureTone.Negative : FigureTone.Default)" />
+                    </div>
+                    <div class="pspad-budget-rows">
+                        @for (var index = 0; index < Usual.ExpenseCategories.Count; index++)
+                        {
+                            var usual = Usual.ExpenseCategories[index];
+                            <BudgetCategoryRow @key="usual.Category" Name="@usual.Category" Amount="@MoneyText.Pln(usual.Average)"
+                                               Swatch="@_forecastSwatches[index]" Share="@((double)usual.Average / _forecastMax)"
+                                               OnOpen="@OnOpenCategory" />
+                        }
+                    </div>
+                }
+            </ChildContent>
+        </PanelTile>
+        <PanelTile Class="pspad-stats-ranking" Title="@T["WhereMoneyGoes"]" Icon="@Icons.Material.Outlined.PieChartOutline">
             @if (Summary.Ranking.Count == 0)
             {
-                <MudText Typo="Typo.body2" Class="pspad-muted pspad-stats-no-ranking">@T["NoExpensesInRange"]</MudText>
+                <EmptyState Inline="true" Message="@T["NoExpensesInRange"]" />
             }
             else
             {
-                <MudStack Spacing="3">
-                    @foreach (var total in Summary.Ranking)
+                <div class="pspad-budget-rows">
+                    @for (var index = 0; index < Summary.Ranking.Count; index++)
                     {
-                        <div @key="total.Category" class="pspad-stats-ranking-row">
-                            <div class="d-flex align-center gap-2 mb-1">
-                                <MudButton Class="pspad-category-open" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
-                                           OnClick="@(() => OnOpenCategory.InvokeAsync(total.Category))">@total.Category</MudButton>
-                                <MudSpacer />
-                                <MudText Typo="Typo.caption" Class="pspad-muted pspad-stats-ranking-share">@MoneyText.Percent(Summary.Expenses == 0 ? null : total.Pln / Summary.Expenses)</MudText>
-                                <MudText Typo="Typo.caption" Color="Color.Secondary" Class="pspad-stats-ranking-pln">@MoneyText.Pln(total.Pln)</MudText>
-                            </div>
-                            <MudProgressLinear Color="Color.Primary" Rounded="true" Min="0" Max="@_rankingMax"
-                                               Value="@((double)total.Pln)" UserAttributes="@HiddenFromReaders" />
-                        </div>
+                        var total = Summary.Ranking[index];
+                        <BudgetCategoryRow @key="total.Category" Name="@total.Category" Amount="@MoneyText.Pln(total.Pln)"
+                                           Meta="@MoneyText.Percent(Summary.Expenses == 0 ? null : total.Pln / Summary.Expenses)"
+                                           Swatch="@_rankingSwatches[index]" Share="@((double)total.Pln / _rankingMax)"
+                                           OnOpen="@OnOpenCategory" />
                     }
-                </MudStack>
+                </div>
             }
-        </MudPaper>
-        </div>
-    </MudItem>
-    <MudItem xs="12" md="7">
-        <div class="d-flex flex-column gap-4 pspad-stats-column">
-        <MudPaper Outlined="true" Class="pa-3 pspad-stats-by-month">
-            <SectionHeading Title="@T["IncomeVsExpensesByMonth"]" />
-            <MudChart ChartType="ChartType.Bar" ChartSeries="@_perMonth" ChartLabels="@_labels"
-                      ChartOptions="@_perMonthOptions" Width="100%" Height="260px" />
-            <div class="pspad-sr-only">
-                <table>
-                    <caption>@T["IncomeVsExpensesByMonth"]</caption>
-                    <thead>
-                        <tr>
-                            <th scope="col">@T["Month"]</th>
-                            <th scope="col">@T["Income"]</th>
-                            <th scope="col">@T["Expenses"]</th>
-                            <th scope="col">@T["Net"]</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach (var figure in Summary.PerMonth)
-                        {
-                            <tr>
-                                <td>@MoneyText.MonthTitle(figure.Month)</td>
-                                <td>@MoneyText.Pln(figure.Income)</td>
-                                <td>@MoneyText.Pln(figure.Expenses)</td>
-                                <td>@MoneyText.SignedPln(figure.Net)</td>
-                            </tr>
-                        }
-                    </tbody>
-                </table>
-            </div>
-        </MudPaper>
-        <MudPaper Outlined="true" Class="pa-3 pspad-stats-categories">
-            <SectionHeading Title="@T["SpendByCategoryPerMonth"]" />
-            @if (Summary.ExpensesByMonth.Count == 0)
-            {
-                <MudText Typo="Typo.body2" Class="pspad-muted pspad-stats-no-expenses">@T["NoExpensesInRange"]</MudText>
-            }
-            else
-            {
-                <MudChart ChartType="ChartType.StackedBar" ChartSeries="@_byCategory" ChartLabels="@_labels"
-                          ChartOptions="@_byCategoryOptions" Width="100%" Height="260px" />
+        </PanelTile>
+    </div>
+    <div class="pspad-budget-stats-main">
+        <PanelTile Class="pspad-stats-by-month" Title="@T["IncomeVsExpensesByMonth"]" Icon="@Icons.Material.Outlined.BarChart">
+            <Trail>
+                @if (HasMonthFigures)
+                {
+                    <ChartLegend Items="@([new(T["Income"], Colors.Series), new(T["Expenses"], Colors.Comparison)])" />
+                }
+            </Trail>
+            <ChildContent>
+                @if (HasMonthFigures)
+                {
+                    <div class="pspad-chart-plot">
+                        <MudChart ChartType="ChartType.Bar" ChartSeries="@_perMonth" ChartLabels="@_labels"
+                                  ChartOptions="@PerMonthOptions" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                    </div>
+                }
+                else
+                {
+                    <EmptyState Inline="true" Message="@T["NoEntriesInRange"]" />
+                }
                 <div class="pspad-sr-only">
                     <table>
-                        <caption>@T["SpendByCategoryPerMonth"]</caption>
+                        <caption>@T["IncomeVsExpensesByMonth"]</caption>
                         <thead>
                             <tr>
                                 <th scope="col">@T["Month"]</th>
-                                @foreach (var series in Summary.ExpensesByMonth)
-                                {
-                                    <th scope="col">@series.Category</th>
-                                }
+                                <th scope="col">@T["Income"]</th>
+                                <th scope="col">@T["Expenses"]</th>
+                                <th scope="col">@T["Net"]</th>
                             </tr>
                         </thead>
                         <tbody>
-                            @for (var index = 0; index < Summary.Months.Count; index++)
+                            @foreach (var figure in Summary.PerMonth)
                             {
-                                var month = index;
                                 <tr>
-                                    <td>@MoneyText.MonthTitle(Summary.Months[month])</td>
-                                    @foreach (var series in Summary.ExpensesByMonth)
-                                    {
-                                        <td>@MoneyText.Pln(series.PerMonth[month])</td>
-                                    }
+                                    <td>@MoneyText.MonthTitle(figure.Month)</td>
+                                    <td>@MoneyText.Pln(figure.Income)</td>
+                                    <td>@MoneyText.Pln(figure.Expenses)</td>
+                                    <td>@MoneyText.SignedPln(figure.Net)</td>
                                 </tr>
                             }
                         </tbody>
                     </table>
                 </div>
-            }
-        </MudPaper>
-        </div>
-    </MudItem>
-    <MudItem xs="12">
-        <MudPaper Outlined="true" Class="pa-3 pspad-stats-net-worth-chart">
-            <SectionHeading Title="@T["NetWorthByHoldingType"]" />
+            </ChildContent>
+        </PanelTile>
+        <PanelTile Class="pspad-stats-categories" Title="@T["SpendByCategoryPerMonth"]" Icon="@Icons.Material.Outlined.StackedBarChart">
+            <Trail>
+                @if (Summary.ExpensesByMonth.Count > 1)
+                {
+                    <ChartLegend Items="@CategoryLegend" />
+                }
+            </Trail>
+            <ChildContent>
+                @if (Summary.ExpensesByMonth.Count == 0)
+                {
+                    <EmptyState Inline="true" Message="@T["NoExpensesInRange"]" />
+                }
+                else
+                {
+                    <div class="pspad-chart-plot">
+                        <MudChart ChartType="ChartType.StackedBar" ChartSeries="@_byCategory" ChartLabels="@_labels"
+                                  ChartOptions="@ByCategoryOptions" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                    </div>
+                    <div class="pspad-sr-only">
+                        <table>
+                            <caption>@T["SpendByCategoryPerMonth"]</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">@T["Month"]</th>
+                                    @foreach (var series in Summary.ExpensesByMonth)
+                                    {
+                                        <th scope="col">@series.Category</th>
+                                    }
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (var index = 0; index < Summary.Months.Count; index++)
+                                {
+                                    var month = index;
+                                    <tr>
+                                        <td>@MoneyText.MonthTitle(Summary.Months[month])</td>
+                                        @foreach (var series in Summary.ExpensesByMonth)
+                                        {
+                                            <td>@MoneyText.Pln(series.PerMonth[month])</td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </ChildContent>
+        </PanelTile>
+        <PanelTile Class="pspad-stats-net-worth-chart" Title="@T["NetWorthByHoldingType"]" Icon="@Icons.Material.Outlined.AccountBalance">
             @if (Summary.NetWorth.All(month => month.IsGap))
             {
-                <MudText Typo="Typo.body2" Class="pspad-muted pspad-stats-no-balances">@T["NoBalancesInRange"]</MudText>
+                <EmptyState Inline="true" Message="@T["NoBalancesInRange"]" />
             }
             else
             {
                 <NetWorthByTypeChart Months="@Summary.NetWorth" Labels="@_labels" Caption="@T["NetWorthByHoldingType"]" />
             }
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+        </PanelTile>
+    </div>
+</div>
 
 @code {
     string[] _labels = [];
     List<ChartSeries<double>> _perMonth = [];
-    BarChartOptions _perMonthOptions = new();
+    int _perMonthStep = 1;
     List<ChartSeries<double>> _byCategory = [];
-    StackedBarChartOptions _byCategoryOptions = new();
+    int _byCategoryStep = 1;
+    IReadOnlyList<string> _forecastSwatches = [];
+    IReadOnlyList<string> _rankingSwatches = [];
     double _rankingMax = 1d;
     double _forecastMax = 1d;
     static readonly Dictionary<string, object> HiddenFromReaders = new() { ["aria-hidden"] = "true" };
@@ -184,21 +199,54 @@
             Series(T["Income"], Summary.PerMonth.Select(figure => figure.Income)),
             Series(T["Expenses"], Summary.PerMonth.Select(figure => figure.Expenses))
         ];
-        _perMonthOptions = new BarChartOptions
-        {
-            YAxisTicks = Step(Summary.PerMonth.Select(figure => Math.Max(figure.Income, figure.Expenses))),
-            MaxNumYAxisTicks = ChartAxis.MaxTicks
-        };
+        _perMonthStep = Step(Summary.PerMonth.Select(figure => Math.Max(figure.Income, figure.Expenses)));
 
         _byCategory = [.. Summary.ExpensesByMonth.Select(series => Series(series.Category, series.PerMonth))];
-        _byCategoryOptions = new StackedBarChartOptions
-        {
-            YAxisTicks = Step(Summary.Months.Select((_, index) => Summary.ExpensesByMonth.Sum(series => series.PerMonth[index]))),
-            MaxNumYAxisTicks = ChartAxis.MaxTicks
-        };
+        _byCategoryStep = Step(Summary.Months.Select((_, index) => Summary.ExpensesByMonth.Sum(series => series.PerMonth[index])));
 
         _rankingMax = Summary.Ranking.Count == 0 ? 1d : Math.Max((double)Summary.Ranking[0].Pln, 1d);
         _forecastMax = Usual.ExpenseCategories.Count == 0 ? 1d : Math.Max((double)Usual.ExpenseCategories[0].Average, 1d);
+        _forecastSwatches = CategorySwatches.Css([.. Usual.ExpenseCategories.Select(usual => usual.Category)], MoneySummary.Other);
+        _rankingSwatches = CategorySwatches.Css([.. Summary.Ranking.Select(total => total.Category)], MoneySummary.Other);
+    }
+
+    protected override void OnInitialized() => Preference.Changed += OnThemeChanged;
+
+    void OnThemeChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Preference.Changed -= OnThemeChanged;
+
+    ChartColors Colors => ChartTheme.ColorsOf(Preference.Theme, Preference.IsDark);
+
+    bool HasMonthFigures => Summary.PerMonth.Any(figure => figure.Income != 0 || figure.Expenses != 0);
+
+    IReadOnlyList<string> CategoryColors =>
+        CategorySwatches.For([.. Summary.ExpensesByMonth.Select(series => series.Category)], Colors.Categorical, Colors.Other, MoneySummary.Other);
+
+    IReadOnlyList<ChartLegendItem> CategoryLegend =>
+        [.. Summary.ExpensesByMonth.Select((series, index) => new ChartLegendItem(series.Category, CategoryColors[index]))];
+
+    BarChartOptions PerMonthOptions
+    {
+        get
+        {
+            var options = Colors.ComparisonOptions<BarChartOptions>();
+            options.YAxisTicks = _perMonthStep;
+            options.MaxNumYAxisTicks = ChartAxis.MaxTicks;
+            return options;
+        }
+    }
+
+    StackedBarChartOptions ByCategoryOptions
+    {
+        get
+        {
+            var options = Colors.CategoricalOptions<StackedBarChartOptions>(Summary.ExpensesByMonth.Count);
+            options.ChartPalette = [.. CategoryColors];
+            options.YAxisTicks = _byCategoryStep;
+            options.MaxNumYAxisTicks = ChartAxis.MaxTicks;
+            return options;
+        }
     }
 
     static ChartSeries<double> Series(string name, IEnumerable<decimal> values) =>

@@ -12,15 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="InvestmentsTitle" xml:space="preserve">
-    <value>Inwestycje</value>
-  </data>
-  <data name="CollapseInvestments" xml:space="preserve">
-    <value>Zwiń inwestycje</value>
-  </data>
-  <data name="ExpandInvestments" xml:space="preserve">
-    <value>Rozwiń inwestycje</value>
-  </data>
   <data name="ImportFromXtb" xml:space="preserve">
     <value>Import z XTB</value>
   </data>
@@ -138,15 +129,6 @@
   <data name="InstrumentName" xml:space="preserve">
     <value>Nazwa instrumentu</value>
   </data>
-  <data name="InstrumentsCount.One" xml:space="preserve">
-    <value>{0} instrument</value>
-  </data>
-  <data name="InstrumentsCount.Few" xml:space="preserve">
-    <value>{0} instrumenty</value>
-  </data>
-  <data name="InstrumentsCount.Many" xml:space="preserve">
-    <value>{0} instrumentów</value>
-  </data>
   <data name="Kind" xml:space="preserve">
     <value>Rodzaj</value>
   </data>
@@ -192,9 +174,6 @@
   <data name="NewOperation" xml:space="preserve">
     <value>Nowa operacja</value>
   </data>
-  <data name="NoAccountsYet" xml:space="preserve">
-    <value>Nie masz jeszcze kont inwestycyjnych. Dodaj konto albo zaimportuj wyciąg z XTB.</value>
-  </data>
   <data name="NoOpenPositions" xml:space="preserve">
     <value>Brak otwartych pozycji.</value>
   </data>
@@ -239,9 +218,6 @@
   </data>
   <data name="PriceSymbol" xml:space="preserve">
     <value>Symbol ceny: {0} (Yahoo Finance)</value>
-  </data>
-  <data name="PriceToday" xml:space="preserve">
-    <value>Cena · dziś</value>
   </data>
   <data name="PricesFrom" xml:space="preserve">
     <value>Ceny z {0}</value>
@@ -321,17 +297,11 @@
   <data name="Value" xml:space="preserve">
     <value>Wartość</value>
   </data>
-  <data name="ValueAllInPln" xml:space="preserve">
-    <value>Wartość · wszystkie konta · w PLN</value>
-  </data>
   <data name="ValueOf" xml:space="preserve">
     <value>Wartość · {0}</value>
   </data>
   <data name="ValueOverTime" xml:space="preserve">
     <value>Wartość w czasie</value>
-  </data>
-  <data name="VsNetDeposits" xml:space="preserve">
-    <value>wobec wpłat netto</value>
   </data>
   <data name="YahooSymbol" xml:space="preserve">
     <value>Symbol Yahoo</value>
@@ -500,5 +470,86 @@
   </data>
   <data name="Remove" xml:space="preserve">
     <value>Usuń</value>
+  </data>
+  <data name="PortfolioTitle" xml:space="preserve">
+    <value>Portfel</value>
+  </data>
+  <data name="PortfolioSubtitle" xml:space="preserve">
+    <value>Konta inwestycyjne</value>
+  </data>
+  <data name="AccountsCount.One" xml:space="preserve">
+    <value>{0} konto</value>
+  </data>
+  <data name="AccountsCount.Few" xml:space="preserve">
+    <value>{0} konta</value>
+  </data>
+  <data name="AccountsCount.Many" xml:space="preserve">
+    <value>{0} kont</value>
+  </data>
+  <data name="NoAccountsTitle" xml:space="preserve">
+    <value>Nie masz jeszcze kont inwestycyjnych</value>
+  </data>
+  <data name="NoAccountsSentence" xml:space="preserve">
+    <value>Zaimportuj wyciąg z XTB, aby zobaczyć pozycje, zysk i dywidendy.</value>
+  </data>
+  <data name="PreviewPositions" xml:space="preserve">
+    <value>Pozycje i zysk</value>
+  </data>
+  <data name="PreviewPositionsHint" xml:space="preserve">
+    <value>Na każdym koncie i w PLN, według tego, ile naprawdę zapłacono</value>
+  </data>
+  <data name="PreviewOperations" xml:space="preserve">
+    <value>Dywidendy i operacje</value>
+  </data>
+  <data name="PreviewOperationsHint" xml:space="preserve">
+    <value>Każdy zakup, sprzedaż i przelew z wyciągów</value>
+  </data>
+  <data name="PreviewBudget" xml:space="preserve">
+    <value>Powiązanie z budżetem</value>
+  </data>
+  <data name="PreviewBudgetHint" xml:space="preserve">
+    <value>Przenieś konto do salda budżetu na dowolny dzień</value>
+  </data>
+  <data name="WhatYouWillSee" xml:space="preserve">
+    <value>Co tu zobaczysz</value>
+  </data>
+  <data name="Summary" xml:space="preserve">
+    <value>Podsumowanie</value>
+  </data>
+  <data name="ValueMetaAll" xml:space="preserve">
+    <value>wszystkie konta, w PLN</value>
+  </data>
+  <data name="ProfitShareMeta" xml:space="preserve">
+    <value>{0} wpłat netto</value>
+  </data>
+  <data name="PortfolioViews" xml:space="preserve">
+    <value>Widoki portfela</value>
+  </data>
+  <data name="Breakdown" xml:space="preserve">
+    <value>Rozbicie</value>
+  </data>
+  <data name="ShowAllFigures" xml:space="preserve">
+    <value>Pokaż wszystkie liczby</value>
+  </data>
+  <data name="ShowFewerFigures" xml:space="preserve">
+    <value>Pokaż mniej liczb</value>
+  </data>
+  <data name="Allocation" xml:space="preserve">
+    <value>Alokacja</value>
+  </data>
+  <data name="AllocationOf" xml:space="preserve">
+    <value>Alokacja: {0}</value>
+  </data>
+  <data name="AllocationOther" xml:space="preserve">
+    <value>Inne</value>
+  </data>
+  <data name="RealizedSplit" xml:space="preserve">
+    <value>zyski {0} · straty {1}</value>
+  </data>
+  <data name="Loss" xml:space="preserve">
+    <value>Strata</value>
+  </data>
+  <data name="ChartRange" xml:space="preserve">
+    <value>Zakres</value>
   </data>
 </root>

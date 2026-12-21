@@ -1,0 +1,43 @@
+<div class="@($"pspad-setting-row {(Danger ? "pspad-setting-row-danger" : "")} {Class}".Trim())" id="@Id">
+    @if (Lead is not null)
+    {
+        <div class="pspad-setting-row-lead">@Lead</div>
+    }
+    <div class="pspad-setting-row-text">
+        <span class="pspad-setting-row-label" id="@LabelId">@Label</span>
+        @if (HintContent is not null)
+        {
+            <span class="pspad-setting-row-hint" id="@HintId">@HintContent</span>
+        }
+        else if (!string.IsNullOrEmpty(Hint))
+        {
+            <span class="pspad-setting-row-hint" id="@HintId">@Hint</span>
+        }
+    </div>
+    @if (ChildContent is not null)
+    {
+        <div class="pspad-setting-row-control">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Label { get; set; } = "";
+
+    [Parameter] public string? Hint { get; set; }
+
+    [Parameter] public RenderFragment? HintContent { get; set; }
+
+    [Parameter] public RenderFragment? Lead { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public bool Danger { get; set; }
+
+    [Parameter] public string? Id { get; set; }
+
+    [Parameter] public string? LabelId { get; set; }
+
+    [Parameter] public string? HintId { get; set; }
+
+    [Parameter] public string Class { get; set; } = "";
+}

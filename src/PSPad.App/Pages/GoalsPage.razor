@@ -27,12 +27,8 @@ else
 {
     @if (_active.Count == 0 && _achieved.Count == 0 && _notAchieved.Count == 0)
     {
-        <MudGrid Spacing="4" Class="pspad-goals-in-progress">
-            <MudItem xs="12" sm="6" lg="4" xl="3">
-                <EmptyState Icon="@Icons.Material.Outlined.Flag" Message="@T["NoGoalsYet"]" CreateText="@T["AddGoal"]"
-                            OnCreate="@AddGoal" />
-            </MudItem>
-        </MudGrid>
+        <EmptyState Icon="@Icons.Material.Outlined.Flag" Message="@T["NoGoalsYet"]" CreateText="@T["AddGoal"]"
+                    OnCreate="@AddGoal" />
     }
 
     @Section(T["SectionInProgress"], _active, "pspad-goals-in-progress", false)

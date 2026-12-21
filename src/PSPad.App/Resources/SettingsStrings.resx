@@ -16,7 +16,7 @@
     <value>Language</value>
   </data>
   <data name="LanguageReloads" xml:space="preserve">
-    <value>Changing the language reloads the app.</value>
+    <value>Changing it reloads the app</value>
   </data>
   <data name="SettingsSubtitle" xml:space="preserve">
     <value>Account, appearance and sync</value>
@@ -42,9 +42,6 @@
   <data name="UnsyncedChanges.Many" xml:space="preserve">
     <value>{0} unsynced changes haven't reached the server yet. Signing out removes them from this device.</value>
   </data>
-  <data name="ApplicationSettings" xml:space="preserve">
-    <value>Application settings</value>
-  </data>
   <data name="TimeZone" xml:space="preserve">
     <value>Time zone</value>
   </data>
@@ -59,6 +56,9 @@
   </data>
   <data name="DefaultCurrency" xml:space="preserve">
     <value>Default currency</value>
+  </data>
+  <data name="HomeBudget" xml:space="preserve">
+    <value>Budget on My Day</value>
   </data>
   <data name="Theme" xml:space="preserve">
     <value>Theme</value>
@@ -105,9 +105,6 @@
   <data name="DiscardChange" xml:space="preserve">
     <value>Discard this change</value>
   </data>
-  <data name="DangerZone" xml:space="preserve">
-    <value>Danger zone</value>
-  </data>
   <data name="DeleteAccountWarning" xml:space="preserve">
     <value>Permanently deletes your account and everything in it.</value>
   </data>
@@ -140,6 +137,9 @@
   </data>
   <data name="AccentColour" xml:space="preserve">
     <value>Accent colour</value>
+  </data>
+  <data name="AccentAmber" xml:space="preserve">
+    <value>Amber accent</value>
   </data>
   <data name="AccentGreen" xml:space="preserve">
     <value>Green accent</value>
@@ -203,5 +203,53 @@
   </data>
   <data name="NotificationsFailed" xml:space="preserve">
     <value>That didn't work. Try again.</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Opens your sign-in provider</value>
+  </data>
+  <data name="ThisDevice" xml:space="preserve">
+    <value>This device</value>
+  </data>
+  <data name="ThisDeviceHint" xml:space="preserve">
+    <value>Signs this browser out of PSPad</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="AccentHint" xml:space="preserve">
+    <value>Colours the whole app</value>
+  </data>
+  <data name="LanguageAndRegion" xml:space="preserve">
+    <value>Language and region</value>
+  </data>
+  <data name="TimeZoneHint" xml:space="preserve">
+    <value>Decides what “today” means</value>
+  </data>
+  <data name="HomeBudgetHint" xml:space="preserve">
+    <value>Shown in the budget tile and quick actions</value>
+  </data>
+  <data name="Money" xml:space="preserve">
+    <value>Money</value>
+  </data>
+  <data name="DefaultCurrencyHint" xml:space="preserve">
+    <value>For new entries</value>
+  </data>
+  <data name="DeleteEllipsis" xml:space="preserve">
+    <value>Delete…</value>
+  </data>
+  <data name="RemindersOnThisDevice" xml:space="preserve">
+    <value>Reminders on this device</value>
+  </data>
+  <data name="NotificationsAllowThenCheck" xml:space="preserve">
+    <value>Allow notifications for this site in your browser, then come back.</value>
+  </data>
+  <data name="NotificationsCheckAgain" xml:space="preserve">
+    <value>Check again</value>
+  </data>
+  <data name="NotificationsStillBlocked" xml:space="preserve">
+    <value>Notifications are still blocked in this browser.</value>
   </data>
 </root>

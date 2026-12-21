@@ -6,6 +6,7 @@
 @using PSPad.App.State.Dispatch
 @using PSPad.App.State.Points
 @using PSPad.App.Statistics
+@using PSPad.App.Theme
 @using PSPad.Module.Tasks.Goals
 @using PSPad.Module.Tasks.Lists
 @using PSPad.Module.Tasks.Tasks
@@ -19,6 +20,7 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IStringLocalizer<GoalsStrings> T
+@inject ThemePreference Preference
 @implements IDisposable
 
 @if (!_loaded)
@@ -61,9 +63,14 @@ else if (_goal is not null)
             <MudGrid Spacing="4">
                 <MudItem xs="12" md="6">
                     <MudPaper Outlined="true" Class="pspad-goal-progress pa-3">
-                        <SectionHeading Title="@T["Progress"]" />
-                        <MudChart ChartType="ChartType.Line" ChartSeries="@ProgressSeries" ChartLabels="@ProgressLabels"
-                                  ChartOptions="@ProgressOptions" Width="100%" Height="260px" />
+                        <div class="d-flex align-center flex-wrap gap-3">
+                            <SectionHeading Title="@T["Progress"]" />
+                            <ChartLegend Class="ml-auto" Items="@ProgressLegend" />
+                        </div>
+                        <div class="pspad-goal-chart-plot">
+                            <MudChart ChartType="ChartType.Line" ChartSeries="@ProgressSeries" ChartLabels="@ProgressLabels"
+                                      ChartOptions="@ProgressOptions" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                        </div>
                         @if (_hasRecurring)
                         {
                             <MudText Typo="Typo.caption" Class="pspad-muted">@T["RecurringNotCounted"]</MudText>
@@ -83,11 +90,7 @@ else if (_goal is not null)
     <SectionHeading Title="@T["TasksHeading"]" Count="@_open.Count" />
     @if (_open.Count == 0)
     {
-        <MudGrid Spacing="4">
-            <MudItem xs="12" sm="6" lg="4" xl="3">
-                <EmptyState Icon="@Icons.Material.Outlined.Flag" Message="@T["NoOpenTasks"]" />
-            </MudItem>
-        </MudGrid>
+        <EmptyState Inline="true" Icon="@Icons.Material.Outlined.Flag" Message="@T["NoOpenTasks"]" />
     }
     else
     {
@@ -171,21 +174,40 @@ else
 
     List<ChartSeries<double>> ProgressSeries =>
     [
-        new ChartSeries<double> { Name = T["SeriesOnGoal"], Data = _progress.Select(week => (double)week.Total).ToArray() },
-        new ChartSeries<double> { Name = T["SeriesDone"], Data = _progress.Select(week => (double)week.Done).ToArray() }
+        new ChartSeries<double> { Name = T["SeriesDone"], Data = _progress.Select(week => (double)week.Done).ToArray() },
+        new ChartSeries<double> { Name = T["SeriesOnGoal"], Data = _progress.Select(week => (double)week.Total).ToArray() }
+    ];
+
+    ChartColors ProgressColors => ChartTheme.ColorsOf(Preference.Theme, Preference.IsDark);
+
+    IReadOnlyList<ChartLegendItem> ProgressLegend =>
+    [
+        new(T["SeriesDone"], ProgressColors.Series),
+        new(T["SeriesOnGoal"], ProgressColors.Comparison)
     ];
 
     string[] ProgressLabels => ChartAxis.Labels(_progress, week => week.WeekStart, DaySpan);
 
     int DaySpan => _progress.Count == 0 ? 0 : _progress[^1].WeekStart.DayNumber - _progress[0].WeekStart.DayNumber;
 
-    LineChartOptions ProgressOptions => new()
+    LineChartOptions ProgressOptions
     {
-        YAxisTicks = ChartAxis.Step(_progress.Count == 0 ? 0 : _progress[^1].Total),
-        MaxNumYAxisTicks = ChartAxis.MaxTicks
-    };
+        get
+        {
+            var options = ProgressColors.ComparisonOptions<LineChartOptions>();
+            options.YAxisTicks = ChartAxis.Step(_progress.Count == 0 ? 0 : _progress[^1].Total);
+            options.MaxNumYAxisTicks = ChartAxis.MaxTicks;
+            return options;
+        }
+    }
 
-    protected override void OnInitialized() => Sender.Sent += OnCommandSent;
+    protected override void OnInitialized()
+    {
+        Sender.Sent += OnCommandSent;
+        Preference.Changed += OnThemeChanged;
+    }
+
+    void OnThemeChanged() => InvokeAsync(StateHasChanged);
 
     protected override async Task OnParametersSetAsync() => await ReloadAsync();
 
@@ -273,5 +295,9 @@ else
     async Task StarAsync(TodoTask task) =>
         await Sender.SendAsync(new StarTask(Guid.NewGuid(), State.UserId, task.Id, !task.Starred));
 
-    public void Dispose() => Sender.Sent -= OnCommandSent;
+    public void Dispose()
+    {
+        Sender.Sent -= OnCommandSent;
+        Preference.Changed -= OnThemeChanged;
+    }
 }

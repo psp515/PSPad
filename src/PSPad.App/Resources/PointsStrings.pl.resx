@@ -12,12 +12,6 @@
   <resheader name="writer">
     <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
   </resheader>
-  <data name="PlusPool" xml:space="preserve">
-    <value>Plusy · do wydania</value>
-  </data>
-  <data name="MinusPool" xml:space="preserve">
-    <value>Minusy · trzymaj blisko 0</value>
-  </data>
   <data name="Spend" xml:space="preserve">
     <value>Wydaj</value>
   </data>
@@ -48,23 +42,17 @@
   <data name="Saved" xml:space="preserve">
     <value>Zapisano: {0} {1}</value>
   </data>
-  <data name="ToPlus" xml:space="preserve">
-    <value>do plusów</value>
-  </data>
-  <data name="ToMinus" xml:space="preserve">
-    <value>do minusów</value>
-  </data>
   <data name="KindBehaviour" xml:space="preserve">
     <value>Zachowanie ±</value>
   </data>
   <data name="KindSpend" xml:space="preserve">
-    <value>Wydaj plusy</value>
+    <value>Wydaj punkty</value>
   </data>
   <data name="KindPayOff" xml:space="preserve">
-    <value>Spłać minusy plusami</value>
+    <value>Spłać zaległe punkty</value>
   </data>
   <data name="KindReduce" xml:space="preserve">
-    <value>Zmniejsz minusy</value>
+    <value>Zmniejsz zaległe punkty</value>
   </data>
   <data name="HowMany" xml:space="preserve">
     <value>Ile punktów</value>
@@ -82,10 +70,7 @@
     <value>dziś {0}×</value>
   </data>
   <data name="WeekCount" xml:space="preserve">
-    <value>tydzień {0}×</value>
-  </data>
-  <data name="MonthCount" xml:space="preserve">
-    <value>miesiąc {0}×</value>
+    <value>w tym tygodniu {0}×</value>
   </data>
   <data name="Days14" xml:space="preserve">
     <value>14 dni</value>
@@ -114,12 +99,6 @@
   <data name="DeleteHabitConfirm" xml:space="preserve">
     <value>Usunąć nawyk {0}? Dotychczasowe wpisy zostają.</value>
   </data>
-  <data name="NoHabits" xml:space="preserve">
-    <value>Brak nawyków.</value>
-  </data>
-  <data name="NoLinkedTasks" xml:space="preserve">
-    <value>Brak podpiętych zadań.</value>
-  </data>
   <data name="NoEntries" xml:space="preserve">
     <value>Brak wpisów.</value>
   </data>
@@ -133,7 +112,7 @@
     <value>Edytuj nawyk {0}</value>
   </data>
   <data name="ChartLabel" xml:space="preserve">
-    <value>Wyniki dni</value>
+    <value>Wynik dzienny</value>
   </data>
   <data name="PickTask" xml:space="preserve">
     <value>Zadanie</value>
@@ -142,19 +121,16 @@
     <value>Odepnij zadanie {0}</value>
   </data>
   <data name="PreviewPlus" xml:space="preserve">
-    <value>Plusy {0} → {1}</value>
+    <value>Do wydania {0} → {1}</value>
   </data>
   <data name="PreviewMinus" xml:space="preserve">
-    <value>Minusy {0} → {1}</value>
+    <value>Do spłaty {0} → {1}</value>
   </data>
   <data name="BehaviourHint" xml:space="preserve">
-    <value>Zachowanie liczy się do wyniku dnia. Pozostałe trzy zmieniają tylko pule.</value>
+    <value>Zachowanie liczy się do wyniku dnia. Pozostałe trzy zmieniają tylko Do wydania i Do spłaty.</value>
   </data>
   <data name="PoolsHint" xml:space="preserve">
-    <value>Zmienia tylko pule.</value>
-  </data>
-  <data name="TodayOpen" xml:space="preserve">
-    <value>Dziś, otwarty</value>
+    <value>Zmienia tylko Do wydania i Do spłaty.</value>
   </data>
   <data name="ExpandDay" xml:space="preserve">
     <value>Pokaż wpisy dnia {0}</value>
@@ -207,14 +183,8 @@
   <data name="AllHabits" xml:space="preserve">
     <value>Wszystkie nawyki</value>
   </data>
-  <data name="TasksThatCount" xml:space="preserve">
-    <value>Zadania, które się liczą</value>
-  </data>
   <data name="OnMyDay" xml:space="preserve">
-    <value>na Mój dzień</value>
-  </data>
-  <data name="Tick" xml:space="preserve">
-    <value>Odhacz</value>
+    <value>Widoczny na Moim dniu</value>
   </data>
   <data name="SearchTasks" xml:space="preserve">
     <value>Szukaj zadań</value>
@@ -251,5 +221,62 @@
   </data>
   <data name="Tasks" xml:space="preserve">
     <value>Zadania</value>
+  </data>
+  <data name="ToSpend" xml:space="preserve">
+    <value>Do wydania</value>
+  </data>
+  <data name="Owed" xml:space="preserve">
+    <value>Do spłaty</value>
+  </data>
+  <data name="ToSpendMeta" xml:space="preserve">
+    <value>zdobyte, jeszcze niewydane</value>
+  </data>
+  <data name="OwedMeta" xml:space="preserve">
+    <value>spłać punktami</value>
+  </data>
+  <data name="AddEntry" xml:space="preserve">
+    <value>Dodaj wpis</value>
+  </data>
+  <data name="PointsActions" xml:space="preserve">
+    <value>Akcje punktów</value>
+  </data>
+  <data name="PointsTitle" xml:space="preserve">
+    <value>Punkty</value>
+  </data>
+  <data name="TodaySubline" xml:space="preserve">
+    <value>Dziś {0} · zeruje się o północy</value>
+  </data>
+  <data name="ScoreAfterFirstDay" xml:space="preserve">
+    <value>Wynik dzienny pojawi się po zamknięciu pierwszego dnia.</value>
+  </data>
+  <data name="NoScoreInRange" xml:space="preserve">
+    <value>Brak wyniku dziennego w tym zakresie.</value>
+  </data>
+  <data name="TasksEarnPoints" xml:space="preserve">
+    <value>Zadania, które dają punkty</value>
+  </data>
+  <data name="NotYetToday" xml:space="preserve">
+    <value>jeszcze nie dziś</value>
+  </data>
+  <data name="NotToday" xml:space="preserve">
+    <value>nie dziś</value>
+  </data>
+  <data name="TodayLabel" xml:space="preserve">
+    <value>Dziś</value>
+  </data>
+  <data name="OpenUntilMidnight" xml:space="preserve">
+    <value>otwarty do północy</value>
+  </data>
+  <data name="ShowOlder" xml:space="preserve">
+    <value>Pokaż starsze</value>
+  </data>
+  <data name="HideOlder" xml:space="preserve">
+    <value>Ukryj starsze</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>ostatnie {0} dni</value>
+  </data>
+  <data name="UnlinkShort" xml:space="preserve">
+    <value>Odepnij</value>
   </data>
 </root>

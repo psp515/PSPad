@@ -18,8 +18,6 @@
                    Color="Color.Primary" Label="@T["ShowDeleted"]" />
     </div>
 
-    <MudText Typo="Typo.caption" Class="d-block mb-1 pspad-muted pspad-entries-caption">@T.Plural(_filtered.Count, "OperationsCount")</MudText>
-
     @foreach (var day in _days)
     {
         <section @key="day.Day" class="pspad-entry-day pspad-operation-day" aria-label="@MoneyText.Day(day.Day)">

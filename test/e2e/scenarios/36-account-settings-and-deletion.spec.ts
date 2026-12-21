@@ -16,7 +16,7 @@ test('the account shows in Settings and deleting it leaves nothing behind', asyn
   await goToSettings(page);
 
   await test.step('Settings shows the account, its time zone and a link to change the password', async () => {
-    const card = page.getByRole('region', { name: 'Account', exact: true });
+    const card = page.getByRole('group', { name: 'Account', exact: true });
     await expect(card).toContainText(account.displayName);
     await expect(card).toContainText(account.email);
     await expect(page.getByLabel('Time zone')).toHaveValue('Etc/UTC');

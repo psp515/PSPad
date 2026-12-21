@@ -1,0 +1,222 @@
+.pspad-habits-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.pspad-habits-main,
+.pspad-habits-side {
+    display: contents;
+}
+
+.pspad-points-tile { order: 1; }
+.pspad-habits-list { order: 2; }
+.pspad-habits-tasks { order: 3; }
+.pspad-score-tile { order: 4; }
+.pspad-habits-history { order: 5; }
+
+@media (min-width: 1280px) {
+    .pspad-habits-page {
+        grid-template-columns: minmax(0, 1fr) 320px;
+        gap: 24px;
+    }
+
+    .pspad-habits-main,
+    .pspad-habits-side {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .pspad-habits-main { gap: 18px; }
+    .pspad-habits-side { gap: 16px; }
+}
+
+.pspad-habits-page .pspad-section-heading.mud-typography {
+    margin-top: 0;
+}
+
+.pspad-habit-row .pspad-habit-tick.mud-icon-button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: 50%;
+}
+
+.pspad-habit-row .pspad-habit-tick.mud-button-outlined {
+    border: 1px solid var(--pspad-line-strong);
+    background-color: var(--pspad-raised);
+    color: var(--mud-palette-primary);
+}
+
+.pspad-habit-row .pspad-habit-tick.mud-button-outlined:hover {
+    background-color: var(--pspad-tint);
+}
+
+.pspad-habit-open {
+    align-items: flex-start;
+    appearance: none;
+    border: 0;
+    background: none;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    color: inherit;
+    text-align: left;
+}
+
+.pspad-habit-open:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.pspad-habit-name {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    min-width: 0;
+    font-size: 14px;
+}
+
+.pspad-linked-task-row .pspad-row-name,
+.pspad-history-day .pspad-row-name {
+    font-size: 14px;
+}
+
+.pspad-habit-points,
+.pspad-history-result {
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+}
+
+.pspad-habit-points-up { color: var(--mud-palette-success); }
+.pspad-habit-points-down { color: var(--mud-palette-error); }
+
+.pspad-habit-pin {
+    flex-shrink: 0;
+}
+
+.pspad-history-day .pspad-row-body {
+    cursor: default;
+}
+
+.pspad-history-entry .pspad-history-entry-name {
+    cursor: default;
+    font-size: 13px;
+    padding-left: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.pspad-history-entry-slot {
+    width: 28px;
+    flex-shrink: 0;
+}
+
+.pspad-history-older.mud-button-root {
+    margin-top: 4px;
+}
+
+.pspad-points-figures {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+}
+
+.pspad-points-figures > .pspad-figure + .pspad-figure {
+    border-left: 1px solid var(--pspad-line);
+    padding-left: 14px;
+}
+
+.pspad-score-ranges {
+    display: inline-flex;
+    gap: 6px;
+}
+
+.pspad-score-chart {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: 200px auto;
+    column-gap: 8px;
+    row-gap: 4px;
+}
+
+.pspad-score-y {
+    position: relative;
+    min-width: 24px;
+}
+
+.pspad-score-tick,
+.pspad-score-x {
+    font-size: 11px;
+    color: var(--mud-palette-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.pspad-score-tick {
+    position: absolute;
+    right: 0;
+    transform: translateY(-50%);
+    line-height: 1;
+}
+
+.pspad-score-plot {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.pspad-score-x {
+    grid-column: 2;
+    display: flex;
+    justify-content: space-between;
+}
+
+.pspad-score-zero {
+    stroke: var(--pspad-line-strong);
+    stroke-width: 1;
+}
+
+.pspad-score-up { fill: var(--pspad-chart-positive); }
+.pspad-score-down { fill: var(--pspad-chart-negative); }
+
+.pspad-score-today {
+    fill-opacity: .25;
+    stroke-dasharray: 3 2;
+    stroke-width: 1;
+}
+
+.pspad-score-today.pspad-score-up { stroke: var(--pspad-chart-positive); }
+.pspad-score-today.pspad-score-down { stroke: var(--pspad-chart-negative); }
+
+@media (max-width: 599.98px) {
+    .pspad-score-chart {
+        grid-template-rows: 160px auto;
+    }
+}
+
+.pspad-score-tile .pspad-panel-tile-title.mud-typography {
+    flex-shrink: 0;
+}
+
+.pspad-score-tile .pspad-panel-tile-trail {
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 4px;
+    margin: -4px;
+    margin-left: auto;
+}
+
+.pspad-score-tile .pspad-score-ranges {
+    gap: 4px;
+}
+
+.pspad-score-tile .pspad-filter-chip {
+    padding: 0 8px;
+    font-size: 12px;
+}

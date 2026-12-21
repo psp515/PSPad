@@ -48,9 +48,48 @@ export async function stubQuotes(page: Page): Promise<string[]> {
   return asked;
 }
 
+export const portfolioTitle = 'Portfolio';
+
 export async function openInvestments(page: Page, path = '/investments') {
   await openInApp(page, path);
-  await expect(page.getByRole('heading', { name: 'Investments', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: portfolioTitle, exact: true, level: 1 })).toBeVisible();
+}
+
+export function accountChips(page: Page) {
+  return page.getByRole('navigation', { name: 'Accounts' });
+}
+
+export async function openAccount(page: Page, name: string | RegExp) {
+  await openInvestments(page);
+  await accountChips(page).getByRole('link', { name, exact: true }).click();
+  await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();
+}
+
+export async function landedOnAccount(page: Page, name: string) {
+  await expect(page).toHaveURL(/\/investments\/[0-9a-f-]{36}$/);
+  await expect(page.getByRole('heading', { name, exact: true, level: 1 })).toBeVisible();
+}
+
+export function breakdown(page: Page) {
+  return page.getByRole('region', { name: 'Breakdown' });
+}
+
+export async function showAllFigures(page: Page) {
+  const toggle = breakdown(page).getByRole('button', { name: /^Show (all|fewer) figures$/ });
+  if (await toggle.getAttribute('aria-expanded') !== 'true') {
+    await toggle.click();
+  }
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+}
+
+export function breakdownFigure(page: Page, label: string) {
+  return breakdown(page).getByText(label, { exact: true }).locator('..');
+}
+
+export async function openXtbImport(page: Page) {
+  await openInvestments(page);
+  await page.getByRole('link', { name: 'Import from XTB', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Import from XTB', exact: true })).toBeVisible();
 }
 
 export const tradesAccount = '20000001';

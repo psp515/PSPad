@@ -11,6 +11,9 @@ public sealed class MoneyPreferences : Aggregate
     [JsonInclude]
     public string DefaultCurrency { get; private set; } = Currencies.Pln;
 
+    [JsonInclude]
+    public Guid? HomeBudgetId { get; private set; }
+
     public static Guid IdFor(Guid userId)
     {
         var bytes = userId.ToByteArray();
@@ -27,15 +30,19 @@ public sealed class MoneyPreferences : Aggregate
         switch (command)
         {
             case SetDefaultCurrency set:
-                if (preferences is not null && preferences.UserId != set.UserId)
-                {
-                    throw new DomainRejectedException("Those preferences belong to somebody else.");
-                }
+                RequireOwner(preferences, set.UserId);
 
                 var currency = Currencies.Require(set.Currency);
                 return preferences?.DefaultCurrency == currency
                     ? []
                     : [new DefaultCurrencySet(IdFor(set.UserId), set.UserId, at, currency)];
+
+            case SetHomeBudget home:
+                RequireOwner(preferences, home.UserId);
+
+                return preferences?.HomeBudgetId == home.BudgetId
+                    ? []
+                    : [new HomeBudgetSet(IdFor(home.UserId), home.UserId, at, home.BudgetId)];
 
             default:
                 throw new DomainRejectedException($"Money preferences cannot handle {command.GetType().Name}.");
@@ -44,11 +51,26 @@ public sealed class MoneyPreferences : Aggregate
 
     protected override void When(DomainEvent @event)
     {
-        if (@event is DefaultCurrencySet set)
+        switch (@event)
         {
-            Id = set.AggregateId;
-            UserId = set.UserId;
-            DefaultCurrency = set.Currency;
+            case DefaultCurrencySet set:
+                Id = set.AggregateId;
+                UserId = set.UserId;
+                DefaultCurrency = set.Currency;
+                break;
+            case HomeBudgetSet home:
+                Id = home.AggregateId;
+                UserId = home.UserId;
+                HomeBudgetId = home.BudgetId;
+                break;
+        }
+    }
+
+    static void RequireOwner(MoneyPreferences? preferences, Guid userId)
+    {
+        if (preferences is not null && preferences.UserId != userId)
+        {
+            throw new DomainRejectedException("Those preferences belong to somebody else.");
         }
     }
 }

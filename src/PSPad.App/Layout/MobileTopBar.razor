@@ -15,7 +15,7 @@
         <PageIcon Icon="@icon" />
     }
     <div class="pspad-top-title">
-        <MudText Typo="Typo.h6" Class="pspad-top-heading pspad-ellipsis"
+        <MudText Typo="Typo.h6" HtmlTag="h1" Class="pspad-top-heading pspad-ellipsis"
                  aria-describedby="@(Header.Subtitle is { Length: > 0 } ? _subtitleId : null)">@Header.Title</MudText>
         @if (Header.Subtitle is { Length: > 0 } subtitle)
         {
@@ -23,11 +23,12 @@
         }
     </div>
     <MudSpacer />
+    @Header.Actions
     <ConnectionStatus />
     <SyncButton WithStamp="true" />
-    @Header.Actions
+    @Header.Overflow
     <MudIconButton Class="pspad-avatar-button" OnClick="@OnAvatar" aria-label="@S["Account"].Value">
-        <MudAvatar Style="@($"width:36px;height:36px;background:{AvatarColor.For(UserId)};color:#FFFFFF")">
+        <MudAvatar Class="pspad-avatar" Style="@($"width:36px;height:36px;background:{AvatarColor.For(UserId)}")">
             @AvatarColor.InitialOf(DisplayName.Length > 0 ? DisplayName : Email)
         </MudAvatar>
     </MudIconButton>

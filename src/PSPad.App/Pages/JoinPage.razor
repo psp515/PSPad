@@ -19,7 +19,7 @@
     <MudStack Class="pa-4 mx-auto" Style="max-width: 420px" Spacing="2" AlignItems="AlignItems.Center">
         <EmptyState Icon="@Icons.Material.Outlined.TimerOff" Message="@T["InviteExpired"]"
                     CreateText="@T["GoToMyDay"]" OnCreate="@GoHome" />
-        <MudText Typo="Typo.body2" Color="Color.Secondary" Align="Align.Center">
+        <MudText Typo="Typo.body2" Class="pspad-muted" Align="Align.Center">
             @T["InviteWorksThirtyMinutes"]
         </MudText>
     </MudStack>
@@ -38,7 +38,7 @@ else if (_state != JoinState.Joining)
                     <MudIcon Icon="@Icons.Material.Outlined.Lock" />
                 </MudAvatar>
                 <MudText Typo="Typo.h6">@T["EnterInviteCode"]</MudText>
-                <MudText Typo="Typo.body2" Color="Color.Secondary" Align="Align.Center">
+                <MudText Typo="Typo.body2" Class="pspad-muted" Align="Align.Center">
                     @T[IsBudget ? "CodeAskForBudget" : "CodeAskForList"]
                 </MudText>
                 @if (_state == JoinState.Invalid)
@@ -62,7 +62,7 @@ else if (_state != JoinState.Joining)
                            Disabled="@(!CanSubmit)" OnClick="@SubmitAsync">@T[IsBudget ? "JoinBudget" : "JoinList"]</MudButton>
             </MudStack>
         </MudPaper>
-        <MudText Typo="Typo.caption" Color="Color.Secondary" Align="Align.Center">
+        <MudText Typo="Typo.caption" Class="pspad-muted" Align="Align.Center">
             @T["QrCodeFilled"]
         </MudText>
     </MudStack>

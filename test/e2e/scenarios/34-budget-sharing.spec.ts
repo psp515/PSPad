@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures/accounts';
 import { anotherDevice, apiFor, bearerToken } from '../helpers/api';
-import { createBudgetOn, openBudgetSettings } from '../helpers/budgets';
+import { createBudgetOn, membersMenuItem, openBudgetMembers, openBudgetSettings } from '../helpers/budgets';
 import { goTo } from '../helpers/nav';
 import { closePanel, confirm, panel } from '../helpers/panels';
 import { createInvite, joinButton, tryJoin, wrongCode } from '../helpers/sharing';
@@ -15,7 +15,6 @@ test('a budget is shared, read by its member, removed, left, rejoined and stoppe
   const ownerName = account.displayName;
   const memberName = otherAccount.displayName;
   const card = (on: typeof page, name: string) => on.getByRole('group', { name, exact: true });
-  const membersButton = (on: typeof page) => on.getByRole('button', { name: /^Members, \d+ (person|people)$/ });
 
   await signIn(page, account);
   const owner = await anotherDevice(page);
@@ -25,8 +24,9 @@ test('a budget is shared, read by its member, removed, left, rejoined and stoppe
   await expect(page.getByRole('heading', { name: household, exact: true })).toBeVisible();
 
   let invite = { link: '', code: '', token: '' };
-  await test.step('an unshared budget has no members button, and its settings offer sharing from Only you', async () => {
-    await expect(membersButton(page)).toHaveCount(0);
+  await test.step('an unshared budget lists Members without a head count, and its settings offer sharing from Only you', async () => {
+    await expect(await membersMenuItem(page)).toHaveAccessibleName('Members');
+    await page.keyboard.press('Escape');
     await openBudgetSettings(page);
     const sharing = page.getByRole('button', { name: /^Members\s+Only you$/ });
     await expect(sharing).toBeVisible();
@@ -76,7 +76,7 @@ test('a budget is shared, read by its member, removed, left, rejoined and stoppe
     await codeField.press('Enter');
     await expect(member.getByText('Joining needs a connection.')).toBeVisible();
     await memberContext.unroute('**/api/budgets/join');
-    await member.getByLabel('Retry', { exact: true }).click();
+    await member.getByRole('region', { name: 'Joining needs a connection.' }).getByRole('button', { name: 'Retry', exact: true }).click();
     await expect(member).toHaveURL(new RegExp(`/budgets/${budgetId}`));
     await expect(member.getByRole('heading', { name: household, exact: true })).toBeVisible();
   });
@@ -98,8 +98,9 @@ test('a budget is shared, read by its member, removed, left, rejoined and stoppe
   });
 
   await test.step('the member opens the members panel from the head count and sees the owner and no invite', async () => {
-    await membersButton(member).click();
-    await expect(membersButton(member)).toHaveAccessibleName('Members, 2 people');
+    const item = await membersMenuItem(member);
+    await expect(item).toHaveAccessibleName('Members, 2 people');
+    await item.click();
     await expect(panel(member).getByText('Shared by', { exact: true })).toBeVisible();
     await expect(panel(member).getByText(ownerName, { exact: true }).first()).toBeVisible();
     await expect(panel(member).getByText(`Only ${ownerName} can invite people.`)).toBeVisible();
@@ -120,8 +121,9 @@ test('a budget is shared, read by its member, removed, left, rejoined and stoppe
 
   await test.step("the owner's budget shows a head count that opens its members, and its card says it is shared", async () => {
     await syncNow(page);
-    await expect(membersButton(page)).toHaveAccessibleName('Members, 2 people');
-    await membersButton(page).click();
+    const item = await membersMenuItem(page);
+    await expect(item).toHaveAccessibleName('Members, 2 people');
+    await item.click();
     await expect(page).toHaveURL(new RegExp(`\\?members=${budgetId}$`));
     await expect(panel(page).getByRole('button', { name: `Remove ${memberName}` })).toBeVisible();
     await closePanel(page);
@@ -131,7 +133,7 @@ test('a budget is shared, read by its member, removed, left, rejoined and stoppe
   });
 
   await test.step('offline the owner cannot change who is in', async () => {
-    await membersButton(page).click();
+    await openBudgetMembers(page);
     await goOffline(page);
     await expect(panel(page).getByText('Sharing changes need a connection.')).toBeVisible();
     await expect(panel(page).getByRole('button', { name: `Remove ${memberName}` })).toBeDisabled();
@@ -161,7 +163,7 @@ test('a budget is shared, read by its member, removed, left, rejoined and stoppe
 
   await closePanel(page);
   await syncNow(page);
-  await membersButton(page).click();
+  await openBudgetMembers(page);
 
   await test.step('an open members panel follows an archive on another device: it cannot invite, and its member reads who archived it with no way to restore', async () => {
     await expect(panel(page).getByRole('button', { name: `Remove ${memberName}` })).toBeVisible();
@@ -186,11 +188,11 @@ test('a budget is shared, read by its member, removed, left, rejoined and stoppe
 
   await owner.send('RestoreBudget', { budgetId });
   await expect(page.getByText('This budget is archived. It is read-only.')).toBeHidden(pushedWithin);
-  await membersButton(page).click();
+  await openBudgetMembers(page);
   const again = await createInvite(page, 'Create link · 30 min');
 
   await test.step('leaving takes the member back to Budgets without the budget, and a code in the link joins at once', async () => {
-    await membersButton(member).click();
+    await openBudgetMembers(member);
     await panel(member).getByRole('button', { name: 'Leave budget' }).click();
     await confirm(member, 'Leave');
     await expect(member).toHaveURL(/\/budgets$/);
@@ -221,7 +223,8 @@ test('a budget is shared, read by its member, removed, left, rejoined and stoppe
     await expect(panel(page).getByText('Only you use this budget')).toBeVisible();
     await expect(panel(page).getByRole('button', { name: `Remove ${memberName}` })).toHaveCount(0);
     await closePanel(page);
-    await expect(membersButton(page)).toHaveCount(0);
+    await expect(await membersMenuItem(page)).toHaveAccessibleName('Members');
+    await page.keyboard.press('Escape');
 
     await goTo(member, 'My Day');
     await syncNow(member);

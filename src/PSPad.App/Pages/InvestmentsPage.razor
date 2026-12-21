@@ -12,6 +12,7 @@
 @using PSPad.Module.Investments.Accounts
 @using PSPad.Module.Investments.Instruments
 @using PSPad.Module.Investments.Operations
+@using PSPad.Module.Investments.Reading
 @using Position = PSPad.Module.Investments.Reading.Position
 @inject InvestmentQuery Query
 @inject IInvestmentQuotes Quotes
@@ -24,8 +25,21 @@
 @inject IStringLocalizer<InvestmentsStrings> T
 @implements IDisposable
 
-<div class="pspad-budget-page pspad-investments-page">
-    <PageHeading Title="@T["InvestmentsTitle"]" Icon="@Icons.Material.Outlined.ShowChart" />
+<div class="pspad-portfolio-page">
+    <PageHeading Title="@Title" Subtitle="@Subtitle" Icon="@Icons.Material.Outlined.ShowChart" BackHref="@BackHref">
+        <Actions>
+            @if (_overview is { Accounts.Count: > 0 })
+            {
+                <MudButton Class="d-none d-md-inline-flex pspad-investments-import" Variant="Variant.Outlined" Color="Color.Primary"
+                           Href="@InvestmentLinks.ForImport(SelectedAccount?.Id)" StartIcon="@Icons.Material.Outlined.FileUpload">@T["ImportFromXtb"]</MudButton>
+                @if (TabIndex == OperationsIndex && _overview.Open.Count > 0)
+                {
+                    <MudButton Class="d-none d-md-inline-flex pspad-investments-add-operation" Variant="Variant.Filled" Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.Add" OnClick="@NewOperation">@T["AddOperation"]</MudButton>
+                }
+            }
+        </Actions>
+    </PageHeading>
 
     @if (_overview is null)
     {
@@ -33,81 +47,75 @@
     }
     else if (_overview.Accounts.Count == 0)
     {
-        <EmptyState Icon="@Icons.Material.Outlined.ShowChart" Message="@T["NoAccountsYet"]" CreateText="@T["AddAccount"]" OnCreate="@NewAccount" />
-        <div class="d-flex justify-center mt-3">
-            <MudButton Class="pspad-investments-import" Variant="Variant.Text" Color="Color.Primary" Href="@InvestmentLinks.ForImport(null)"
-                       StartIcon="@Icons.Material.Outlined.UploadFile">@T["ImportFromXtb"]</MudButton>
-        </div>
+        <EmptyState Icon="@Icons.Material.Outlined.ShowChart" Title="@T["NoAccountsTitle"]" Message="@T["NoAccountsSentence"]"
+                    CreateText="@T["ImportFromXtb"]" CreateIcon="@Icons.Material.Outlined.FileUpload" CreateHref="@InvestmentLinks.ForImport(null)"
+                    SecondaryText="@T["AddAccount"]" SecondaryIcon="@Icons.Material.Filled.Add" OnSecondary="@NewAccount"
+                    Class="pspad-portfolio-empty">
+            <div class="pspad-portfolio-previews" role="list" aria-label="@T["WhatYouWillSee"].Value">
+                @Preview(Icons.Material.Outlined.ShowChart, T["PreviewPositions"], T["PreviewPositionsHint"])
+                @Preview(Icons.Material.Outlined.FormatListBulleted, T["PreviewOperations"], T["PreviewOperationsHint"])
+                @Preview(Icons.Material.Outlined.AccountBalanceWallet, T["PreviewBudget"], T["PreviewBudgetHint"])
+            </div>
+        </EmptyState>
+    }
+    else if (AccountId is not null && SelectedAccount is null)
+    {
+        <MudAlert Severity="Severity.Warning">@T["AccountMissing"]</MudAlert>
     }
     else
     {
-        <div class="d-flex align-center gap-2 mb-4 pspad-budget-nav">
-            <MudToggleGroup T="int" Class="flex-grow-1 pspad-budget-views pspad-investment-views" Color="Color.Primary" Size="Size.Small"
-                            SelectionMode="SelectionMode.SingleSelection" CheckMark="true" Value="@TabIndex" ValueChanged="@SelectTab">
-                <MudToggleItem Value="@PositionsIndex" Text="@T["TabPositions"]" UnselectedIcon="@Icons.Material.Outlined.ShowChart" SelectedIcon="@Icons.Material.Filled.ShowChart" />
-                <MudToggleItem Value="@OperationsIndex" Text="@T["TabOperations"]" UnselectedIcon="@Icons.Material.Outlined.List" SelectedIcon="@Icons.Material.Filled.List" />
-                <MudToggleItem Value="@AccountsIndex" Text="@T["TabAccounts"]" UnselectedIcon="@Icons.Material.Outlined.AccountBalance" SelectedIcon="@Icons.Material.Filled.AccountBalance" />
-            </MudToggleGroup>
-            <div class="d-none d-md-flex gap-2 pspad-budget-quick">
-                <MudButton Class="pspad-investments-import" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
-                           Href="@InvestmentLinks.ForImport(SelectedAccount?.Id)" StartIcon="@Icons.Material.Outlined.UploadFile">@T["ImportFromXtb"]</MudButton>
-                @if (TabIndex != AccountsIndex && _overview.Open.Count > 0)
+        <FigureStrip Label="@T["Summary"]" Class="pspad-portfolio-summary">
+            <Figure Class="pspad-investment-value" Label="@T["Value"]" Value="@InvestmentText.Money(Value, Currency)" Meta="@ValueMeta" />
+            <Figure Class="pspad-investment-profit" Label="@T["TotalProfit"]" Value="@InvestmentText.Signed(Profit, Currency)" Meta="@ProfitMeta"
+                    Tone="@ToneOf(Profit)" />
+            <Figure Class="pspad-investment-deposits" Label="@T["NetDeposits"]" Value="@InvestmentText.Money(NetDeposits, Currency)"
+                    Meta="@Secondary?.Money(Secondary.Pln.NetDepositsPln)" />
+            @if (SelectedFigures is { } figures)
+            {
+                <Figure Class="pspad-investment-cash" Label="@T["Cash"]" Value="@InvestmentText.Money(figures.Cash, Currency)"
+                        Meta="@Secondary?.Money(Secondary.Pln.CashPln)" />
+            }
+        </FigureStrip>
+
+        <ViewTabs Items="@Views" Selected="@InvestmentTabs.NameOf(TabIndex)" Label="@T["PortfolioViews"]" Class="pspad-portfolio-views">
+            <Trail>
+                @if (AccountId is null && TabIndex != AccountsIndex)
                 {
-                    <MudButton Class="pspad-investments-add-operation" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
-                               StartIcon="@Icons.Material.Filled.Add" OnClick="@NewOperation">@T["AddOperation"]</MudButton>
+                    <InvestmentChips Overview="@_overview" Selected="@AccountId" Tab="@TabIndex" />
                 }
-            </div>
-        </div>
+            </Trail>
+        </ViewTabs>
 
-        @if (TabIndex != AccountsIndex)
+        @if (SelectedAccount?.IsArchived == true)
         {
-            <InvestmentChips Overview="@_overview" Selected="@AccountId" Tab="@TabIndex" />
+            <MudAlert Severity="Severity.Info" Class="mb-4 pspad-archived-banner">@T["AccountArchived"]</MudAlert>
         }
 
-        @if (AccountId is not null && SelectedAccount is null)
+        @switch (TabIndex)
         {
-            <MudAlert Severity="Severity.Warning">@T["AccountMissing"]</MudAlert>
-        }
-        else
-        {
-            @if (SelectedAccount?.IsArchived == true)
-            {
-                <MudAlert Severity="Severity.Info" Class="mb-4 pspad-archived-banner">@T["AccountArchived"]</MudAlert>
-            }
-
-            @switch (TabIndex)
-            {
-                case PositionsIndex:
-                    <PositionsTab Overview="@_overview" AccountId="@AccountId" IsStale="@Quotes.IsStale" Zone="@Zone"
-                                  OnFixSymbol="@FixSymbolAsync" OnShowOperations="@ShowOperations"
-                                  OnApplySplit="@ApplySplitAsync" OnDismissSplit="@DismissSplitAsync" OnRemoveSplit="@RemoveSplitAsync"
-                                  OnRecordSplit="@RecordSplitAsync" />
-                    break;
-                case OperationsIndex:
-                    <OperationsTab Overview="@_overview" AccountId="@AccountId" Kind="@_kind" KindChanged="@(kind => _kind = kind)"
-                                   Search="@_search" SearchChanged="@(text => _search = text ?? "")" Zone="@Zone" OnOpen="@OpenOperation" />
-                    break;
-                default:
-                    <AccountsTab Overview="@_overview" OnEdit="@OpenAccount" OnImport="@(account => Navigation.NavigateTo(InvestmentLinks.ForImport(account.Id)))"
-                                 OnArchive="@ArchiveAsync" OnRestore="@RestoreAsync" OnDelete="@DeleteAsync" />
-                    break;
-            }
+            case PositionsIndex:
+                <PositionsTab Overview="@_overview" AccountId="@AccountId" IsStale="@Quotes.IsStale" Zone="@Zone"
+                              OnFixSymbol="@FixSymbolAsync" OnShowOperations="@ShowOperations"
+                              OnApplySplit="@ApplySplitAsync" OnDismissSplit="@DismissSplitAsync" OnRemoveSplit="@RemoveSplitAsync"
+                              OnRecordSplit="@RecordSplitAsync" />
+                break;
+            case OperationsIndex:
+                <OperationsTab Overview="@_overview" AccountId="@AccountId" Kind="@_kind" KindChanged="@(kind => _kind = kind)"
+                               Search="@_search" SearchChanged="@(text => _search = text ?? "")" Zone="@Zone" OnOpen="@OpenOperation" />
+                break;
+            default:
+                <AccountsTab Overview="@_overview" OnAdd="@NewAccount" OnEdit="@OpenAccount"
+                             OnImport="@(account => Navigation.NavigateTo(InvestmentLinks.ForImport(account.Id)))"
+                             OnArchive="@ArchiveAsync" OnRestore="@RestoreAsync" OnDelete="@DeleteAsync" />
+                break;
         }
     }
 </div>
 
-@if (_overview is not null)
+@if (_overview is not null && TabIndex == OperationsIndex && _overview.Open.Count > 0)
 {
-    @if (TabIndex == AccountsIndex)
-    {
-        <MudFab Class="pspad-fab pspad-investments-add-account" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
-                OnClick="@NewAccount" aria-label="@T["AddAccount"].Value" />
-    }
-    else if (_overview.Open.Count > 0)
-    {
-        <MudFab Class="pspad-fab d-md-none pspad-investments-fab-operation" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
-                OnClick="@NewOperation" aria-label="@T["AddOperation"].Value" />
-    }
+    <MudFab Class="pspad-fab d-md-none pspad-investments-fab-operation" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
+            OnClick="@NewOperation" aria-label="@T["AddOperation"].Value" />
 }
 
 @code {
@@ -130,6 +138,85 @@
     int TabIndex => InvestmentTabs.IndexOf(Tab);
 
     InvestmentAccount? SelectedAccount => AccountId is { } id ? _overview?.Account(id) : null;
+
+    AccountFigures? SelectedFigures => AccountId is { } id ? _overview?.Figures.GetValueOrDefault(id) : null;
+
+    SecondaryFigures? Secondary => _overview?.SecondaryOf(AccountId);
+
+    string Title => SelectedAccount?.Name ?? T["PortfolioTitle"];
+
+    string? Subtitle => _overview switch
+    {
+        null => null,
+        { Accounts.Count: 0 } => T["PortfolioSubtitle"],
+        _ when SelectedAccount is { } account => $"{account.Currency} · {T[$"Broker{account.Broker}"]}",
+        _ when AccountId is not null => null,
+        _ => T.Plural(_overview.Open.Count, "AccountsCount")
+    };
+
+    string? BackHref => AccountId is null ? null : InvestmentLinks.For(null, TabIndex);
+
+    string Currency => SelectedAccount?.Currency ?? "PLN";
+
+    decimal Value => SelectedFigures?.Value ?? (AccountId is null ? _overview?.Portfolio.ValuePln ?? 0m : 0m);
+
+    decimal Profit => SelectedFigures?.TotalProfit ?? (AccountId is null ? _overview?.Portfolio.TotalProfitPln ?? 0m : 0m);
+
+    decimal NetDeposits => SelectedFigures?.NetDeposits ?? (AccountId is null ? _overview?.Portfolio.NetDepositsPln ?? 0m : 0m);
+
+    decimal? Share => AccountId is { } id ? _overview?.ProfitShare(id) : _overview?.PortfolioProfitShare;
+
+    string? ValueMeta => AccountId is not null
+        ? Secondary?.Money(Secondary.Pln.ValuePln)
+        : _overview?.Portfolio.MissingRates == true ? T["MissingRates"] : T["ValueMetaAll"];
+
+    string? ProfitMeta
+    {
+        get
+        {
+            string?[] parts = [Secondary?.Signed(Secondary.Pln.TotalProfitPln), Share is { } share ? T["ProfitShareMeta", InvestmentText.Percent(share)].Value : null];
+            var shown = parts.OfType<string>().ToList();
+            return shown.Count == 0 ? null : string.Join(" · ", shown);
+        }
+    }
+
+    IReadOnlyList<ViewTab> Views =>
+    [
+        new(InvestmentTabs.NameOf(PositionsIndex), T["TabPositions"], Href: InvestmentLinks.For(AccountId, PositionsIndex)),
+        new(InvestmentTabs.NameOf(OperationsIndex), T["TabOperations"], OperationCount, InvestmentLinks.For(AccountId, OperationsIndex)),
+        new(InvestmentTabs.NameOf(AccountsIndex), T["TabAccounts"], _overview?.Open.Count, InvestmentLinks.For(AccountId, AccountsIndex))
+    ];
+
+    int OperationCount
+    {
+        get
+        {
+            if (_overview is null)
+            {
+                return 0;
+            }
+
+            var ids = (AccountId is { } id ? _overview.Accounts.Where(account => account.Id == id) : _overview.Open)
+                .Select(account => account.Id).ToHashSet();
+            return _overview.Operations.Count(operation => ids.Contains(operation.AccountId) && !operation.Deleted);
+        }
+    }
+
+    static FigureTone ToneOf(decimal amount) => amount switch
+    {
+        > 0 => FigureTone.Positive,
+        < 0 => FigureTone.Negative,
+        _ => FigureTone.Default
+    };
+
+    static RenderFragment Preview(string icon, string title, string hint) =>
+        @<div class="pspad-portfolio-preview" role="listitem">
+            <span class="pspad-portfolio-preview-icon" aria-hidden="true"><MudIcon Icon="@icon" Size="Size.Small" Color="Color.Primary" /></span>
+            <span class="pspad-portfolio-preview-text">
+                <span class="pspad-portfolio-preview-title">@title</span>
+                <span class="pspad-portfolio-preview-hint">@hint</span>
+            </span>
+        </div>;
 
     TimeZoneInfo Zone => LocalToday.Zone(State.TimeZone);
 

@@ -10,10 +10,16 @@ public sealed record ValueChartData(IReadOnlyList<(string Key, double[] Data)> S
 {
     const string Minus = "−";
 
+    public bool HasValues => Series.Any(line => line.Data.Any(value => value != 0d));
+
     public static ValueChartData For(IReadOnlyList<ValuePoint> points, ValueChartMode mode)
     {
         IReadOnlyList<(string Key, double[] Data)> series = mode == ValueChartMode.Profit
-            ? [("Profit", [.. points.Select(point => (double)(point.Value - point.NetDeposits))])]
+            ?
+            [
+                ("Profit", [.. points.Select(point => Math.Max(0d, (double)(point.Value - point.NetDeposits)))]),
+                ("Loss", [.. points.Select(point => Math.Min(0d, (double)(point.Value - point.NetDeposits)))])
+            ]
             :
             [
                 ("Value", [.. points.Select(point => (double)point.Value)]),

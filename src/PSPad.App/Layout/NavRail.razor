@@ -1,0 +1,87 @@
+@using PSPad.App.State
+@using PSPad.App.State.Investments
+@inject NavigationManager Navigation
+@inject SidebarCounts Counts
+@inject IStringLocalizer<ShellStrings> T
+@inject IStringLocalizer<SharedStrings> S
+@inject IStringLocalizer<PointsStrings> HabitText
+@implements IDisposable
+
+<nav class="pspad-rail" aria-label="@T["MainNavigation"].Value">
+    <MudTooltip Text="@Identity" Placement="Placement.Right">
+        <MudIconButton Class="pspad-avatar-button pspad-rail-avatar" OnClick="@OnAvatar" aria-label="@S["Account"].Value">
+            <MudAvatar Class="pspad-avatar" Style="@($"background:{AvatarColor.For(UserId)}")" Size="Size.Medium">
+                @AvatarColor.InitialOf(Identity)
+            </MudAvatar>
+        </MudIconButton>
+    </MudTooltip>
+
+    @Link("/", "", Icons.Material.Outlined.WbSunny, S["MyDay"], 0)
+    @Link("/inbox", "inbox", Icons.Material.Outlined.Inbox, S["Inbox"], Counts.Inbox)
+    @Link("/goals", "goals", Icons.Material.Outlined.Flag, S["Goals"], 0)
+    @Link("/habits", "habits", Icons.Material.Outlined.EventRepeat, HabitText["Habits"], 0)
+    @Link("/statistics", "statistics", Icons.Material.Outlined.History, S["Statistics"], 0)
+
+    <MudDivider Class="pspad-rail-divider" />
+
+    @Link(BudgetLinks.Index, "budgets", Icons.Material.Outlined.AccountBalanceWallet, S["Budgets"], 0)
+    @Link(InvestmentLinks.Index, "investments", Icons.Material.Outlined.ShowChart, T["NavPortfolio"], 0)
+
+    <MudDivider Class="pspad-rail-divider" />
+
+    @Link("/areas", "areas", Icons.Material.Outlined.Folder, S["Areas"], 0)
+
+    <div class="flex-grow-1"></div>
+
+    @Link("/settings", "settings", Icons.Material.Outlined.Settings, S["Settings"], 0)
+</nav>
+
+@code {
+    [Parameter] public string Email { get; set; } = "";
+
+    [Parameter] public string DisplayName { get; set; } = "";
+
+    [Parameter] public Guid UserId { get; set; }
+
+    [Parameter] public EventCallback OnAvatar { get; set; }
+
+    string Identity => DisplayName.Length > 0 ? DisplayName : Email;
+
+    string CurrentSection
+    {
+        get
+        {
+            var section = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/').Split('/')[0];
+            return section == "lists" ? "areas" : section;
+        }
+    }
+
+    RenderFragment Link(string href, string section, string icon, string label, int badge)
+    {
+        var active = CurrentSection == section;
+        return @<MudTooltip Text="@label" Placement="Placement.Right">
+            <MudBadge Content="@badge" Visible="@(badge > 0)" Color="Color.Error" Overlap="true" Class="pspad-rail-badge">
+                <MudIconButton Href="@href" Icon="@icon"
+                               Class="@($"pspad-rail-link {(active ? "pspad-rail-active" : "")}")"
+                               aria-label="@(badge > 0 ? $"{label} {badge}" : label)"
+                               aria-current="@(active ? "page" : null)" />
+            </MudBadge>
+        </MudTooltip>;
+    }
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        Counts.Changed += OnCountsChanged;
+    }
+
+    void OnLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(StateHasChanged);
+
+    void OnCountsChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Counts.Changed -= OnCountsChanged;
+    }
+}

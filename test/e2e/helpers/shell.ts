@@ -14,7 +14,7 @@ export function bootSplash(page: Page) {
 }
 
 export function bottomNav(page: Page) {
-  return page.getByRole('navigation', { name: 'Main', exact: true });
+  return page.getByRole('navigation', { name: 'Main', exact: true }).filter({ visible: true });
 }
 
 export function topBar(page: Page) {
@@ -34,11 +34,11 @@ export async function openAccountDrawer(page: Page) {
   }).toPass({ timeout: 20_000 });
 }
 
-export async function collapseGroup(page: Page, group: 'areas' | 'budgets') {
+export async function collapseGroup(page: Page, group: 'areas') {
   await shellMenu(page).getByRole('button', { name: `Collapse ${group}`, exact: true }).click();
 }
 
-export async function expandGroup(page: Page, group: 'areas' | 'budgets') {
+export async function expandGroup(page: Page, group: 'areas') {
   await shellMenu(page).getByRole('button', { name: `Expand ${group}`, exact: true }).click();
 }
 

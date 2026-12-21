@@ -93,6 +93,11 @@
         }
         else
         {
+            @if (Fixed is not null)
+            {
+                <MudButton Color="Color.Error" OnClick="@UnlinkAsync" aria-label="@T["Unlink", Fixed.Name].Value">@T["UnlinkShort"]</MudButton>
+                <MudSpacer />
+            }
             <MudButton OnClick="@(() => Dialog.Cancel())">@Shared["Cancel"]</MudButton>
             <MudButton Color="Color.Primary" Variant="Variant.Filled" Disabled="@(!Valid)" OnClick="@SaveAsync">
                 @T["LinkWith", PointsText.Signed(_points)]
@@ -181,6 +186,19 @@
     {
         Dialog.Cancel();
         Navigation.NavigateTo("/areas");
+    }
+
+    async Task UnlinkAsync()
+    {
+        var result = await Sender.SendAsync(new UnlinkTaskPoints(Guid.NewGuid(), State.UserId, Fixed!.Id));
+
+        if (!result.Accepted)
+        {
+            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
+            return;
+        }
+
+        Dialog.Close(DialogResult.Ok(true));
     }
 
     async Task SaveAsync()

@@ -30,14 +30,23 @@ public class ValueChartDataTests
     }
 
     [Fact]
-    public void TheProfitViewDrawsValueLessNetDepositsOnItsOwnScale()
+    public void TheProfitViewSplitsValueLessNetDepositsIntoAProfitLineAboveZeroAndALossLineBelowOnItsOwnScale()
     {
         var data = ValueChartData.For(Points, ValueChartMode.Profit);
 
-        var profit = Assert.Single(data.Series);
-        Assert.Equal("Profit", profit.Key);
-        Assert.Equal([0d, -600d, 1_500d], profit.Data);
+        Assert.Equal(["Profit", "Loss"], data.Series.Select(series => series.Key));
+        Assert.Equal([0d, 0d, 1_500d], data.Series[0].Data);
+        Assert.Equal([0d, -600d, 0d], data.Series[1].Data);
         Assert.Equal(500, data.YStep);
+    }
+
+    [Fact]
+    public void ARangeWithOnlyZerosHasNothingToDraw()
+    {
+        IReadOnlyList<ValuePoint> zeros = [new(Day, 0m, 0m), new(Day.AddDays(1), 0m, 0m)];
+
+        Assert.False(ValueChartData.For(zeros, ValueChartMode.Value).HasValues);
+        Assert.True(ValueChartData.For(Points, ValueChartMode.Value).HasValues);
     }
 
     [Theory]

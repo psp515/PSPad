@@ -1,10 +1,16 @@
 @using PSPad.App.State
 @using PSPad.App.Statistics
 @using PSPad.Module.Money.Reading
+@using PSPad.App.Theme
 @inject IStringLocalizer<BudgetsStrings> T
+@inject ThemePreference Preference
+@implements IDisposable
 
-<MudChart Class="@Class" ChartType="ChartType.StackedBar" ChartSeries="@_series" ChartLabels="@Labels"
-          ChartOptions="@_options" Width="100%" Height="@Height" />
+<ChartLegend Class="pspad-budget-chart-legend" Items="@Legend" />
+<div class="@($"pspad-chart-plot {Class}".Trim())">
+    <MudChart ChartType="ChartType.StackedBar" ChartSeries="@_series" ChartLabels="@Labels"
+              ChartOptions="@Options" Width="100%" Height="100%" MatchBoundsToSize="true" />
+</div>
 <div class="pspad-sr-only">
     <table>
         <caption>@Caption</caption>
@@ -34,13 +40,11 @@
 
 @code {
     List<ChartSeries<double>> _series = [];
-    StackedBarChartOptions _options = new();
+    int _step = 1;
 
     [Parameter, EditorRequired] public IReadOnlyList<NetWorthMonth> Months { get; set; } = [];
 
     [Parameter, EditorRequired] public string[] Labels { get; set; } = [];
-
-    [Parameter] public string Height { get; set; } = "260px";
 
     [Parameter, EditorRequired] public string Caption { get; set; } = "";
 
@@ -54,11 +58,29 @@
             Series(T["HoldingSavings"], Months.Select(month => month.Savings ?? 0m)),
             Series(T["HoldingInvestment"], Months.Select(month => month.Investment ?? 0m))
         ];
-        _options = new StackedBarChartOptions
+        _step = ChartAxis.Step((double)Months.Select(month => month.Total ?? 0m).DefaultIfEmpty(0m).Max());
+    }
+
+    protected override void OnInitialized() => Preference.Changed += OnThemeChanged;
+
+    void OnThemeChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Preference.Changed -= OnThemeChanged;
+
+    ChartColors Colors => ChartTheme.ColorsOf(Preference.Theme, Preference.IsDark);
+
+    IReadOnlyList<ChartLegendItem> Legend =>
+        [.. _series.Zip(Colors.CategoriesFor(_series.Count), (series, color) => new ChartLegendItem(series.Name, color))];
+
+    StackedBarChartOptions Options
+    {
+        get
         {
-            YAxisTicks = ChartAxis.Step((double)Months.Select(month => month.Total ?? 0m).DefaultIfEmpty(0m).Max()),
-            MaxNumYAxisTicks = ChartAxis.MaxTicks
-        };
+            var options = Colors.CategoricalOptions<StackedBarChartOptions>(_series.Count);
+            options.YAxisTicks = _step;
+            options.MaxNumYAxisTicks = ChartAxis.MaxTicks;
+            return options;
+        }
     }
 
     static ChartSeries<double> Series(string name, IEnumerable<decimal> values) =>

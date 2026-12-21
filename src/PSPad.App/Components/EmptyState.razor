@@ -1,39 +1,103 @@
 @inject IStringLocalizer<SharedStrings> Shared
 
-<MudPaper Outlined="true" Class="@($"pspad-empty-state pa-4 d-flex flex-column align-center gap-2 {(Clickable ? "pspad-empty-state-clickable" : "")}")"
-          role="@(Clickable ? "button" : null)" tabindex="@(Clickable ? "0" : null)"
-          aria-label="@(Clickable ? CreateText ?? Shared["Create"].Value : null)"
-          @onclick="@CreateAsync" @onkeydown="@KeyAsync">
-    <div class="pspad-empty-icon d-flex align-center justify-center">
-        <MudIcon Icon="@Icon" Color="Color.Primary" />
+@if (Inline)
+{
+    <div class="@($"pspad-empty-inline {Class}".Trim())">
+        <MudText Typo="Typo.body2" Class="pspad-muted">@Message</MudText>
+        @if (CreateHref is not null)
+        {
+            <MudLink Href="@CreateHref" Typo="Typo.body2">@PrimaryText</MudLink>
+        }
+        else if (OnCreate.HasDelegate)
+        {
+            <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" OnClick="@CreateAsync">@PrimaryText</MudButton>
+        }
     </div>
-    <MudText Typo="Typo.body2" Align="Align.Center">@Message</MudText>
-</MudPaper>
+}
+else
+{
+    <section class="@($"pspad-empty-state {Class}".Trim())" aria-labelledby="@(Title is null ? null : _titleId)"
+             aria-label="@(Title is null ? Message : null)">
+        <span class="pspad-empty-icon" aria-hidden="true">
+            <MudIcon Icon="@Icon" Color="Color.Primary" />
+        </span>
+        @if (Title is not null)
+        {
+            <MudText Typo="Typo.h6" HtmlTag="h2" Class="pspad-empty-title" id="@_titleId">@Title</MudText>
+        }
+        <MudText Typo="Typo.body2" Class="pspad-empty-message">@Message</MudText>
+        @if (HasPrimary || HasSecondary)
+        {
+            <div class="pspad-empty-actions">
+                @if (HasPrimary)
+                {
+                    <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@CreateIcon" Href="@CreateHref"
+                               OnClick="@CreateAsync" Class="pspad-empty-primary">@PrimaryText</MudButton>
+                }
+                @if (HasSecondary)
+                {
+                    <MudButton Variant="Variant.Outlined" Color="Color.Primary" StartIcon="@SecondaryIcon" Href="@SecondaryHref"
+                               OnClick="@SecondaryAsync" Class="pspad-empty-secondary">@SecondaryText</MudButton>
+                }
+            </div>
+        }
+        @if (ChildContent is not null)
+        {
+            <div class="pspad-empty-body">@ChildContent</div>
+        }
+    </section>
+}
 
 @code {
+    readonly string _titleId = $"empty-title-{Guid.NewGuid():N}";
+
     [Parameter] public string Icon { get; set; } = Icons.Material.Outlined.Inbox;
+
+    [Parameter] public string? Title { get; set; }
 
     [Parameter, EditorRequired] public string Message { get; set; } = "";
 
     [Parameter] public string? CreateText { get; set; }
 
+    [Parameter] public string? CreateIcon { get; set; }
+
+    [Parameter] public string? CreateHref { get; set; }
+
     [Parameter] public EventCallback OnCreate { get; set; }
 
-    bool Clickable => OnCreate.HasDelegate;
+    [Parameter] public string? SecondaryText { get; set; }
+
+    [Parameter] public string? SecondaryIcon { get; set; }
+
+    [Parameter] public string? SecondaryHref { get; set; }
+
+    [Parameter] public EventCallback OnSecondary { get; set; }
+
+    [Parameter] public bool Inline { get; set; }
+
+    [Parameter] public string Class { get; set; } = "";
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    bool HasPrimary => OnCreate.HasDelegate || CreateHref is not null;
+
+    bool HasSecondary => SecondaryText is not null && (OnSecondary.HasDelegate || SecondaryHref is not null);
+
+    string PrimaryText => CreateText ?? Shared["Create"].Value;
 
     async Task CreateAsync()
     {
-        if (Clickable)
+        if (OnCreate.HasDelegate)
         {
             await OnCreate.InvokeAsync();
         }
     }
 
-    async Task KeyAsync(KeyboardEventArgs args)
+    async Task SecondaryAsync()
     {
-        if (args.Key is "Enter" or " ")
+        if (OnSecondary.HasDelegate)
         {
-            await CreateAsync();
+            await OnSecondary.InvokeAsync();
         }
     }
 }

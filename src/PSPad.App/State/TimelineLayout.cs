@@ -4,25 +4,10 @@ namespace PSPad.App.State;
 
 public sealed record TimelineLayout(IReadOnlyList<TimelineBlock> Blocks, IReadOnlyList<TimelineGroup> Groups)
 {
-    const int LaneAtLeast = 48;
-    const int CrossFrame = 54;
-    const int LaneGap = 4;
     const int HalfHour = 30;
     const int MaxLanes = 2;
 
     public static readonly TimelineLayout Empty = new([], []);
-
-    public int CrossLength
-    {
-        get
-        {
-            var stacked = Blocks.Select(block => block.Lanes * (LaneAtLeast + LaneGap))
-                .Concat(Groups.Select(group => group.Lanes * (Math.Max(LaneAtLeast, group.Needs) + LaneGap)))
-                .DefaultIfEmpty(0)
-                .Max();
-            return CrossFrame + stacked;
-        }
-    }
 
     public static TimelineLayout Of(IReadOnlyList<TodayEntry> entries)
     {

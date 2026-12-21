@@ -6,7 +6,7 @@ Issue #185. Proposal with screenshots: artifact "My Day fixes #185".
 
 1. The schedule axis runs from the first start to the last end, so it changes
    every day and an empty day has none.
-2. Three tasks at the same hour get three lanes of ~100px in the 380px column;
+2. Three tasks at the same hour get three lanes of ~100px in the schedule column;
    the name disappears.
 3. Lanes are laid out from real times while a block has a minimum height, so
    13:00–13:10 and 13:15 share a lane and their blocks draw over each other.
@@ -51,19 +51,17 @@ follow-up, mockup "My Day Schedule Fit"). The timeline never scrolls.
     is `max(required, min(space left on screen, natural))`, `required` being
     26px a unit plus the bands: a day busier than the screen makes the page
     scroll rather than stack lines over each other.
-  - Left to right (from 1600px), the band is `max(176px, cross)`, `cross`
-    being 54px of frame plus, for the most stacked block or group, its lanes
-    times (48px or its lines, whichever is more, plus 4px).
-- From 1600px My Day stacks the schedule above the tasks
-  (`grid-template-areas: "schedule" "lists"`) and the timeline runs left to
-  right, 176px tall, lanes stacked top to bottom, bands with vertical text.
+- The timeline runs top to bottom at every width (Amber redesign,
+  `specs/amber-redesign-design.md` §6): from 1280px it is the 320px middle
+  column of My Day; below 1280px it is the Schedule tab. The earlier
+  horizontal timeline above the tasks from 1600px no longer exists.
 - Each shown hour holds two half-hour buttons (`pspad-timeline-slot`,
   `data-time`, "Add a task at 09:30") when the page passes `OnAdd`. They span
   the whole row, gutter included, and blocks stop 28px short of the right
-  edge (from 1600px, 24px short of the bottom), so a free rail stays
+  edge, so a free rail stays
   clickable however many tasks share an hour. The rail shows one faint "+"
-  per hour and "+ 09:30" on hover. On a phone the Schedule tab hides the
-  page's add button: the schedule itself adds. My Day
+  per hour and "+ 09:30" on hover. My Day has no floating add button at
+  any width (the quick action Task adds); the schedule itself adds. My Day
   opens `?task=new&due={day}&time=HH:mm` (`TaskQuery.ForNewTask(…, time)`);
   the task panel starts the draft at that time for an hour. Blocks sit above
   the slots, so a click on a task still opens it.
@@ -110,10 +108,10 @@ the list gives quick ticking and starring. Absent when empty.
 
 ### Wide screens
 
-From 1600px the My Day row groups (`pspad-row-ledger`) flow into two columns
-with the meta line under the name, the same look as `pspad-row-group-cols`;
-the schedule column grows from 380px to 420px. Between 960 and 1600px the
-ledger stays.
+From 1280px My Day is three columns, `minmax(0,1fr) 320px 280px`: tasks,
+schedule, tiles (`specs/amber-redesign-design.md` §6). The row groups
+(`pspad-row-ledger`) stay one column at every width; the two-column ledger
+from 1600px and the 420px schedule column no longer exist.
 
 ### Completed
 

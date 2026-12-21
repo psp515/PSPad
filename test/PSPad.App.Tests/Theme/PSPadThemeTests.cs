@@ -28,6 +28,19 @@ public class PSPadThemeTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void APresetSwatchShowsTheShadeItsThemeUses(bool dark)
+    {
+        Assert.All(PSPadTheme.Presets, preset =>
+        {
+            var theme = PSPadTheme.For(preset);
+            var primary = dark ? theme.PaletteDark.Primary : theme.PaletteLight.Primary;
+            Assert.Equal(primary.ToString(MudColorOutputFormats.Hex), new MudColor(PSPadTheme.Swatch(preset, dark)).ToString(MudColorOutputFormats.Hex));
+        });
+    }
+
+    [Theory]
     [MemberData(nameof(EveryPalette))]
     public void LinesAreVisibleAgainstEveryGround(string accent, bool dark)
     {
@@ -94,9 +107,75 @@ public class PSPadThemeTests
         Assert.Equal(reference.Error.ToString(), palette.Error.ToString());
         Assert.Equal(reference.Warning.ToString(), palette.Warning.ToString());
         Assert.Equal(reference.Info.ToString(), palette.Info.ToString());
-        Assert.Equal(reference.TextPrimary.ToString(), palette.TextPrimary.ToString());
-        Assert.Equal(reference.TextSecondary.ToString(), palette.TextSecondary.ToString());
-        Assert.Equal(reference.Background.ToString(), palette.Background.ToString());
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryPalette))]
+    public void TheGroundAndTextCarryTheAccentHue(string accent, bool dark)
+    {
+        var theme = ThemeOf(accent);
+        var palette = dark ? theme.PaletteDark : theme.PaletteLight;
+        var hue = theme.PaletteLight.Primary;
+        if (hue.S == 0)
+        {
+            return;
+        }
+
+        Assert.InRange(HueDistance(palette.Background.H, hue.H), 0, 2);
+        Assert.InRange(HueDistance(palette.TextPrimary.H, hue.H), 0, 2);
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryPalette))]
+    public void TextReadsOnTheGround(string accent, bool dark)
+    {
+        var palette = PaletteOf(accent, dark);
+
+        Assert.True(Contrast(palette.TextPrimary, palette.Background) >= MinimumTextContrast);
+        Assert.True(Contrast(palette.TextSecondary, palette.Background) >= MinimumTextContrast);
+    }
+
+    [Theory]
+    [MemberData(nameof(EveryPalette))]
+    public void TheWarningStaysApartFromTheAccent(string accent, bool dark)
+    {
+        var palette = PaletteOf(accent, dark);
+
+        Assert.NotEqual(palette.Primary.ToString(), palette.Warning.ToString());
+    }
+
+    [Fact]
+    public void ButtonLabelsKeepTheirSentenceCase() =>
+        Assert.All(
+            PSPadTheme.Presets.Select(PSPadTheme.For).Append(PSPadTheme.ForCustom("#1565c0")),
+            theme => Assert.Equal("none", theme.Typography.Button.TextTransform));
+
+    [Fact]
+    public void AmberIsTheFirstPreset() => Assert.Equal(Accent.Amber, PSPadTheme.Presets[0]);
+
+    [Fact]
+    public void AmberCarriesItsShades()
+    {
+        var theme = PSPadTheme.For(Accent.Amber);
+
+        Assert.Equal("#8a5a00", Hex(theme.PaletteLight.Primary));
+        Assert.Equal("#6b4500", Hex(theme.PaletteLight.Secondary));
+        Assert.Equal("#f2b84b", Hex(theme.PaletteDark.Primary));
+        Assert.Equal("#f7cf7f", Hex(theme.PaletteDark.Secondary));
+        Assert.Equal("#241a06", Hex(theme.PaletteDark.PrimaryContrastText));
+        Assert.Equal("#241a06", Hex(theme.PaletteDark.SecondaryContrastText));
+    }
+
+    [Fact]
+    public void TheDarkGroundIsNoLongerNeutralGrey() =>
+        Assert.NotEqual("#121212", Hex(PSPadTheme.For(Accent.Amber).PaletteDark.Background));
+
+    static string Hex(MudColor color) => color.ToString(MudColorOutputFormats.Hex).ToLowerInvariant();
+
+    static double HueDistance(double a, double b)
+    {
+        var distance = Math.Abs(a - b) % 360;
+        return Math.Min(distance, 360 - distance);
     }
 
     [Fact]
@@ -146,7 +225,7 @@ public class PSPadThemeTests
     public void SelectedFillsReadOnTheRefreshTint(string accent, bool dark)
     {
         var palette = PaletteOf(accent, dark);
-        var tint = Mix(palette.Primary, RaisedOf(palette, dark), 0.12);
+        var tint = Mix(palette.Primary, RaisedOf(accent, dark), 0.12);
 
         Assert.True(Contrast(palette.TextPrimary, tint) >= MinimumTextContrast);
     }
@@ -156,7 +235,7 @@ public class PSPadThemeTests
     public void CardControlsAndMetaReadOnTheRaisedSurface(string accent, bool dark)
     {
         var palette = PaletteOf(accent, dark);
-        var raised = RaisedOf(palette, dark);
+        var raised = RaisedOf(accent, dark);
 
         Assert.True(Contrast(palette.ActionDefault, raised) >= MinimumUiContrast);
         Assert.True(Contrast(palette.TextSecondary, raised) >= MinimumTextContrast);
@@ -167,7 +246,7 @@ public class PSPadThemeTests
     public void QuietChipsAndCountPillsReadOnTheHoverWash(string accent, bool dark)
     {
         var palette = PaletteOf(accent, dark);
-        var wash = Mix(dark ? new MudColor("#FFFFFF") : new MudColor("#000000"), RaisedOf(palette, dark), 0.04);
+        var wash = Mix(palette.TextPrimary, RaisedOf(accent, dark), 0.05);
 
         Assert.True(Contrast(palette.TextSecondary, wash) >= MinimumTextContrast);
     }
@@ -210,21 +289,18 @@ public class PSPadThemeTests
         _ => palette.Error
     };
 
-    const string LightMessageGround = "#FFFFFF";
-    const string DarkMessageGround = "#2C2C2C";
-
     [Theory]
     [MemberData(nameof(EveryGroundAndBelt))]
     public void ASmallMessageReadsOnItsGround(bool dark, Severity severity)
     {
         var palette = PaletteOf(nameof(Accent.Green), dark);
-        var ground = new MudColor(dark ? DarkMessageGround : LightMessageGround);
+        var ground = PSPadTheme.NeutralsOf(PSPadTheme.For(Accent.Green), dark).MessageGround;
 
         Assert.True(Contrast(palette.TextPrimary, ground) >= MinimumTextContrast);
         Assert.True(Contrast(ToneOf(palette, severity), ground) >= MinimumUiContrast);
     }
 
-    static MudColor RaisedOf(Palette palette, bool dark) => new(dark ? PSPadTheme.DarkRaised : PSPadTheme.LightRaised);
+    static MudColor RaisedOf(string accent, bool dark) => PSPadTheme.NeutralsOf(ThemeOf(accent), dark).Raised;
 
     static MudColor Mix(MudColor over, MudColor ground, double share) => new(
         (byte)Math.Round(share * over.R + (1 - share) * ground.R),
@@ -232,9 +308,12 @@ public class PSPadThemeTests
         (byte)Math.Round(share * over.B + (1 - share) * ground.B),
         (byte)255);
 
+    static MudTheme ThemeOf(string accent) =>
+        Enum.TryParse<Accent>(accent, out var preset) ? PSPadTheme.For(preset) : PSPadTheme.ForCustom(accent);
+
     static Palette PaletteOf(string accent, bool dark)
     {
-        var theme = Enum.TryParse<Accent>(accent, out var preset) ? PSPadTheme.For(preset) : PSPadTheme.ForCustom(accent);
+        var theme = ThemeOf(accent);
         return dark ? theme.PaletteDark : theme.PaletteLight;
     }
 

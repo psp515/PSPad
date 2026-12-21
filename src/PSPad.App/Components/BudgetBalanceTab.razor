@@ -32,23 +32,24 @@
             else
             {
                 <MudItem xs="12" md="5" lg="12" Class="pspad-balance-hero-item">
-                <MoneyHero HeadlineClass="pspad-balance-net-worth" Label="@T["NetWorth"]" Text="@MoneyText.Pln(Totals.NetWorth)">
-                    <ChildContent>
-                        <MoneyFigure Class="pspad-balance-change" Label="@ChangeLabel" Text="@ChangeText" Negative="@(Totals.Change < 0)" />
+                <section class="pspad-budget-hero pspad-balance-hero">
+                    <div class="pspad-budget-hero-figures">
+                        <Figure Size="FigureSize.Hero" Class="pspad-balance-net-worth" Label="@T["NetWorth"]" Value="@MoneyText.Pln(Totals.NetWorth)" />
+                        <Figure Size="FigureSize.Row" Class="pspad-balance-change" Label="@ChangeLabel" Value="@ChangeText"
+                                Tone="@(Totals.Change < 0 ? FigureTone.Negative : FigureTone.Default)" />
                         @if (AtToday is { } atToday)
                         {
-                            <MoneyFigure Class="pspad-balance-at-nbp" Label="@T["AtNbpToday"]" Text="@MoneyText.Pln(atToday)" />
-                            <MoneyFigure Class="pspad-balance-currency" Label="@T["CurrencyDifference"]"
-                                         Text="@MoneyText.SignedPln(atToday - Totals.NetWorth)" Negative="@(atToday < Totals.NetWorth)" />
+                            <Figure Size="FigureSize.Row" Class="pspad-balance-at-nbp" Label="@T["AtNbpToday"]" Value="@MoneyText.Pln(atToday)" />
+                            <Figure Size="FigureSize.Row" Class="pspad-balance-currency" Label="@T["CurrencyDifference"]"
+                                    Value="@MoneyText.SignedPln(atToday - Totals.NetWorth)"
+                                    Tone="@(atToday < Totals.NetWorth ? FigureTone.Negative : FigureTone.Default)" />
                         }
-                    </ChildContent>
-                    <Footer>
-                        @if (ByType.Count > 0)
-                        {
-                            <CategoryBar Class="pspad-balance-types" Totals="@TypeTotals" />
-                        }
-                    </Footer>
-                </MoneyHero>
+                    </div>
+                    @if (ByType.Count > 0)
+                    {
+                        <CategoryBar Class="pspad-balance-types" Totals="@TypeTotals" />
+                    }
+                </section>
                 </MudItem>
             }
             @if (_history.NetWorth.Any(month => !month.IsGap))
@@ -56,8 +57,7 @@
                 <MudItem xs="12" md="7" lg="12" Class="pspad-balance-history-item">
                 <MudPaper Outlined="true" Class="pa-3 pspad-balance-history">
                     <SectionHeading Title="@T["Last12Months"]" Hint="@T["ByHoldingType"]" />
-                    <NetWorthByTypeChart Class="pspad-balance-history-chart" Months="@_history.NetWorth" Labels="@_historyLabels"
-                                         Height="200px" Caption="@T["NetWorthByTypeLast12"]" />
+                    <NetWorthByTypeChart Class="pspad-balance-history-chart" Months="@_history.NetWorth" Labels="@_historyLabels" Caption="@T["NetWorthByTypeLast12"]" />
                 </MudPaper>
                 </MudItem>
             }

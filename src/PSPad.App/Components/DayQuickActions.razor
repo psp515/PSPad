@@ -1,0 +1,39 @@
+@using PSPad.App.State
+@using PSPad.Module.Money.Budgets
+@inject NavigationManager Navigation
+@inject IStringLocalizer<TodayStrings> T
+@inject IStringLocalizer<TasksStrings> TaskText
+
+<div class="pspad-day-actions" role="group" aria-label="@T["QuickActions"].Value">
+    <MudButton Variant="Variant.Text" Class="pspad-day-action" aria-label="@TaskText["AddTask"].Value"
+               OnClick="@(() => Navigation.NavigateTo(TaskQuery.ForNewTask(Navigation.Uri, due: TaskDay)))">
+        @Action(Icons.Material.Outlined.AddTask, T["QuickTask"])
+    </MudButton>
+    @if (BudgetId is { } budget)
+    {
+        <MudButton Variant="Variant.Text" Class="pspad-day-action"
+                   OnClick="@(() => Navigation.NavigateTo(EntryQuery.ForNew(Navigation.Uri, budget, CategoryKind.Expense)))">
+            @Action(Icons.Material.Outlined.Remove, T["QuickExpense"])
+        </MudButton>
+        <MudButton Variant="Variant.Text" Class="pspad-day-action"
+                   OnClick="@(() => Navigation.NavigateTo(EntryQuery.ForNew(Navigation.Uri, budget, CategoryKind.Income)))">
+            @Action(Icons.Material.Outlined.Add, T["QuickIncome"])
+        </MudButton>
+    }
+    <MudButton Variant="Variant.Text" Class="pspad-day-action"
+               OnClick="@(() => Navigation.NavigateTo(InboxQuery.ForNew(Navigation.Uri)))">
+        @Action(Icons.Material.Outlined.MoveToInbox, T["QuickInbox"])
+    </MudButton>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public DateOnly TaskDay { get; set; }
+
+    [Parameter] public Guid? BudgetId { get; set; }
+
+    static RenderFragment Action(string icon, string label) =>
+        @<text>
+            <span class="pspad-day-action-icon" aria-hidden="true"><MudIcon Icon="@icon" Size="Size.Small" /></span>
+            <span class="pspad-day-action-label">@label</span>
+        </text>;
+}
