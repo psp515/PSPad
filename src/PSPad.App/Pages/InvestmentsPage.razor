@@ -70,6 +70,10 @@
                     Tone="@ToneOf(Profit)" />
             <Figure Class="pspad-investment-deposits" Label="@T["NetDeposits"]" Value="@InvestmentText.Money(NetDeposits, Currency)"
                     Meta="@Secondary?.Money(Secondary.Pln.NetDepositsPln)" />
+            @if (TodayChange is { } today)
+            {
+                <Figure Class="pspad-investment-today" Label="@T["Today"]" Value="@today.Value" Meta="@today.Meta" Tone="@ToneOf(today.Change)" />
+            }
             @if (SelectedFigures is { } figures)
             {
                 <Figure Class="pspad-investment-cash" Label="@T["Cash"]" Value="@InvestmentText.Money(figures.Cash, Currency)"
@@ -142,6 +146,8 @@
     AccountFigures? SelectedFigures => AccountId is { } id ? _overview?.Figures.GetValueOrDefault(id) : null;
 
     SecondaryFigures? Secondary => _overview?.SecondaryOf(AccountId);
+
+    TodayFigure? TodayChange => _overview is null ? null : TodayFigure.For(_overview, AccountId, T);
 
     string Title => SelectedAccount?.Name ?? T["PortfolioTitle"];
 

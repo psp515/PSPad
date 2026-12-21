@@ -153,7 +153,7 @@ back"; "Day results" → "Daily score"; Polish: "Do wydania", "Do spłaty",
 ## 8. Follow-ups (separate pull requests after this one)
 
 1. Budget: "Expected at month end" figure.
-2. Portfolio: "Today" change figure.
+2. Portfolio: "Today" change figure. Done: `investments-design.md` §5.7.
 3. Budget overview: "Fixed costs due" tile with ticks.
 
 ## 9. Tests

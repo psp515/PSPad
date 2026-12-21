@@ -182,7 +182,9 @@ export async function stubNbpSeries(page: Page, rates: Record<string, number>) {
 
 export type QuoteSplit = { on: string; numerator: number; denominator: number };
 
-export async function stubQuoteSeries(page: Page, symbol: string, currency: string, close: number, splits: QuoteSplit[]) {
+export async function stubQuoteSeries(
+  page: Page, symbol: string, currency: string, close: number, splits: QuoteSplit[], latest = close,
+) {
   await page.context().unroute('**/api/investments/quotes**');
   await page.context().route('**/api/investments/quotes**', route => {
     const query = new URL(route.request().url()).searchParams;
@@ -196,7 +198,7 @@ export async function stubQuoteSeries(page: Page, symbol: string, currency: stri
     }
     const now = new Date().toISOString();
     return route.fulfill({
-      json: { symbol, currency, closes, latest: { at: now, price: close }, fetchedAt: now, stale: false, splits },
+      json: { symbol, currency, closes, latest: { at: now, price: latest }, fetchedAt: now, stale: false, splits },
     });
   });
 }

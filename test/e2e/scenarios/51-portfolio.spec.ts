@@ -131,6 +131,7 @@ test('Portfolio with accounts shows a figure strip, view links, account chips, o
     await expect(profit).toContainText('+120.00 PLN');
     await expect(summary.getByRole('group', { name: 'Net deposits', exact: true })).toContainText('3,000.00 PLN');
     await expect(summary.getByRole('group', { name: 'Cash', exact: true })).toHaveCount(0);
+    await expect(summary.getByRole('group', { name: 'Today', exact: true })).toHaveCount(0);
     const primary = await paletteColor(page, '--mud-palette-primary');
     expect(await figureValueColor(value)).not.toBe(primary);
     expect(await figureValueColor(profit)).toBe(await paletteColor(page, '--mud-palette-success'));
@@ -244,5 +245,50 @@ test('Portfolio with accounts shows a figure strip, view links, account chips, o
     await page.setViewportSize(phoneViewport);
     await expect(page.getByRole('region', { name: 'Growth', exact: true })).toBeVisible();
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(phoneViewport.width);
+  });
+});
+
+test('the Today figure shows how much the priced positions moved since the previous close', async ({ page, account }) => {
+  await page.setViewportSize(desktopViewport);
+  await signIn(page, account);
+  await stubQuoteSeries(page, 'ACME', 'PLN', 60, [], 57);
+
+  const today = utcToday();
+  const daily = randomUUID();
+  const device = await anotherDevice(page);
+  const pln = (amount: number, day: Date) => ({ amount, currency: 'PLN', rateToPln: 1, rateDate: isoDate(day) });
+  const buy = (ticker: string, quantity: number, price: number) => {
+    const day = addDays(today, -30);
+    return {
+      operationId: randomUUID(), accountId: daily, kind: 2, at: `${isoDate(day)}T12:00:00Z`, ticker, quantity, price,
+      money: pln(quantity * price, day), positionId: null, source: 0, externalId: null, note: null,
+    };
+  };
+  await device.send('CreateInvestmentAccount', { accountId: daily, name: 'Daily', currency: 'PLN', broker: 0, brokerAccountNumber: null });
+  await device.send('EnsureInstrument', { ticker: 'ACME', name: 'Acme' });
+  await device.send('EnsureInstrument', { ticker: 'BOLT', name: 'Bolt' });
+  await device.send('RecordInvestmentOperation', {
+    operationId: randomUUID(), accountId: daily, kind: 0, at: `${isoDate(addDays(today, -40))}T12:00:00Z`, ticker: null,
+    quantity: null, price: null, money: pln(2_000, addDays(today, -40)), positionId: null, source: 0, externalId: null, note: null,
+  });
+  await device.send('RecordInvestmentOperation', buy('ACME', 10, 50));
+  await device.send('RecordInvestmentOperation', buy('BOLT', 5, 100));
+  await device.dispose();
+
+  await openInvestments(page);
+  const summary = page.getByRole('group', { name: 'Summary' });
+  const change = summary.getByRole('group', { name: 'Today', exact: true });
+
+  await test.step('Today is the signed PLN change of the priced positions, red when down, with its share and coverage', async () => {
+    await expect(change).toContainText('−30.00 PLN');
+    await expect(change).toContainText('−5.0% · 1 of 2 positions');
+    expect(await figureValueColor(change)).toBe(await paletteColor(page, '--mud-palette-error'));
+  });
+
+  await test.step('one account shows its own change beside its cash', async () => {
+    await accountChips(page).getByRole('link', { name: 'Daily', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Daily', exact: true, level: 1 })).toBeVisible();
+    await expect(change).toContainText('−30.00 PLN');
+    await expect(summary.getByRole('group', { name: 'Cash', exact: true })).toBeVisible();
   });
 });
