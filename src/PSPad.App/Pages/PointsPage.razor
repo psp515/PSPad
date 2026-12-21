@@ -18,14 +18,8 @@
 @inject IStringLocalizer<PointsStrings> T
 @implements IDisposable
 
-<PageHeading Title="@T["Habits"]" Icon="@Icons.Material.Outlined.EventRepeat" BackHref="/">
-    <Actions>
-        <MudTooltip Text="@T["NewEntry"]">
-            <MudIconButton Icon="@Icons.Material.Outlined.PlaylistAdd" Color="Color.Primary" OnClick="@(() => OpenEntryAsync(PointEntryKind.Behaviour))"
-                           aria-label="@T["NewEntry"].Value" />
-        </MudTooltip>
-    </Actions>
-</PageHeading>
+<PageHeading Title="@T["Habits"]" Icon="@Icons.Material.Outlined.EventRepeat"
+             Subtitle="@(_view is null ? null : T["TodaySubline", PointsText.Signed(_view.Today)].Value)" />
 
 @if (_view is null)
 {
@@ -33,68 +27,41 @@
 }
 else
 {
-    <div class="d-flex align-center flex-wrap gap-2 mb-4 pspad-habits-summary">
-        <MudText Typo="Typo.subtitle1" Color="@(_view.Today >= 0 ? Color.Success : Color.Error)" Class="pspad-today-result">
-            @T["Today", PointsText.Signed(_view.Today)]
-        </MudText>
-        <MudText Typo="Typo.caption" Class="pspad-muted">@T["ClosesAtMidnight"]</MudText>
-        <MudSpacer />
-        <MudButton StartIcon="@Icons.Material.Outlined.Add" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
-                   OnClick="@(() => EditHabitAsync(null))">@T["NewHabit"]</MudButton>
+    <div class="pspad-habits-page">
+        <div class="pspad-habits-main">
+            <section class="pspad-habits-list" aria-label="@T["Habits"].Value">
+                <SectionHeading Title="@T["Habits"].Value" Count="@_view.Habits.Count" />
+                <RowGroup>
+                    @foreach (var count in _view.Habits)
+                    {
+                        <HabitRow @key="count.Habit.Id" Count="@count" OnTick="@(() => TickAsync(count.Habit))" OnEdit="@(() => EditHabitAsync(count.Habit))" />
+                    }
+                    <AddRow Text="@T["NewHabit"].Value" OnClick="@(() => EditHabitAsync(null))" />
+                </RowGroup>
+            </section>
+            <section class="pspad-habits-tasks" aria-label="@T["TasksEarnPoints"].Value">
+                <SectionHeading Title="@T["TasksEarnPoints"].Value" Count="@_view.Tasks.Count" />
+                <RowGroup>
+                    @foreach (var count in _view.Tasks)
+                    {
+                        <LinkedTaskRow @key="count.TaskId" Count="@count" OnEdit="@(() => LinkTaskAsync(count.TaskId, count.Points))" />
+                    }
+                    <AddRow Text="@T["LinkTask"].Value" OnClick="@(() => LinkTaskAsync(null, 10))" />
+                </RowGroup>
+            </section>
+            <section class="pspad-habits-history" aria-label="@T["History"].Value">
+                <SectionHeading Title="@T["History"].Value" Hint="@T["LastDays", HistoryWindow.RecentDays].Value" />
+                <PointsHistory Days="@_view.History" Today="@State.Today" Names="@Names" OnDelete="@DeleteEntryAsync" />
+            </section>
+        </div>
+        <div class="pspad-habits-side">
+            <PointsTile ToSpend="@_view.Plus" Owed="@_view.Minus"
+                        OnSpend="@(() => OpenEntryAsync(PointEntryKind.Spend))"
+                        OnPayBack="@(() => OpenEntryAsync(PointEntryKind.PayOff))"
+                        OnAddEntry="@(() => OpenEntryAsync(PointEntryKind.Behaviour))" />
+            <DayResultChart Days="@_view.DayResults" Today="@State.Today" />
+        </div>
     </div>
-
-    <MudGrid Spacing="4" Class="pspad-points-page">
-        <MudItem xs="12" md="6">
-            <MudStack Spacing="4">
-                <section aria-label="@T["Habits"].Value">
-                    <MudStack Spacing="2">
-                        @foreach (var count in _view.Habits)
-                        {
-                            <HabitRow @key="count.Habit.Id" Count="@count" OnTick="@(() => TickAsync(count.Habit))" OnEdit="@(() => EditHabitAsync(count.Habit))" />
-                        }
-                        @if (_view.Habits.Count == 0)
-                        {
-                            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoHabits"]</MudText>
-                        }
-                    </MudStack>
-                </section>
-                <section aria-label="@T["TasksThatCount"].Value">
-                    <div class="d-flex align-center mb-2">
-                        <MudText Typo="Typo.h6" HtmlTag="h2">@T["TasksThatCount"]</MudText>
-                        <MudSpacer />
-                        <MudButton StartIcon="@Icons.Material.Outlined.Add" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
-                                   OnClick="@(() => LinkTaskAsync(null, 10))">@T["LinkTask"]</MudButton>
-                    </div>
-                    <MudStack Spacing="2">
-                        @foreach (var count in _view.Tasks)
-                        {
-                            <LinkedTaskRow @key="count.TaskId" Count="@count" OnEdit="@(() => LinkTaskAsync(count.TaskId, count.Points))"
-                                           OnUnlink="@(() => UnlinkAsync(count.TaskId))" />
-                        }
-                        @if (_view.Tasks.Count == 0)
-                        {
-                            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NoLinkedTasks"]</MudText>
-                        }
-                    </MudStack>
-                </section>
-            </MudStack>
-        </MudItem>
-        <MudItem xs="12" md="6">
-            <MudStack Spacing="4">
-                <PoolTiles Plus="@_view.Plus" Minus="@_view.Minus"
-                           OnSpend="@(() => OpenEntryAsync(PointEntryKind.Spend))"
-                           OnPayOff="@(() => OpenEntryAsync(PointEntryKind.PayOff))" />
-                <MudPaper Outlined="true" Class="pa-3">
-                    <MudText Typo="Typo.subtitle2" HtmlTag="h2" Class="mb-2">@T["ChartLabel"]</MudText>
-                    <DayResultChart Days="@_view.DayResults" Today="@State.Today" />
-                </MudPaper>
-                <section aria-label="@T["History"].Value">
-                    <MudText Typo="Typo.h6" HtmlTag="h2" Class="mb-2">@T["History"]</MudText>
-                    <PointsHistory Days="@_view.History" Today="@State.Today" Names="@Names" OnDelete="@DeleteEntryAsync" />
-                </section>
-            </MudStack>
-        </MudItem>
-    </MudGrid>
 }
 
 @code {
@@ -164,16 +131,6 @@ else
             { dialog => dialog.Points, points },
         };
         await Dialogs.ShowAsync<LinkTaskDialog>(T["LinkTask"], parameters, new DialogOptions { FullWidth = true, MaxWidth = MaxWidth.Small });
-    }
-
-    async Task UnlinkAsync(Guid taskId)
-    {
-        var result = await Sender.SendAsync(new UnlinkTaskPoints(Guid.NewGuid(), State.UserId, taskId));
-
-        if (!result.Accepted)
-        {
-            Snackbar.Add(result.Rejection ?? T["EntryFailed"].Value, Severity.Warning);
-        }
     }
 
     async Task TickAsync(Habit habit)

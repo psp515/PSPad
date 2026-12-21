@@ -61,18 +61,31 @@ export async function linkTask(page: Page, search: string, task: string, points:
   await expect(dialog).toBeHidden();
 }
 
-export async function enterPoints(page: Page, button: 'Spend' | 'Pay off', points: number) {
-  await page.getByRole('button', { name: button, exact: true }).click();
+export function pointsTile(page: Page) {
+  return page.getByRole('region', { name: 'Points', exact: true });
+}
+
+export async function openPointsMenu(page: Page) {
+  await pointsTile(page).getByRole('button', { name: 'Points actions', exact: true }).click();
+}
+
+export async function enterPoints(page: Page, action: 'Spend' | 'Pay back' | 'Add entry', points: number) {
+  await openPointsMenu(page);
+  await page.getByRole('menuitem', { name: action, exact: true }).click();
   const dialog = page.getByRole('dialog');
   await dialog.getByLabel('Points', { exact: true }).fill(String(points));
   await dialog.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeHidden();
 }
 
-export function plusTile(page: Page) {
-  return page.getByRole('group', { name: 'Plus · to spend' });
+export function toSpendFigure(page: Page) {
+  return pointsTile(page).getByRole('group', { name: 'To spend', exact: true });
+}
+
+export function owedFigure(page: Page) {
+  return pointsTile(page).getByRole('group', { name: 'Owed', exact: true });
 }
 
 export function linkedTasks(page: Page) {
-  return page.getByRole('region', { name: 'Tasks that count', exact: true });
+  return page.getByRole('region', { name: 'Tasks that earn points', exact: true });
 }

@@ -3,7 +3,7 @@ import { createArea } from '../helpers/areas';
 import { createList, openList } from '../helpers/lists';
 import { chooseProperty } from '../helpers/panels';
 import {
-  addHabit, cardResult, dayResult, enterPoints, habitsCard, linkedTasks, linkTask, openHabitsPage, openLinkTask, plusTile, taskOption, tickHabit,
+  addHabit, cardResult, dayResult, enterPoints, habitsCard, linkedTasks, linkTask, openHabitsPage, openLinkTask, taskOption, tickHabit, toSpendFigure,
 } from '../helpers/points';
 import { phoneViewport } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
@@ -63,13 +63,13 @@ test('habits are ticked from the My Day card, tasks earn points, pools are spent
     await expect(dialog).toBeHidden();
   });
 
-  await test.step('the Habits page lists the task entry, then Spend and Pay off move the plus pool', async () => {
+  await test.step('the Habits page lists the task entry, then Spend and Pay back move the points to spend', async () => {
     await expect(page.getByText(`${invoice} · Task`)).toBeVisible();
-    await expect(plusTile(page)).toHaveText(/^Plus · to spend\s*0\s*Spend$/);
+    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*0\s*earned, not spent$/);
     await enterPoints(page, 'Spend', 5);
-    await expect(plusTile(page)).toHaveText(/^Plus · to spend\s*-5\s*Spend$/);
-    await enterPoints(page, 'Pay off', 3);
-    await expect(plusTile(page)).toHaveText(/^Plus · to spend\s*-8\s*Spend$/);
+    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*-5\s*earned, not spent$/);
+    await enterPoints(page, 'Pay back', 3);
+    await expect(toSpendFigure(page)).toHaveText(/^To spend\s*-8\s*earned, not spent$/);
   });
 
   await test.step('deleting one Water entry lowers today to +22', async () => {

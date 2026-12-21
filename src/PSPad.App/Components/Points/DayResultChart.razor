@@ -1,76 +1,78 @@
 @using System.Globalization
+@using PSPad.App.Components
 @using PSPad.App.State.Points
 @using PSPad.Module.Tasks.Points
 @inject IStringLocalizer<PointsStrings> T
 
-<MudStack Spacing="2" Class="pspad-day-chart">
-    <MudToggleGroup T="int" Color="Color.Primary" Size="Size.Small" SelectionMode="SelectionMode.SingleSelection"
-                    CheckMark="true" @bind-Value="_range" aria-label="@T["DayRange"].Value">
-        <MudToggleItem Value="@(14)" Text="@T["Days14"]" />
-        <MudToggleItem Value="@(30)" Text="@T["Days30"]" />
-        <MudToggleItem Value="@(365)" Text="@T["Year"]" />
-    </MudToggleGroup>
-    <svg viewBox="0 0 @Width @Height" preserveAspectRatio="none" role="img" aria-label="@T["ChartLabel"].Value"
-         style="width:100%;height:80px;display:block">
-        <line x1="0" x2="@Width" y1="@Baseline" y2="@Baseline" stroke="currentColor" stroke-opacity="0.3" stroke-width="0.5" vector-effect="non-scaling-stroke" />
-        @foreach (var bar in Bars())
+<PanelTile Title="@T["ChartLabel"].Value" Icon="@Icons.Material.Outlined.InsertChartOutlined" Class="pspad-score-tile">
+    <Trail>
+        <div class="pspad-score-ranges" role="group" aria-label="@T["DayRange"].Value">
+            @foreach (var range in Ranges)
+            {
+                <FilterChip Text="@T[range.Label].Value" Selected="@(range.Days == _range)" OnClick="@(() => Select(range.Days))" />
+            }
+        </div>
+    </Trail>
+    <ChildContent>
+        @if (!_plot.HasEnoughData)
         {
-            <rect x="@bar.X" y="@bar.Y" width="@bar.W" height="@bar.H"
-                  fill="@(bar.Up ? "#43a047" : "#e57373")" fill-opacity="@(bar.IsToday ? "0.25" : "1")"
-                  stroke="@(bar.IsToday ? (bar.Up ? "#43a047" : "#e57373") : "none")"
-                  stroke-dasharray="@(bar.IsToday ? "3 2" : null)" vector-effect="non-scaling-stroke">
-                <title>@bar.Day.ToString("d MMM", CultureInfo.CurrentCulture) @PointsText.Signed(bar.Result)</title>
-            </rect>
+            <EmptyState Inline="true" Message="@(HasPastScores ? T["NoScoreInRange"].Value : T["ScoreAfterFirstDay"].Value)" />
         }
-    </svg>
-</MudStack>
+        else
+        {
+            <div class="pspad-score-chart">
+                <div class="pspad-score-y" aria-hidden="true">
+                    @foreach (var tick in _plot.Ticks)
+                    {
+                        <span class="pspad-score-tick" style="@($"top:{(tick.Top * 100).ToString("0.##", CultureInfo.InvariantCulture)}%")">@PointsText.Signed(tick.Value)</span>
+                    }
+                </div>
+                <svg class="pspad-score-plot" viewBox="0 0 @Num(DayScorePlot.Width) @Num(DayScorePlot.Height)" preserveAspectRatio="none"
+                     role="img" aria-label="@T["ChartLabel"].Value">
+                    <line class="pspad-score-zero" x1="0" x2="@Num(DayScorePlot.Width)" y1="@Num(_plot.Baseline)" y2="@Num(_plot.Baseline)"
+                          vector-effect="non-scaling-stroke" />
+                    @foreach (var bar in _plot.Bars)
+                    {
+                        <rect class="@BarClass(bar)" x="@Num(bar.X)" y="@Num(bar.Y)" width="@Num(bar.Width)" height="@Num(bar.Height)"
+                              vector-effect="non-scaling-stroke">
+                            <title>@bar.Day.ToString("d MMM", CultureInfo.CurrentCulture) @PointsText.Signed(bar.Result)</title>
+                        </rect>
+                    }
+                </svg>
+                <div class="pspad-score-x" aria-hidden="true">
+                    @foreach (var day in _plot.AxisDays)
+                    {
+                        <span>@day.ToString("d MMM", CultureInfo.CurrentCulture)</span>
+                    }
+                </div>
+            </div>
+        }
+    </ChildContent>
+</PanelTile>
 
 @code {
-    const double Width = 300;
+    static readonly (int Days, string Label)[] Ranges = [(14, "Days14"), (30, "Days30"), (365, "Year")];
 
     int _range = 14;
+
+    DayScorePlot _plot = null!;
 
     [Parameter] public IReadOnlyList<DayResult> Days { get; set; } = [];
 
     [Parameter] public DateOnly Today { get; set; }
 
-    record Bar(DateOnly Day, int Result, double X, double Y, double W, double H, bool Up, bool IsToday);
+    bool HasPastScores => Days.Any(day => day.Day < Today && day.Result != 0);
 
-    const double Height = 100;
+    protected override void OnParametersSet() => _plot = DayScorePlot.From(Days, Today, _range);
 
-    const double Pad = 2;
-
-    double Baseline => Highest + Lowest == 0 ? Height - Pad : Pad + (Height - 2 * Pad) * Highest / (Highest + Lowest);
-
-    List<DateOnly> Span => [.. Enumerable.Range(0, _range).Select(offset => Today.AddDays(offset - _range + 1))];
-
-    IReadOnlyDictionary<DateOnly, int> _byDay = new Dictionary<DateOnly, int>();
-
-    protected override void OnParametersSet() => _byDay = Days.ToDictionary(day => day.Day, day => day.Result);
-
-    int ResultOn(DateOnly day) => _byDay.GetValueOrDefault(day);
-
-    int Highest => Math.Max(Span.Max(ResultOn), 0);
-
-    int Lowest => Math.Max(-Span.Min(ResultOn), 0);
-
-    IEnumerable<Bar> Bars()
+    void Select(int range)
     {
-        var span = Span;
-        var scale = (Height - 2 * Pad) / Math.Max(Highest + Lowest, 1);
-        var baseline = Baseline;
-        var slot = Width / _range;
-
-        for (var index = 0; index < span.Count; index++)
-        {
-            var result = ResultOn(span[index]);
-            if (result == 0)
-            {
-                continue;
-            }
-
-            var height = Math.Abs(result) * scale;
-            yield return new Bar(span[index], result, index * slot + slot * 0.15, result > 0 ? baseline - height : baseline, slot * 0.7, height, result > 0, span[index] == Today);
-        }
+        _range = range;
+        _plot = DayScorePlot.From(Days, Today, _range);
     }
+
+    static string Num(double value) => value.ToString("0.###", CultureInfo.InvariantCulture);
+
+    static string BarClass(DayScoreBar bar) =>
+        $"pspad-score-bar {(bar.Up ? "pspad-score-up" : "pspad-score-down")} {(bar.IsToday ? "pspad-score-today" : "")}".Trim();
 }
