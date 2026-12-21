@@ -7,52 +7,27 @@
 @inject IStringLocalizer<BudgetsStrings> T
 
 <div class="@($"pspad-stats {Class}")">
-    <MudChipSet T="SummaryPreset" SelectedValue="@_preset" SelectedValueChanged="@Choose" Class="pspad-stats-presets"
-                SelectionMode="SelectionMode.SingleSelection" CheckMark="false" Color="Color.Primary" Variant="Variant.Outlined"
-                SelectedColor="Color.Primary">
-        <MudChip Value="SummaryPreset.LastSixMonths" aria-pressed="@Pressed(SummaryPreset.LastSixMonths)" Text="@T["Last6Months"]" />
-        <MudChip Value="SummaryPreset.ThisYear" aria-pressed="@Pressed(SummaryPreset.ThisYear)" Text="@T["ThisYear"]" />
-        <MudChip Value="SummaryPreset.Last12Months" aria-pressed="@Pressed(SummaryPreset.Last12Months)" Text="@T["Last12Months"]" />
-        <MudChip Value="SummaryPreset.LastYear" aria-pressed="@Pressed(SummaryPreset.LastYear)" Text="@T["LastYear"]" />
-        <MudChip Value="SummaryPreset.Custom" aria-pressed="@Pressed(SummaryPreset.Custom)" Text="@T["Custom"]" />
-    </MudChipSet>
+    <div class="pspad-budget-presets" role="group" aria-label="@T["Range"].Value">
+        @foreach (var (preset, key) in Presets)
+        {
+            <FilterChip @key="preset" Text="@T[key]" Selected="@(preset == _preset)" OnClick="@(() => Choose(preset))" />
+        }
+    </div>
     @if (_preset == SummaryPreset.Custom)
     {
         <MudDateRangePicker Class="mt-2 pspad-stats-picker" Label="@T["Range"]" Variant="Variant.Outlined" Margin="Margin.Dense"
                             DateRange="@Picked" DateRangeChanged="@Pick" />
     }
-    <MudText Typo="Typo.caption" Color="Color.Secondary" Class="d-block mt-1 mb-4 pspad-stats-range">@MoneyText.Range(_range.From, _range.To) · @T.Plural(_summary.SampledMonths, "MonthsWithEntries")</MudText>
+    <p class="pspad-budget-range">@MoneyText.Range(_range.From, _range.To) · @T.Plural(_summary.SampledMonths, "MonthsWithEntries")</p>
 
-    <MudGrid Spacing="4" Class="mb-4 pspad-stats-kpis">
-        <MudItem xs="6" md="3">
-            <MudPaper Outlined="true" Class="pa-3 pspad-money-tile pspad-stats-avg-income" role="group" aria-label="@T["AvgIncomePerMonth"].Value">
-                <MudText Typo="Typo.h6" Color="Color.Primary" Class="pspad-money-value">@PlnOrDash(_summary.AverageIncome)</MudText>
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@T["AvgIncomePerMonth"]</MudText>
-                <MudText Typo="Typo.caption" Class="d-block pspad-muted pspad-stats-kpi-caption">@LowHigh(figure => figure.Income)</MudText>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="6" md="3">
-            <MudPaper Outlined="true" Class="pa-3 pspad-money-tile pspad-stats-avg-expenses" role="group" aria-label="@T["AvgExpensesPerMonth"].Value">
-                <MudText Typo="Typo.h6" Color="Color.Primary" Class="pspad-money-value">@PlnOrDash(_summary.AverageExpenses)</MudText>
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@T["AvgExpensesPerMonth"]</MudText>
-                <MudText Typo="Typo.caption" Class="d-block pspad-muted pspad-stats-kpi-caption">@LowHigh(figure => figure.Expenses)</MudText>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="6" md="3">
-            <MudPaper Outlined="true" Class="pa-3 pspad-money-tile pspad-stats-avg-saved" role="group" aria-label="@T["AvgSavedPerMonth"].Value">
-                <MudText Typo="Typo.h6" Color="@(_summary.AverageSaved < 0 ? Color.Error : Color.Primary)" Class="pspad-money-value">@SignedPlnOrDash(_summary.AverageSaved)</MudText>
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@T["AvgSavedPerMonth"]</MudText>
-                <MudText Typo="Typo.caption" Class="d-block pspad-muted pspad-stats-kpi-caption">@SavedIn</MudText>
-            </MudPaper>
-        </MudItem>
-        <MudItem xs="6" md="3">
-            <MudPaper Outlined="true" Class="pa-3 pspad-money-tile pspad-stats-rate" role="group" aria-label="@T["SavingsRate"].Value">
-                <MudText Typo="Typo.h6" Color="@(MoneyText.PercentIsNegative(_summary.SavingsRate) ? Color.Error : Color.Primary)" Class="pspad-money-value">@MoneyText.Percent(_summary.SavingsRate)</MudText>
-                <MudText Typo="Typo.caption" Color="Color.Secondary">@T["SavingsRate"]</MudText>
-                <MudText Typo="Typo.caption" Class="d-block pspad-muted pspad-stats-kpi-caption">@T["OfIncomeKept"]</MudText>
-            </MudPaper>
-        </MudItem>
-    </MudGrid>
+    <FigureStrip Class="pspad-budget-kpis" Label="@T["MonthlyAverages"]">
+        <Figure Label="@T["AvgIncomePerMonth"]" Value="@PlnOrDash(_summary.AverageIncome)" Meta="@LowHigh(figure => figure.Income)" />
+        <Figure Label="@T["AvgExpensesPerMonth"]" Value="@PlnOrDash(_summary.AverageExpenses)" Meta="@LowHigh(figure => figure.Expenses)" />
+        <Figure Label="@T["AvgSavedPerMonth"]" Value="@SignedPlnOrDash(_summary.AverageSaved)" Meta="@SavedIn"
+                Tone="@(_summary.AverageSaved < 0 ? FigureTone.Negative : FigureTone.Default)" />
+        <Figure Label="@T["SavingsRate"]" Value="@MoneyText.Percent(_summary.SavingsRate)" Meta="@T["OfIncomeKept"]"
+                Tone="@(MoneyText.PercentIsNegative(_summary.SavingsRate) ? FigureTone.Negative : FigureTone.Default)" />
+    </FigureStrip>
 
     <BudgetStatsCharts Summary="@_summary" Usual="@_usual" Next="@Current.Next()" OnOpenCategory="@OnOpenCategory" />
 </div>
@@ -99,7 +74,14 @@
 
     void Summarise() => _summary = MoneySummary.For(Entries, Snapshots, _range.From, _range.To);
 
-    string Pressed(SummaryPreset preset) => preset == _preset ? "true" : "false";
+    static readonly (SummaryPreset Preset, string Key)[] Presets =
+    [
+        (SummaryPreset.LastSixMonths, "Last6Months"),
+        (SummaryPreset.ThisYear, "ThisYear"),
+        (SummaryPreset.Last12Months, "Last12Months"),
+        (SummaryPreset.LastYear, "LastYear"),
+        (SummaryPreset.Custom, "Custom")
+    ];
 
     void Choose(SummaryPreset preset)
     {

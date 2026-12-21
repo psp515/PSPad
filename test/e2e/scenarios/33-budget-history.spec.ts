@@ -76,11 +76,11 @@ test('stats average the months with entries and chart them, and history arrives 
     await expect(figure(forecast, 'Expected expenses')).toContainText('≈ 500.00 PLN');
     await expect(figure(forecast, 'Expected income')).toContainText('≈ 2,000.00 PLN');
     await expect(figure(forecast, 'Expected saved')).toContainText('≈ +1,500.00 PLN');
-    await expect(forecast.getByRole('button')).toHaveText(['Home', 'Food', 'Car', 'PC', 'Gifts', 'Clothes']);
+    await expect(forecast.getByRole('button')).toHaveText([/^Home/, /^Food/, /^Car/, /^PC/, /^Gifts/, /^Clothes/]);
     await expect(forecast).toContainText('450.00 PLN');
 
     const ranking = region(page, 'Where money goes');
-    await expect(ranking.getByRole('button')).toHaveText(['Home', 'Food', 'Car', 'PC', 'Gifts', 'Clothes']);
+    await expect(ranking.getByRole('button')).toHaveText([/^Home/, /^Food/, /^Car/, /^PC/, /^Gifts/, /^Clothes/]);
     await expect(ranking).toContainText('90%');
     await expect(ranking).toContainText('900.00 PLN');
 

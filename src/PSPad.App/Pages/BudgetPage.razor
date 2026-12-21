@@ -14,7 +14,6 @@
 @using PSPad.Module.Money.FixedCosts
 @using PSPad.Module.Money.Reading
 @using PSPad.Module.Money.Values
-@using PSPad.App.State.Viewport
 @using PSPad.Module.Tasks.Areas
 @using PSPad.Module.Tasks.Lists
 @using PSPad.Module.Tasks.Tasks
@@ -26,14 +25,13 @@
 @inject IDocumentStore<TodoTask> TaskStore
 @inject IDocumentStore<TaskList> ListStore
 @inject IDocumentStore<Area> AreaStore
-@inject IViewport Viewport
 @inject AppState State
 @inject CommandSender Sender
 @inject NavigationManager Navigation
 @inject ISnackbar Snackbar
 @inject IDialogService Dialogs
 @inject IStringLocalizer<BudgetsStrings> T
-@implements IAsyncDisposable
+@implements IDisposable
 
 @if (!_loaded)
 {
@@ -47,13 +45,37 @@ else if (_budget is null)
 else
 {
     <div class="pspad-budget-page">
-    <PageHeading Title="@_budget.Name" Icon="@Icons.Material.Outlined.AccountBalanceWallet" BackHref="@BudgetLinks.Index"
+    <PageHeading Title="@_budget.Name" Subtitle="@DaySubtitle" Icon="@Icons.Material.Outlined.AccountBalanceWallet" BackHref="@BudgetLinks.Index"
                  BackLabel="@T["BackToBudgets"]">
         <Actions>
-            <MudIconButton Class="pspad-budget-settings" Icon="@Icons.Material.Outlined.Settings" aria-label="@T["BudgetSettings"].Value"
-                           aria-pressed="@(TabIndex == SettingsTab ? "true" : "false")"
-                           Color="@(TabIndex == SettingsTab ? Color.Primary : Color.Default)" OnClick="@(() => SelectTab(SettingsTab))" />
+            @if (TakesEntries)
+            {
+                <span class="d-none d-md-flex pspad-budget-actions">
+                    @EntryButtons
+                </span>
+            }
+            else if (TabIndex == FixedTab && !_budget.IsArchived)
+            {
+                <span class="d-none d-md-flex pspad-budget-actions">
+                    <MudButton Class="pspad-budget-add-fixed" Variant="Variant.Filled" Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.Add" OnClick="@AddFixedCost">@T["FixedCost"]</MudButton>
+                </span>
+            }
         </Actions>
+        <Overflow>
+            <MudMenu Class="pspad-budget-menu" Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@T["MoreActions"].Value"
+                     AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Dense="true">
+                <MudMenuItem Icon="@Icons.Material.Outlined.Settings" OnClick="@(() => SelectTab(SettingsTab))">@T["MenuSettings"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Outlined.People" OnClick="@OpenMembers">@MembersText</MudMenuItem>
+                @if (!_budget.IsArchived)
+                {
+                    <MudMenuItem Icon="@Icons.Material.Outlined.UploadFile"
+                                 OnClick="@(() => Navigation.NavigateTo(BudgetLinks.ForImport(BudgetId, BudgetLinks.EntriesImport)))">@T["ImportEntriesMenu"]</MudMenuItem>
+                    <MudMenuItem Icon="@Icons.Material.Outlined.UploadFile"
+                                 OnClick="@(() => Navigation.NavigateTo(BudgetLinks.ForImport(BudgetId, BudgetLinks.BalancesImport)))">@T["ImportBalancesMenu"]</MudMenuItem>
+                }
+            </MudMenu>
+        </Overflow>
     </PageHeading>
 
     @if (_budget.IsArchived)
@@ -61,41 +83,7 @@ else
         <MudAlert Severity="Severity.Info" Class="mb-4 pspad-archived-banner">@ArchivedText</MudAlert>
     }
 
-    <div class="d-flex align-center gap-2 mb-4 pspad-budget-nav">
-        <MudToggleGroup T="int" Class="flex-grow-1 pspad-budget-views" Color="Color.Primary" Size="Size.Small"
-                        SelectionMode="SelectionMode.SingleSelection" CheckMark="true" Value="@TabIndex" ValueChanged="@SelectTab"
-                        UserAttributes="@ViewsAttributes">
-            <MudToggleItem Value="@OverviewTab" Text="@ViewText("TabOverview")" UserAttributes="@ViewAttributes("TabOverview")" UnselectedIcon="@Icons.Material.Outlined.Dashboard" SelectedIcon="@Icons.Material.Filled.Dashboard" />
-            <MudToggleItem Value="@EntriesTab" Text="@ViewText("TabEntries")" UserAttributes="@ViewAttributes("TabEntries")" UnselectedIcon="@Icons.Material.Outlined.List" SelectedIcon="@Icons.Material.Filled.List" />
-            <MudToggleItem Value="@BalanceTab" Text="@ViewText("TabBalance")" UserAttributes="@ViewAttributes("TabBalance")" UnselectedIcon="@Icons.Material.Outlined.AccountBalance" SelectedIcon="@Icons.Material.Filled.AccountBalance" />
-            <MudToggleItem Value="@FixedTab" Text="@ViewText("TabFixed")" UserAttributes="@ViewAttributes("TabFixed")" UnselectedIcon="@Icons.Material.Outlined.SyncAlt" SelectedIcon="@Icons.Material.Filled.SyncAlt" />
-            <MudToggleItem Value="@StatsTab" Text="@ViewText("TabStats")" UserAttributes="@ViewAttributes("TabStats")" UnselectedIcon="@Icons.Material.Outlined.BarChart" SelectedIcon="@Icons.Material.Filled.BarChart" />
-        </MudToggleGroup>
-        @if (_budget.IsShared)
-        {
-            <MudBadge Class="pspad-budget-members-button" Content="@(_budget.Members.Count + 1)" Color="Color.Primary"
-                      Overlap="true" Bordered="true">
-                <MudIconButton Icon="@Icons.Material.Outlined.People" aria-label="@T.Plural(_budget.Members.Count + 1, "MembersCount")"
-                               OnClick="@OpenMembers" />
-            </MudBadge>
-        }
-        @if ((TabIndex is OverviewTab or EntriesTab) && !_budget.IsArchived)
-        {
-            <div class="d-none d-md-flex gap-2 pspad-budget-quick">
-                <MudButton Class="pspad-budget-quick-expense" Variant="Variant.Outlined" Color="Color.Primary" Size="Size.Small"
-                           StartIcon="@Icons.Material.Filled.Remove" OnClick="@(() => AddEntry(CategoryKind.Expense))">@T["KindExpense"]</MudButton>
-                <MudButton Class="pspad-budget-quick-income" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
-                           StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => AddEntry(CategoryKind.Income))">@T["KindIncome"]</MudButton>
-            </div>
-        }
-        else if (TabIndex == FixedTab && !_budget.IsArchived)
-        {
-            <div class="d-none d-md-flex gap-2 pspad-budget-quick">
-                <MudButton Class="pspad-budget-quick-fixed" Variant="Variant.Filled" Color="Color.Primary" Size="Size.Small"
-                           StartIcon="@Icons.Material.Filled.Add" OnClick="@AddFixedCost">@T["FixedCost"]</MudButton>
-            </div>
-        }
-    </div>
+    <ViewTabs Class="pspad-budget-tabs" Items="@Views" Selected="@SelectedView" Label="@T["BudgetViews"].Value" />
 
     @if (TabIndex is EntriesTab or BalanceTab)
     {
@@ -114,11 +102,18 @@ else
         case OverviewTab:
             <BudgetOverviewTab Pace="@Pace" Entries="@_entries" Snapshots="@_snapshots" ReadOnly="@_budget.IsArchived"
                                Zone="@LocalToday.Zone(State.TimeZone)" Today="@State.Today"
+                               EntriesHref="@BudgetLinks.ForTab(BudgetId, BudgetTabs.NameOf(EntriesTab))"
+                               BalanceHref="@BudgetLinks.ForTab(BudgetId, BudgetTabs.NameOf(BalanceTab))"
+                               QuickActions="@(TakesEntries ? PhoneQuickActions : null)"
                                OnOpenCategory="@ShowCategory" OnOpenEntry="@OpenEntry"
-                               OnOpenEntries="@(() => { _month = Current; SelectTab(EntriesTab); })"
+                               OnOpenEntries="@(() => _month = Current)"
                                OnStartMonth="@StartCurrentMonthAsync" />
             break;
         case EntriesTab:
+            @if (TakesEntries)
+            {
+                @PhoneQuickActions
+            }
             <BudgetEntriesTab Month="@_month" Entries="@_entries" Filters="@_filters" FiltersChanged="@(filters => _filters = filters)"
                               Zone="@LocalToday.Zone(State.TimeZone)" Today="@State.Today" OnOpen="@OpenEntry" OnOpenCategory="@ShowCategory"
                               FixedTasks="@_fixedTasks" />
@@ -149,20 +144,7 @@ else
     }
     </div>
 
-    @if ((TabIndex is OverviewTab or EntriesTab) && !_budget.IsArchived)
-    {
-        <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab d-md-none" UserAttributes="@ActivatorAttributes">
-            <MudTooltip Text="@T["AddExpense"]">
-                <MudFabMenuItem OnClick="@(() => AddEntry(CategoryKind.Expense))" StartIcon="@Icons.Material.Filled.Remove"
-                                Color="Color.Primary" Size="Size.Small" UserAttributes="@AddExpenseAttributes" />
-            </MudTooltip>
-            <MudTooltip Text="@T["AddIncome"]">
-                <MudFabMenuItem OnClick="@(() => AddEntry(CategoryKind.Income))" StartIcon="@Icons.Material.Filled.Add"
-                                Color="Color.Primary" Size="Size.Small" UserAttributes="@AddIncomeAttributes" />
-            </MudTooltip>
-        </MudFabMenu>
-    }
-    else if (TabIndex == FixedTab && !_budget.IsArchived)
+    @if (TabIndex == FixedTab && !_budget.IsArchived)
     {
         <MudFab Class="pspad-fab d-md-none pspad-fixed-fab" Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add"
                 OnClick="@AddFixedCost" aria-label="@T["AddFixedCost"].Value" />
@@ -200,9 +182,6 @@ else
     const int StatsTab = BudgetTabs.Stats;
     const int SettingsTab = BudgetTabs.Settings;
     const int FixedTab = BudgetTabs.Fixed;
-    Dictionary<string, object> ActivatorAttributes => Labelled("AddEntry");
-    Dictionary<string, object> AddExpenseAttributes => Labelled("AddExpense");
-    Dictionary<string, object> AddIncomeAttributes => Labelled("AddIncome");
     Dictionary<string, object> AddHoldingAttributes => Labelled("AddHolding");
     Dictionary<string, object> MonthActionsAttributes => Labelled("MonthActions");
     Dictionary<string, object> AddFromInvestmentsAttributes => Labelled("AddFromInvestments");
@@ -210,11 +189,45 @@ else
 
     Dictionary<string, object> Labelled(string key) => new() { ["aria-label"] = T[key].Value };
 
-    Dictionary<string, object> ViewsAttributes => new() { ["role"] = "group", ["aria-label"] = T["BudgetViews"].Value };
+    string MembersText => _budget is { IsShared: true }
+        ? T.Plural(_budget.Members.Count + 1, "MembersCount")
+        : T["MenuMembers"].Value;
 
-    Dictionary<string, object> ViewAttributes(string key) => new() { ["aria-label"] = T[key].Value, ["title"] = T[key].Value };
+    bool TakesEntries => (TabIndex is OverviewTab or EntriesTab) && _budget is { IsArchived: false };
 
-    string ViewText(string key) => _isDesktop ? T[key].Value : "";
+    string DaySubtitle
+    {
+        get
+        {
+            var pace = Pace;
+            return T["OverviewDay", MoneyText.MonthTitle(pace.Month), pace.Day, pace.DaysInMonth];
+        }
+    }
+
+    IReadOnlyList<ViewTab> Views =>
+    [
+        View(OverviewTab, "TabOverview"),
+        View(EntriesTab, "TabEntries"),
+        View(BalanceTab, "TabBalance"),
+        View(FixedTab, "TabFixed"),
+        View(StatsTab, "TabStats")
+    ];
+
+    ViewTab View(int index, string key) =>
+        new(BudgetTabs.NameOf(index), T[key].Value, Href: BudgetLinks.ForTab(BudgetId, BudgetTabs.NameOf(index)));
+
+    string? SelectedView => TabIndex == SettingsTab ? null : BudgetTabs.NameOf(TabIndex);
+
+    RenderFragment EntryButtons => @<text>
+        <MudButton Class="pspad-budget-expense" Variant="Variant.Filled" Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Remove" OnClick="@(() => AddEntry(CategoryKind.Expense))">@T["KindExpense"]</MudButton>
+        <MudButton Class="pspad-budget-income" Variant="Variant.Outlined" Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Add" OnClick="@(() => AddEntry(CategoryKind.Income))">@T["KindIncome"]</MudButton>
+    </text>;
+
+    RenderFragment PhoneQuickActions => @<div class="d-md-none pspad-budget-quick-actions" role="group" aria-label="@T["QuickActions"].Value">
+        @EntryButtons
+    </div>;
 
     IReadOnlySet<YearMonth> MarkedMonths =>
         TabIndex == BalanceTab
@@ -243,7 +256,6 @@ else
     EntryFilters _filters = EntryFilters.None;
     FixedCostRows _fixedRows = FixedCostRows.None;
     IReadOnlyDictionary<Guid, string> _fixedTasks = new Dictionary<Guid, string>();
-    bool _isDesktop = true;
 
     bool CanLink => _canLink && _budget is { IsArchived: false } && InvestmentLinkDay.Offered(_month, State.Today);
 
@@ -259,17 +271,10 @@ else
 
     BalanceTotals Balance => BalanceTotals.For(_snapshots, _month);
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
         _month = YearMonth.Of(State.Today);
         Sender.Sent += OnCommandSent;
-        await Viewport.SubscribeAsync(OnDesktopChanged);
-    }
-
-    void OnDesktopChanged(bool isDesktop)
-    {
-        _isDesktop = isDesktop;
-        InvokeAsync(StateHasChanged);
     }
 
     void OnCommandSent() => InvokeAsync(async () =>
@@ -432,9 +437,5 @@ else
         return result.Accepted;
     }
 
-    public async ValueTask DisposeAsync()
-    {
-        Sender.Sent -= OnCommandSent;
-        await Viewport.DisposeAsync();
-    }
+    public void Dispose() => Sender.Sent -= OnCommandSent;
 }

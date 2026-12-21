@@ -29,9 +29,8 @@
 @code {
     static readonly string[] Palette =
     [
-        "var(--mud-palette-primary)", "var(--mud-palette-secondary)", "var(--mud-palette-tertiary)",
-        "var(--mud-palette-info)", "var(--mud-palette-success)", "var(--mud-palette-warning)",
-        "var(--mud-palette-error)", "var(--mud-palette-dark)"
+        "var(--pspad-chart-1)", "var(--pspad-chart-2)", "var(--pspad-chart-3)",
+        "var(--pspad-chart-4)", "var(--pspad-chart-5)", "var(--pspad-chart-6)"
     ];
 
     [Parameter, EditorRequired] public IReadOnlyList<CategoryTotal> Totals { get; set; } = [];
@@ -47,5 +46,5 @@
     string Share(CategoryTotal total) =>
         (Sum == 0 ? 0 : total.Pln / Sum * 100).ToString("0.##", CultureInfo.InvariantCulture);
 
-    static string Swatch(int index) => Palette[index % Palette.Length];
+    static string Swatch(int index) => index < Palette.Length ? Palette[index] : "var(--pspad-chart-other)";
 }

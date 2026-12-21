@@ -1008,4 +1008,34 @@
   <data name="NotInBudget" xml:space="preserve">
     <value>Not in a budget</value>
   </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="MenuSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="MenuMembers" xml:space="preserve">
+    <value>Members</value>
+  </data>
+  <data name="ImportEntriesMenu" xml:space="preserve">
+    <value>Import entries</value>
+  </data>
+  <data name="ImportBalancesMenu" xml:space="preserve">
+    <value>Import balances</value>
+  </data>
+  <data name="VsUsual" xml:space="preserve">
+    <value>{0} vs usual</value>
+  </data>
+  <data name="AsUsual" xml:space="preserve">
+    <value>as usual</value>
+  </data>
+  <data name="MonthlyAverages" xml:space="preserve">
+    <value>Monthly averages</value>
+  </data>
+  <data name="QuickActions" xml:space="preserve">
+    <value>Quick actions</value>
+  </data>
+  <data name="NoEntriesInRange" xml:space="preserve">
+    <value>No entries in this range.</value>
+  </data>
 </root>
