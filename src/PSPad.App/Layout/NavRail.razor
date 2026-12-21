@@ -63,7 +63,7 @@
             <MudBadge Content="@badge" Visible="@(badge > 0)" Color="Color.Error" Overlap="true" Class="pspad-rail-badge">
                 <MudIconButton Href="@href" Icon="@icon"
                                Class="@($"pspad-rail-link {(active ? "pspad-rail-active" : "")}")"
-                               aria-label="@label"
+                               aria-label="@(badge > 0 ? $"{label} {badge}" : label)"
                                aria-current="@(active ? "page" : null)" />
             </MudBadge>
         </MudTooltip>;

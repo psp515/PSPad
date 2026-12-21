@@ -3179,4 +3179,9 @@ button.pspad-heatmap-cell:focus-visible {
     background-color: var(--mud-palette-primary);
     color: var(--mud-palette-primary-text);
 }
+.pspad-rail-link.mud-icon-button:focus-visible,
+.pspad-rail-avatar:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
 .pspad-rail-divider.mud-divider { width: 32px; margin: 8px 0; flex-grow: 0; }

@@ -39,6 +39,7 @@
 @inject IDocumentStore<ListView> ListViewStore
 @inject NavigationManager Navigation
 @inject IViewport Viewport
+@inject IBreakpoints Breakpoints
 @inject ILocalSessionStore Sessions
 @inject LocalAuthenticationStateProvider Authentication
 @inject IClock Clock
@@ -77,7 +78,7 @@
 
     <AccountDrawer @bind-Open="_accountOpen" Email="@_email" DisplayName="@_displayName" UserId="@State.UserId" />
 
-    <MudMainContent>
+    <MudMainContent role="main">
         <StatusBeltStack />
         <MudContainer MaxWidth="MaxWidth.False" Class="mt-4 mt-md-0 pt-md-6 mb-4 pspad-content">
             @if (_ready)
@@ -184,6 +185,7 @@
         }
 
         await Viewport.SubscribeAsync(OnDesktopChanged);
+        await Breakpoints.SubscribeAsync(OnBreakpointChanged);
 
         var session = await Authentication.SessionAsync();
         var nothingLocalYet = false;
@@ -357,6 +359,17 @@
         InvokeAsync(StateHasChanged);
     }
 
+    void OnBreakpointChanged(Breakpoint breakpoint)
+    {
+        if (breakpoint is not (Breakpoint.Lg or Breakpoint.Xl or Breakpoint.Xxl) || !_accountOpen)
+        {
+            return;
+        }
+
+        _accountOpen = false;
+        InvokeAsync(StateHasChanged);
+    }
+
     void ReadOpenPanels()
     {
         _openTask = TaskQuery.From(Navigation.Uri);
@@ -510,5 +523,6 @@
     public async ValueTask DisposeAsync()
     {
         await Viewport.DisposeAsync();
+        await Breakpoints.DisposeAsync();
     }
 }

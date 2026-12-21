@@ -76,9 +76,10 @@ test('a tablet shows an icon rail instead of the drawer', async ({ page, account
   const nav = mainNav(page);
 
   await test.step('every destination is a rail link', async () => {
-    for (const name of ['My Day', 'Inbox', 'Goals', 'Habits', 'Statistics', 'Budgets', 'Portfolio', 'Areas', 'Settings']) {
+    for (const name of ['My Day', 'Goals', 'Habits', 'Statistics', 'Budgets', 'Portfolio', 'Areas', 'Settings']) {
       await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
     }
+    await expect(nav.getByRole('link', { name: /^Inbox( \d+)?$/ })).toBeVisible();
   });
 
   await test.step('the drawer text labels are hidden', async () => {
@@ -88,8 +89,20 @@ test('a tablet shows an icon rail instead of the drawer', async ({ page, account
   await test.step('the rail is 76px wide and the page starts beside it', async () => {
     const rail = await page.getByRole('complementary').filter({ has: nav }).boundingBox();
     expect(rail!.width).toBe(76);
-    const main = await page.locator('.mud-main-content').boundingBox();
-    expect(main!.x).toBe(76);
+    expect((await page.getByRole('main').boundingBox())!.x).toBe(76);
+  });
+
+  await test.step('at 960px the rail still shows', async () => {
+    await page.setViewportSize({ width: 960, height: 800 });
+    await expect(nav.getByRole('link', { name: 'Settings', exact: true })).toBeVisible();
+    await expect.poll(async () => (await page.getByRole('main').boundingBox())!.x).toBe(76);
+  });
+
+  await test.step('at 1280px the full drawer replaces the rail', async () => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect(shellMenu(page).getByText('Money', { exact: true })).toBeVisible();
+    await expect(nav).toHaveCount(0);
+    await page.setViewportSize(tablet);
   });
 
   await test.step('the avatar opens the account drawer with App info', async () => {
