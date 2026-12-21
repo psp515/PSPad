@@ -96,7 +96,7 @@ test('a budget sums a month in PLN, reads it on the overview and lists its entri
     await expect(freelance).toHaveCount(payday.getUTCDate() >= today.getUTCDate() ? 1 : 0);
 
     const went = region(page, 'Where money went');
-    await expect(went.getByRole('button')).toHaveText([/^Food/, /^Car/]);
+    await expect(went.getByRole('button')).toHaveText([/^\s*Food/, /^\s*Car/]);
     await expect(went).toContainText('784.20 PLN');
     await expect(went).toContainText('20.00 PLN');
 

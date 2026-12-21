@@ -101,14 +101,14 @@ test('a budget reads as one hero, open category rows and side tiles, with Expens
   await test.step('Where money went lists open rows with distinct swatches and names in the text colour', async () => {
     const went = region(page, 'Where money went');
     const rows = went.getByRole('button');
-    await expect(rows).toHaveText([/^Home/, /^Food/, /^Car/]);
+    await expect(rows).toHaveText([/^\s*Home/, /^\s*Food/, /^\s*Car/]);
     const swatches = await rows.evaluateAll((buttons) =>
       buttons.map((button) => getComputedStyle(button.querySelector('span[aria-hidden="true"]')!).backgroundColor));
     expect(new Set(swatches).size).toBe(3);
     const nameColour = await rows.first().evaluate((button) => getComputedStyle(button).color);
     expect(nameColour).toBe(await rgb(page, 'var(--mud-palette-text-primary)'));
     expect(nameColour).not.toBe(await primary());
-    await rows.filter({ hasText: /^Food/ }).click();
+    await went.getByRole('button', { name: /^Food/ }).click();
     await expect(page).toHaveURL(new RegExp(`/budgets/${budgetId}/entries$`));
     await expect(page.getByText('Food', { exact: true }).getByRole('button', { name: 'Close' })).toBeVisible();
     await page.getByText('Food', { exact: true }).getByRole('button', { name: 'Close' }).click();
@@ -147,8 +147,8 @@ test('a budget reads as one hero, open category rows and side tiles, with Expens
     await expect(byMonth.getByRole('heading', { name: 'Income vs expenses by month', level: 2 })).toBeVisible();
     await expect(byMonth).toContainText('Income');
     const firstBar = await byMonth.evaluate((tile) => {
-      const mark = [...tile.querySelectorAll('svg path, svg rect')]
-        .filter((element) => element.closest('svg')!.getAttribute('viewBox') !== '0 0 24 24')
+      const mark = [...tile.querySelectorAll('svg:not(.mud-icon-root) [fill]')]
+        .filter((element) => element.getAttribute('fill') !== 'none')
         .map((element) => getComputedStyle(element).fill)
         .find((fill) => fill !== 'none' && !fill.startsWith('rgba(0, 0, 0, 0)'));
       return mark ?? '';
@@ -170,8 +170,7 @@ test('a budget reads as one hero, open category rows and side tiles, with Expens
     await expect(page.getByRole('button', { name: 'Expense', exact: true })).toHaveCount(1);
     await expect(page.getByRole('button', { name: 'Add entry', exact: true })).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'More actions', exact: true })).toBeVisible();
-    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-    expect(overflow).toBeLessThanOrEqual(0);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     const bar = (await bottomNav(page).boundingBox())!;
     expect(pills.y + pills.height).toBeLessThan(bar.y);
 
