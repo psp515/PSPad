@@ -23,7 +23,7 @@ It works offline and sees changes that have not synced yet.
 |-------|-------|
 | Drawer, ≥1280px | `SearchField` under the account badge, placeholder "Search" |
 | Rail, 960–1279.98px | magnifier icon link under the avatar, to `/search` |
-| Phone, <960px | magnifier icon button in `MobileTopBar`, before `ConnectionStatus`, to `/search` |
+| Phone, <960px | magnifier icon button in `MobileTopBar`, before `ConnectionStatus`, to `/search`; hidden on `/search` itself |
 
 `/search` itself renders a `SearchField` at the top of the page at every
 width below the drawer; with the drawer open the drawer field is the only
@@ -34,24 +34,34 @@ Keyboard: `/` and `Ctrl+K` (`Cmd+K` on macOS) focus the field, navigating to
 an input, textarea, select or contenteditable element; `Ctrl+K` always
 works. The listener is one small JS module, `wwwroot/js/searchShortcut.js`.
 
-The rail link and the phone button are active (`aria-current="page"`) on
-`/search`. The bottom bar is unchanged; `/search` highlights no tab.
+The rail link is active (`aria-current="page"`) on `/search`. The bottom bar
+is unchanged; `/search` highlights no tab.
 
 ## 4. Typing
 
 - The first character typed in the drawer field navigates to
   `/search?q=<text>`. Further typing replaces the history entry
   (`replace: true`), so Back leaves search in one step.
-- Results refresh 150 ms after the last keystroke.
-- `ArrowDown` / `ArrowUp` move a highlight through the visible hits across
-  groups; `Enter` opens the highlighted hit, or the first hit when none is
-  highlighted. Focus stays in the field (`aria-activedescendant`).
+- Results refresh 150 ms after the last keystroke. `Enter` within those
+  150 ms applies the typed text first and opens the best hit of the new
+  results, never a hit of the previous query.
+- The first visible hit is highlighted as soon as results arrive, so the
+  hit `Enter` opens is always on screen. `ArrowDown` / `ArrowUp` move the
+  highlight through the visible hits across groups. Focus stays in the
+  field (`aria-activedescendant`); hits are not Tab stops.
 - `Escape` clears a non-empty field; on an empty field it goes back to the
-  page the person came from (`/` when there is none).
-- An empty query shows the hint "Type to search tasks, lists, areas,
-  budgets and more". A query with no hit shows "Nothing matches", and, when
-  finished things would match, "Show finished" as a link that turns the
-  switch on.
+  last page that was not `/search`, however search was opened (drawer,
+  rail, top bar, `/`, `Ctrl+K`); `/` when there is none (`SearchOrigin`).
+  The field also has a clear button, for phones.
+- An empty query shows an `EmptyState` with "Type to find tasks, lists,
+  areas, goals, budgets and more. Press / or Ctrl+K on any page, ↑ ↓ to
+  choose, Enter to open." While the first answer to a query is computed,
+  three skeleton rows show; "Nothing matches" shows only once the answer is
+  in. When only finished things match, it reads "Only finished things
+  match. Turn on Show finished to see them." instead; the chip above is
+  the one control that shows them.
+- A visually hidden `role="status"` announces "N results" once per answer;
+  the result list itself is not a live region.
 - The query is trimmed and capped at 100 characters.
 
 ## 5. What is searched
@@ -108,21 +118,25 @@ Rules shared by every kind:
 ## 7. Results page
 
 `PageHeading` "Search". Under it, on one row: the `SearchField` (when the
-drawer is closed) and the `MudSwitch` **Show finished**.
+drawer is closed) and the `FilterChip` **Show finished**.
 
-Groups in this fixed order, each rendered only when it has hits: Areas,
-Lists, Tasks, Goals, Budgets, Portfolio (accounts, then instruments),
-Reference items, Inbox, Habits, Budget entries. A group is a row group as
-in `specs/grouped-lists-design.md`: heading with the hit count, then rows.
+Groups are ordered by their best hit's rank (§6), best first; groups whose
+best hits rank the same keep this order: Areas, Lists, Tasks, Goals,
+Budgets, Portfolio (accounts, then instruments), Reference items, Inbox,
+Habits, Budget entries. Only groups with hits render. A group is a
+`SectionHeading` with the hit count pill, then a `RowGroup` of open rows
+(one `listbox` per group, labelled by its heading).
 
 A group shows its five best hits and a text button "Show all (N)" that
-expands it in place; the expanded groups are kept in the query string
-(`all=tasks,entries`).
+expands it in place, replacing the history entry; the expanded groups are
+kept in the query string (`all=tasks,entries`).
 
-A row: kind icon, name, then path as the muted caption; the snippet on a
-second line when there is one. A finished hit has the muted colour and its
-state as a chip ("Done", "Achieved", "Not achieved", "Archived"). The whole
-row is a link.
+A row: kind icon (a task shows an empty circle, or a check when finished),
+name, then path as the muted caption; the snippet on a second line when
+there is one. Matched terms are set in weight 600 in the text colour. The
+highlighted row has the tint ground with an 8px radius, no outline. A
+finished hit has the muted colour and its state as a muted pill ("Done",
+"Achieved", "Not achieved", "Archived"). The whole row is a link.
 
 **Show finished** is off by default and lives in the query string
 (`done=1`). Off, finished documents are left out before ranking.
@@ -170,7 +184,8 @@ keystroke after it filters the in-memory entries only.
 ## 10. Limits and failures
 
 - A source that throws is logged and contributes no hits; the other groups
-  still render.
+  still render, followed by "Some results could not be loaded." and a
+  **Try again** button that rebuilds the index.
 - A query that arrives while the index is building waits for that build;
   the page shows only the answer to the newest query.
 - No highlighting or ranking beyond §6, no search history, no saved
@@ -199,14 +214,18 @@ Unit (`[UnitTest]`):
 
 End-to-end (`test/e2e/`, written first):
 
-- Drawer: typing shows live results on `/search`; `ArrowDown` + `Enter`
-  opens a task's panel on its list; Back returns to the starting page.
+- Drawer: typing shows live results on `/search` with the first hit
+  highlighted and "1 result" announced; `Enter` opens a task's panel on its
+  list; `Escape` clears, then returns to the starting page.
+- A budget whose name matches comes before a task matched only by a step,
+  and is the highlighted hit.
 - A budget, an investment account and an area open from their hits.
 - A step name and a description word find their task and show the snippet.
-- A completed task is absent, then present with "Done" after **Show
-  finished**.
-- At 1100px the rail magnifier opens `/search` with the field focused; at
-  phone width the top-bar magnifier does the same.
+- A completed task is absent, then present with "Done" after the **Show
+  finished** chip is pressed.
+- At 1100px the rail magnifier opens `/search` with the field focused, and
+  `Escape` returns to the page it came from; at phone width the top-bar
+  magnifier does the same and is gone on `/search`.
 - `Ctrl+K` focuses the field from another page.
 - Layout: the drawer field stays inside the 260px drawer; the phone top bar
   and page do not scroll sideways with the magnifier added.

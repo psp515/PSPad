@@ -52,7 +52,19 @@ public class SearchIndexTests
         var world = new SearchWorld(new FailingSource());
         world.Area("Dom");
 
-        Assert.Single(await world.FindAsync("dom"));
+        var results = await world.ResultsAsync("dom");
+
+        Assert.Single(results.Groups);
+        Assert.True(results.Partial);
+    }
+
+    [Fact]
+    public async Task ResultsFromHealthySourcesAreWhole()
+    {
+        var world = new SearchWorld();
+        world.Area("Dom");
+
+        Assert.False((await world.ResultsAsync("dom")).Partial);
     }
 
     sealed class CountingSource : ISearchSource

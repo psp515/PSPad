@@ -1,9 +1,11 @@
 @page "/search"
 @attribute [Authorize]
 @using PSPad.App.Components
+@using PSPad.App.Localization
 @using PSPad.App.State
 @using PSPad.App.State.Search
 @inject ReplicaSearch Search
+@inject SearchIndex Index
 @inject SearchSelection Selection
 @inject SearchShortcut Shortcut
 @inject AppState State
@@ -13,25 +15,26 @@
 
 <PageHeading Title="@T["Search"]" Icon="@Icons.Material.Outlined.Search" />
 
-<div class="d-flex align-center flex-wrap gap-3 mb-4 pspad-search-bar">
+<div class="d-flex align-center flex-wrap gap-3 mb-5 pspad-search-bar">
     <SearchField Class="d-lg-none flex-grow-1" />
-    <MudSwitch T="bool" Value="@_query.Finished" ValueChanged="@ShowFinished" Color="Color.Primary"
-               Label="@T["SearchShowFinished"]" Class="pspad-search-finished" />
+    <FilterChip Text="@T["SearchShowFinished"]" Selected="@_query.Finished" OnClick="@ToggleFinished" Class="pspad-search-finished" />
 </div>
 
-<div id="@SearchField.ResultsId" class="pspad-search-results" aria-live="polite">
-    @if (SearchNeedle.From(_query.Text).IsEmpty)
+<div class="pspad-sr-only" role="status">@StatusText</div>
+
+<div id="@SearchField.ResultsId" class="pspad-search-results">
+    @if (Needle.IsEmpty)
     {
-        <MudText Typo="Typo.body2" Class="pspad-muted pspad-search-hint">@T["SearchHint"]</MudText>
+        <EmptyState Icon="@Icons.Material.Outlined.Search" Message="@T["SearchHint"]" Class="pspad-search-hint" />
+    }
+    else if (!Answered && _results.Groups.Count == 0)
+    {
+        <RowSkeleton Count="3" />
     }
     else if (_results.Groups.Count == 0)
     {
         <div class="pspad-empty-inline pspad-search-none">
-            <MudText Typo="Typo.body2" Class="pspad-muted">@T["NothingMatches"]</MudText>
-            @if (_results.FinishedWouldMatch)
-            {
-                <MudLink Href="@_query.WithFinished(true).Href" Typo="Typo.body2">@T["SearchShowFinished"]</MudLink>
-            }
+            <MudText Typo="Typo.body2" Class="pspad-muted">@(_results.FinishedWouldMatch ? T["SearchOnlyFinished"] : T["NothingMatches"])</MudText>
         </div>
     }
     else
@@ -39,11 +42,8 @@
         @foreach (var group in _results.Groups)
         {
             var headingId = $"search-group-{SearchGroups.KeyOf(group.Kind)}";
-            <section @key="group.Kind" class="pspad-search-group mb-4" aria-labelledby="@headingId">
-                <div class="d-flex align-baseline gap-2 mb-1 px-1">
-                    <MudText Typo="Typo.subtitle2" HtmlTag="h2" id="@headingId">@T[$"SearchGroup{group.Kind}"]</MudText>
-                    <MudText Typo="Typo.caption" Class="pspad-muted pspad-search-count">@group.Hits.Count</MudText>
-                </div>
+            <section @key="group.Kind" class="pspad-search-group" aria-labelledby="@headingId">
+                <SectionHeading Title="@T[$"SearchGroup{group.Kind}"]" Count="@group.Hits.Count" Id="@headingId" />
                 <RowGroup>
                     <div role="listbox" aria-labelledby="@headingId">
                         @foreach (var hit in group.Visible)
@@ -54,13 +54,21 @@
                 </RowGroup>
                 @if (group.CanExpand)
                 {
-                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="pspad-search-all mt-1"
-                               Href="@_query.WithExpanded(group.Kind).Href">
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="pspad-search-all"
+                               OnClick="@(() => Replace(_query.WithExpanded(group.Kind)))">
                         @T["SearchShowAll", group.Hits.Count]
                     </MudButton>
                 }
             </section>
         }
+    }
+
+    @if (_results.Partial)
+    {
+        <div class="pspad-empty-inline pspad-search-partial">
+            <MudText Typo="Typo.body2" Class="pspad-muted">@T["SearchPartial"]</MudText>
+            <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" OnClick="@RetryAsync">@T["SearchTryAgain"]</MudButton>
+        </div>
     }
 </div>
 
@@ -78,15 +86,28 @@
 
     SearchQuery _query = SearchQuery.Empty;
     SearchResults _results = SearchResults.None;
+    string? _answered;
     int _asked;
+
+    SearchNeedle Needle => SearchNeedle.From(_query.Text);
+
+    bool Answered => _answered == _query.Href;
+
+    string StatusText => Needle.IsEmpty || !Answered ? "" : T.Plural(_results.Count, "SearchResultCount");
 
     protected override void OnInitialized() => Selection.Changed += OnSelectionChanged;
 
-    protected override async Task OnParametersSetAsync()
+    protected override Task OnParametersSetAsync()
     {
         _query = SearchQuery.Of(Q, Done, All);
+        return FindAsync();
+    }
+
+    async Task FindAsync()
+    {
+        var query = _query;
         var asked = ++_asked;
-        var results = await Search.FindAsync(new SearchScope(State.UserId, State.Today, T["SharedWithMe"]), _query);
+        var results = await Search.FindAsync(new SearchScope(State.UserId, State.Today, T["SharedWithMe"]), query);
 
         if (asked != _asked)
         {
@@ -94,7 +115,13 @@
         }
 
         _results = results;
+        _answered = query.Href;
         Selection.Show(results.Visible);
+
+        if (Selection.TakeOpenRequest() && Selection.Chosen is { } hit)
+        {
+            Navigation.NavigateTo(hit.Href);
+        }
     }
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -105,7 +132,15 @@
         }
     }
 
-    void ShowFinished(bool finished) => Navigation.NavigateTo(_query.WithFinished(finished).Href, replace: true);
+    void ToggleFinished() => Replace(_query.WithFinished(!_query.Finished));
+
+    void Replace(SearchQuery query) => Navigation.NavigateTo(query.Href, replace: true);
+
+    async Task RetryAsync()
+    {
+        Index.Invalidate();
+        await FindAsync();
+    }
 
     void OnSelectionChanged() => InvokeAsync(StateHasChanged);
 

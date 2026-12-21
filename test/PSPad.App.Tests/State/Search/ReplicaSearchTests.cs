@@ -277,7 +277,19 @@ public class ReplicaSearchTests
     }
 
     [Fact]
-    public async Task GroupsComeInAFixedOrderAndPreviewFiveHits()
+    public async Task TheGroupWithTheBestHitComesFirst()
+    {
+        var task = _world.Task(_world.List(_world.Area("Dom"), "Remont"), "Wymienić zamek");
+        _world.Change(task, id => new AddStep(Guid.NewGuid(), User, id, Guid.NewGuid(), "Dorobić klucze"));
+        _world.Expense(_world.Budget("Home budget"), "Klucze");
+
+        var results = await _world.ResultsAsync("klucz");
+
+        Assert.Equal([SearchGroupKind.Entries, SearchGroupKind.Tasks], results.Groups.Select(group => group.Kind));
+    }
+
+    [Fact]
+    public async Task GroupsWithEquallyGoodHitsKeepTheirFixedOrderAndPreviewFiveHits()
     {
         var list = _world.List(_world.Area("Home"), "Home chores");
         foreach (var number in Enumerable.Range(1, 7))
@@ -287,6 +299,7 @@ public class ReplicaSearchTests
         _world.Budget("Home budget");
 
         var results = await _world.ResultsAsync("home");
+        Assert.All(results.Groups, group => Assert.Equal(1, group.Hits.Min(hit => hit.Rank)));
         var tasks = results.Groups.Single(group => group.Kind == SearchGroupKind.Tasks);
 
         Assert.Equal(

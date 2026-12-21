@@ -11,7 +11,8 @@ public sealed class ReplicaSearch(SearchIndex index)
             return SearchResults.None;
         }
 
-        var matched = (await index.EntriesAsync(scope))
+        var snapshot = await index.EntriesAsync(scope);
+        var matched = snapshot.Entries
             .Select(entry => SearchMatcher.Match(entry, needle))
             .OfType<SearchHit>()
             .ToArray();
@@ -20,10 +21,11 @@ public sealed class ReplicaSearch(SearchIndex index)
 
         var groups = shown
             .GroupBy(hit => SearchGroups.Of(hit.Kind))
-            .OrderBy(group => group.Key)
+            .OrderBy(group => group.Min(hit => hit.Rank))
+            .ThenBy(group => group.Key)
             .Select(group => new SearchGroup(group.Key, SearchMatcher.Order(group), query.Expanded.Contains(group.Key)))
             .ToArray();
 
-        return new SearchResults(groups, matched.Length > shown.Length);
+        return new SearchResults(groups, matched.Length > shown.Length, snapshot.Partial);
     }
 }

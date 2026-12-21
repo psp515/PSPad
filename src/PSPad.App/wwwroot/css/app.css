@@ -3459,10 +3459,23 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-nav-search { margin: 0 0 8px; }
 .pspad-search-field .mud-input-control { margin: 0; }
 .pspad-search-bar .pspad-search-field { min-width: 0; }
+.pspad-search-group + .pspad-search-group { margin-top: 20px; }
 .pspad-search-hit { color: inherit; text-decoration: none; }
 .pspad-search-hit .pspad-row-body { cursor: inherit; }
-.pspad-search-hit-active { background-color: var(--pspad-hover); outline: 2px solid var(--mud-palette-primary); outline-offset: -2px; }
+.pspad-row-group .pspad-search-hit.pspad-search-hit-active,
+.pspad-search-hit.pspad-search-hit-active { background-color: var(--pspad-tint); border-radius: 8px; }
+.pspad-search-hit:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: -2px; border-radius: 8px; }
 .pspad-search-hit-finished .pspad-search-hit-name { color: var(--mud-palette-text-secondary); }
-.pspad-search-hit mark { background-color: transparent; color: var(--mud-palette-primary); font-weight: 600; }
+.pspad-search-hit mark { background-color: transparent; color: var(--mud-palette-text-primary); font-weight: 600; }
 .pspad-search-hit-path,
-.pspad-search-hit-snippet { display: block; height: auto; text-overflow: ellipsis; }
+.pspad-search-hit-snippet { display: block; height: auto; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pspad-search-hit-state {
+    padding: 0 8px;
+    border-radius: 999px;
+    background-color: var(--pspad-hover);
+    color: var(--mud-palette-text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+}
+.pspad-search-all.mud-button-root { margin-top: 4px; }

@@ -49,6 +49,7 @@
 @inject StatusBelts Belts
 @inject IAppUpdates Updates
 @inject PSPad.App.State.Search.SearchShortcut SearchKeys
+@inject PSPad.App.State.Search.SearchOrigin SearchStart
 @inject ILogger<AppShell> Logger
 @inject IStringLocalizer<ShellStrings> T
 @inject IStringLocalizer<SharedStrings> S
@@ -437,6 +438,7 @@
     {
         if (firstRender)
         {
+            SearchStart.Watch(Navigation);
             await SearchKeys.StartAsync();
         }
 

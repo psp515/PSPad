@@ -6,11 +6,11 @@ public sealed class SearchIndex(IEnumerable<ISearchSource> sources, ILogger<Sear
 {
     readonly ISearchSource[] _sources = [.. sources];
     SearchScope? _builtFor;
-    Task<IReadOnlyList<SearchEntry>>? _entries;
+    Task<SearchSnapshot>? _entries;
 
     public void Invalidate() => _entries = null;
 
-    public Task<IReadOnlyList<SearchEntry>> EntriesAsync(SearchScope scope)
+    public Task<SearchSnapshot> EntriesAsync(SearchScope scope)
     {
         if (_entries is null || _builtFor != scope)
         {
@@ -21,9 +21,10 @@ public sealed class SearchIndex(IEnumerable<ISearchSource> sources, ILogger<Sear
         return _entries;
     }
 
-    async Task<IReadOnlyList<SearchEntry>> BuildAsync(SearchScope scope)
+    async Task<SearchSnapshot> BuildAsync(SearchScope scope)
     {
         var entries = new List<SearchEntry>();
+        var partial = false;
 
         foreach (var source in _sources)
         {
@@ -33,10 +34,11 @@ public sealed class SearchIndex(IEnumerable<ISearchSource> sources, ILogger<Sear
             }
             catch (Exception exception)
             {
+                partial = true;
                 logger.LogError(exception, "Search source {Source} failed", source.GetType().Name);
             }
         }
 
-        return entries;
+        return new SearchSnapshot(entries, partial);
     }
 }

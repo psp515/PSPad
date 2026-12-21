@@ -132,6 +132,7 @@ builder.Services.AddScoped<NavGroupState>();
 builder.Services.AddScoped<LastArea>();
 builder.Services.AddScoped<ReplicaSearch>();
 builder.Services.AddScoped<SearchSelection>();
+builder.Services.AddScoped<SearchOrigin>();
 builder.Services.AddScoped<SearchShortcut>();
 builder.Services.AddScoped<ListPathsLoader>();
 builder.Services.AddScoped<ISearchSource, AreaSearchSource>();

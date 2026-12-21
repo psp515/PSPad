@@ -394,7 +394,7 @@
     <value>Szukaj</value>
   </data>
   <data name="SearchHint" xml:space="preserve">
-    <value>Pisz, aby szukać zadań, list, obszarów, budżetów i nie tylko.</value>
+    <value>Pisz, aby znaleźć zadania, listy, obszary, cele, budżety i nie tylko. Naciśnij / lub Ctrl+K na dowolnej stronie, ↑ ↓ wybiera, Enter otwiera.</value>
   </data>
   <data name="SearchShowFinished" xml:space="preserve">
     <value>Pokaż zakończone</value>
@@ -443,5 +443,23 @@
   </data>
   <data name="SearchFinishArchived" xml:space="preserve">
     <value>Zarchiwizowane</value>
+  </data>
+  <data name="SearchPartial" xml:space="preserve">
+    <value>Części wyników nie udało się wczytać.</value>
+  </data>
+  <data name="SearchTryAgain" xml:space="preserve">
+    <value>Spróbuj ponownie</value>
+  </data>
+  <data name="SearchResultCount.One" xml:space="preserve">
+    <value>{0} wynik</value>
+  </data>
+  <data name="SearchResultCount.Few" xml:space="preserve">
+    <value>{0} wyniki</value>
+  </data>
+  <data name="SearchResultCount.Many" xml:space="preserve">
+    <value>{0} wyników</value>
+  </data>
+  <data name="SearchOnlyFinished" xml:space="preserve">
+    <value>Pasują tylko zakończone. Włącz „Pokaż zakończone”, aby je zobaczyć.</value>
   </data>
 </root>

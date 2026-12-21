@@ -1,12 +1,13 @@
 @using PSPad.App.State.Search
 @inject NavigationManager Navigation
 @inject SearchSelection Selection
+@inject SearchOrigin Origin
 @inject SearchShortcut Shortcut
 @inject IStringLocalizer<ListsStrings> T
 @implements IDisposable
 
 <div class="@($"pspad-search-field {Class}".Trim())" data-search-field>
-    <MudTextField T="string" Value="@_text" ValueChanged="@OnText" Immediate="true" DebounceInterval="150"
+    <MudTextField T="string" Value="@_text" ValueChanged="@OnText" Immediate="true" Clearable="true"
                   Placeholder="@T["Search"]" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth="true"
                   Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search"
                   MaxLength="@SearchNeedle.MaxLength" OnKeyDown="@OnKeyAsync" UserAttributes="@Attributes" />
@@ -15,7 +16,10 @@
 @code {
     public const string ResultsId = "search-results";
 
+    static readonly TimeSpan Settle = TimeSpan.FromMilliseconds(150);
+
     string _text = "";
+    CancellationTokenSource? _pending;
 
     [Parameter] public string Class { get; set; } = "";
 
@@ -31,6 +35,7 @@
                 ["role"] = "combobox",
                 ["aria-controls"] = ResultsId,
                 ["aria-expanded"] = OnSearch ? "true" : "false",
+                ["aria-autocomplete"] = "list",
                 ["autocomplete"] = "off"
             };
 
@@ -53,20 +58,49 @@
     void OnText(string? text)
     {
         _text = text ?? "";
+        CancelPending();
 
         if (!OnSearch)
         {
-            if (_text.Length == 0)
+            if (_text.Length > 0)
             {
-                return;
+                Navigation.NavigateTo(SearchQuery.Empty.WithText(_text).Href);
             }
 
-            Selection.Origin = Navigation.ToBaseRelativePath(Navigation.Uri);
-            Navigation.NavigateTo(SearchQuery.Empty.WithText(_text).Href);
             return;
         }
 
-        Navigation.NavigateTo(SearchQuery.From(Navigation.Uri).WithText(_text).Href, replace: true);
+        var pending = new CancellationTokenSource();
+        _pending = pending;
+        _ = ApplyAfterSettleAsync(pending.Token);
+    }
+
+    async Task ApplyAfterSettleAsync(CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(Settle, ct);
+        }
+        catch (TaskCanceledException)
+        {
+            return;
+        }
+
+        Apply();
+    }
+
+    bool Apply()
+    {
+        _pending = null;
+        var shown = SearchQuery.From(Navigation.Uri);
+
+        if (shown.Text == _text)
+        {
+            return false;
+        }
+
+        Navigation.NavigateTo(shown.WithText(_text).Href, replace: true);
+        return true;
     }
 
     async Task OnKeyAsync(KeyboardEventArgs args)
@@ -79,15 +113,37 @@
             case "ArrowUp":
                 await MoveAsync(-1);
                 break;
-            case "Enter" when OnSearch && Selection.Chosen is { } hit:
-                Navigation.NavigateTo(hit.Href);
+            case "Enter" when OnSearch:
+                Open();
                 break;
             case "Escape" when _text.Length > 0:
                 OnText("");
+                Apply();
                 break;
             case "Escape" when OnSearch:
-                Navigation.NavigateTo(Selection.Origin ?? "");
+                Navigation.NavigateTo(Origin.Path);
                 break;
+        }
+    }
+
+    void Open()
+    {
+        if (_pending is not null)
+        {
+            CancelPending();
+            Selection.RequestOpen();
+
+            if (Apply())
+            {
+                return;
+            }
+
+            Selection.TakeOpenRequest();
+        }
+
+        if (Selection.Chosen is { } hit)
+        {
+            Navigation.NavigateTo(hit.Href);
         }
     }
 
@@ -106,13 +162,17 @@
         }
     }
 
+    void CancelPending()
+    {
+        _pending?.Cancel();
+        _pending = null;
+    }
+
     void OnLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(() =>
     {
-        var shown = OnSearch ? SearchQuery.From(Navigation.Uri).Text : "";
-
-        if (shown != _text)
+        if (_pending is null)
         {
-            _text = shown;
+            _text = OnSearch ? SearchQuery.From(Navigation.Uri).Text : "";
         }
 
         StateHasChanged();
@@ -122,6 +182,7 @@
 
     public void Dispose()
     {
+        CancelPending();
         Navigation.LocationChanged -= OnLocationChanged;
         Selection.Changed -= OnSelectionChanged;
     }

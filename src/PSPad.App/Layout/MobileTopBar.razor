@@ -27,8 +27,11 @@
     </div>
     <MudSpacer />
     @Header.Actions
-    <MudIconButton Class="pspad-top-search" Icon="@Icons.Material.Outlined.Search" Href="@SearchQuery.Path"
-                   aria-label="@ListText["Search"].Value" aria-current="@(OnSearch ? "page" : null)" />
+    @if (!OnSearch)
+    {
+        <MudIconButton Class="pspad-top-search" Icon="@Icons.Material.Outlined.Search" Href="@SearchQuery.Path"
+                       aria-label="@ListText["Search"].Value" />
+    }
     <ConnectionStatus />
     <SyncButton WithStamp="true" />
     @Header.Overflow

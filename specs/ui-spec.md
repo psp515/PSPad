@@ -270,7 +270,7 @@ before first paint.
 `MudAppBar` (`pspad-top-bar`, not `Dense`) `--pspad-top-bar-height` (64px) tall on the surface colour with a
 `--pspad-line` bottom border, 16px side padding (4px on the left when a back
 button shows) and a 12px gap; `MudMainContent`'s top padding follows the
-same token, and the pull-to-refresh indicator sits 10px under the bar. A magnifier `MudIconButton` linking `/search` sits before `ConnectionStatus`. Left to right: a back `MudIconButton` (`ArrowBack`) when the
+same token, and the pull-to-refresh indicator sits 10px under the bar. A magnifier `MudIconButton` linking `/search` sits before `ConnectionStatus` (not shown on `/search` itself). Left to right: a back `MudIconButton` (`ArrowBack`) when the
 current `PageHeading` set a `BackHref`; the page icon tile when the page has
 one (`PageIcon`, 36px, radius 10px); the page title (18px, weight 600,
 `TextPrimary`, one line with an ellipsis) over an optional subtitle (12.5px,

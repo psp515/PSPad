@@ -32,6 +32,7 @@ test('search in the drawer opens a task, a budget, an account and an area', asyn
   await device.send('CreateTaskList', { listId, areaId: await idOf(device, 'areas', area), name: list, kind: 0 });
   const tasks = await createTasksOn(device, listId, [{ name: paint }, { name: kitchen }, { name: finished, completed: true }]);
   await device.send('AddStep', { taskId: tasks[kitchen], stepId: randomUUID(), name: step });
+  await device.send('AddStep', { taskId: tasks[paint], stepId: randomUUID(), name: `Ask the household ${account.suffix}` });
   await device.send('SetTaskDescription', { taskId: tasks[kitchen], description: `Quote from the joiner ${account.suffix}` });
   const budgetId = await createBudgetOn(device, budget);
   const accountId = randomUUID();
@@ -45,12 +46,12 @@ test('search in the drawer opens a task, a budget, an account and an area', asyn
     expect(field!.x + field!.width).toBeLessThanOrEqual(drawer!.x + drawer!.width);
   });
 
-  await test.step('typing shows live results and Enter opens the highlighted task on its list', async () => {
+  await test.step('typing shows live results with the best hit chosen, and Enter opens it on its list', async () => {
     await goTo(page, 'Inbox');
     await searchFor(page, 'buy paint');
     await expect(searchHit(searchGroup(page, 'Tasks'), paint)).toBeVisible();
-    await searchField(page).press('ArrowDown');
     await expect(searchHit(page, paint)).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByRole('status').filter({ hasText: /^1 result$/ })).toHaveCount(1);
     await searchField(page).press('Enter');
     await expect(panel(page).getByPlaceholder('Task name')).toHaveValue(paint);
     await expect(page).toHaveURL(new RegExp(`/lists/${listId}\\?task=${tasks[paint]}$`));
@@ -63,7 +64,7 @@ test('search in the drawer opens a task, a budget, an account and an area', asyn
     await searchFor(page, account.suffix);
     await searchField(page).press('Escape');
     await expect(searchField(page)).toHaveValue('');
-    await expect(page.getByText('Type to search tasks, lists, areas, budgets and more.')).toBeVisible();
+    await expect(page.getByText(/^Type to find tasks, lists, areas, goals, budgets and more\. Press \/ or Ctrl\+K/)).toBeVisible();
     await searchField(page).press('Escape');
     await expect(page).toHaveURL(/\/inbox$/);
   });
@@ -83,6 +84,13 @@ test('search in the drawer opens a task, a budget, an account and an area', asyn
     await expect(page.getByRole('heading', { level: 1, name: area })).toBeVisible();
   });
 
+  await test.step('the group holding the best hit comes first and its hit is chosen', async () => {
+    await searchFor(page, `household ${account.suffix}`);
+    await expect(searchHit(searchGroup(page, 'Tasks'), paint)).toBeVisible();
+    await expect(page.getByRole('heading', { level: 2 }).first()).toHaveText(/^Budgets/);
+    await expect(searchHit(searchGroup(page, 'Budgets'), budget)).toHaveAttribute('aria-selected', 'true');
+  });
+
   await test.step('a step and a description word find their task', async () => {
     await searchFor(page, 'worktop');
     await expect(searchHit(page, kitchen)).toContainText(step);
@@ -92,9 +100,10 @@ test('search in the drawer opens a task, a budget, an account and an area', asyn
 
   await test.step('a completed task shows only with Show finished', async () => {
     await searchFor(page, 'ladder');
-    await expect(page.getByText('Nothing matches.')).toBeVisible();
+    await expect(page.getByText('Only finished things match. Turn on Show finished to see them.')).toBeVisible();
     await expect(searchHit(page, finished)).toHaveCount(0);
-    await showFinished(page).check();
+    await showFinished(page).click();
+    await expect(showFinished(page)).toHaveAttribute('aria-pressed', 'true');
     await expect(searchHit(page, finished)).toContainText('Done');
     await expect(page).toHaveURL(/done=1/);
   });
@@ -110,13 +119,16 @@ test('the rail and the phone top bar open search with the field focused', async 
   await page.setViewportSize(tablet);
   await signIn(page, account);
 
-  await test.step('the rail magnifier opens search', async () => {
+  await test.step('the rail magnifier opens search, and Escape returns to the page it came from', async () => {
+    await goTo(page, 'Goals');
     const link = page.getByRole('navigation', { name: 'Main', exact: true }).filter({ visible: true })
       .getByRole('link', { name: 'Search', exact: true });
     await link.click();
     await expect(page).toHaveURL(/\/search$/);
     await expect(searchField(page)).toBeFocused();
     await expect(link).toHaveAttribute('aria-current', 'page');
+    await searchField(page).press('Escape');
+    await expect(page).toHaveURL(/\/goals$/);
   });
 
   await test.step('the phone top bar magnifier opens search and the bar does not overflow', async () => {
@@ -126,6 +138,7 @@ test('the rail and the phone top bar open search with the field focused', async 
     await link.click();
     await expect(page).toHaveURL(/\/search$/);
     await expect(searchField(page)).toBeFocused();
+    await expect(link).toHaveCount(0);
     expect(await topBar(page).evaluate(bar => bar.scrollWidth <= bar.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   });

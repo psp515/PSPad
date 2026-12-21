@@ -2,7 +2,7 @@
 @inject IStringLocalizer<ListsStrings> T
 
 <a class="@($"pspad-row pspad-search-hit d-flex align-center gap-2 pr-2 {(Active ? "pspad-search-hit-active" : "")} {(Hit.Finish == SearchFinish.None ? "" : "pspad-search-hit-finished")}".Replace("  ", " ").Trim())"
-   id="@SearchSelection.ElementId(Hit.Key)" role="option" aria-selected="@(Active ? "true" : "false")" href="@Hit.Href">
+   id="@SearchSelection.ElementId(Hit.Key)" role="option" tabindex="-1" aria-selected="@(Active ? "true" : "false")" href="@Hit.Href">
     <span class="pspad-row-lead" aria-hidden="true">
         <MudIcon Icon="@SearchIcon.For(Hit)" Size="Size.Small" Class="pspad-muted" />
     </span>
@@ -19,9 +19,7 @@
     </span>
     @if (Hit.Finish != SearchFinish.None)
     {
-        <MudChip T="string" Size="Size.Small" Variant="Variant.Text" Class="pspad-search-hit-state flex-shrink-0">
-            @T[$"SearchFinish{Hit.Finish}"]
-        </MudChip>
+        <span class="pspad-search-hit-state flex-shrink-0">@T[$"SearchFinish{Hit.Finish}"]</span>
     }
 </a>
 
