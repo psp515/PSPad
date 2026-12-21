@@ -104,7 +104,7 @@ else
                                Zone="@LocalToday.Zone(State.TimeZone)" Today="@State.Today"
                                EntriesHref="@BudgetLinks.ForTab(BudgetId, BudgetTabs.NameOf(EntriesTab))"
                                BalanceHref="@BudgetLinks.ForTab(BudgetId, BudgetTabs.NameOf(BalanceTab))"
-                               QuickActions="@(TakesEntries ? PhoneQuickActions : null)"
+                               QuickActions="@(TakesEntries ? PhoneQuickActions : null)" FixedCostsDue="@FixedDueTile"
                                OnOpenCategory="@ShowCategory" OnOpenEntry="@OpenEntry"
                                OnOpenEntries="@(() => _month = Current)"
                                OnStartMonth="@StartCurrentMonthAsync" />
@@ -229,6 +229,10 @@ else
         @EntryButtons
     </div>;
 
+    RenderFragment FixedDueTile => @<FixedCostsDueTile Rows="@_fixedRows" Today="@State.Today" ReadOnly="@_budget!.IsArchived"
+                                                   FixedHref="@BudgetLinks.ForTab(BudgetId, BudgetTabs.NameOf(FixedTab))"
+                                                   OnTick="@TickFixedCostAsync" />;
+
     IReadOnlySet<YearMonth> MarkedMonths =>
         TabIndex == BalanceTab
             ? _snapshots.Where(snapshot => !snapshot.Deleted).Select(snapshot => snapshot.Month).ToHashSet()
@@ -329,6 +333,24 @@ else
         _fixedTasks = costs
             .Where(cost => taskNames.ContainsKey(cost.TaskId))
             .ToDictionary(cost => cost.Id, cost => taskNames[cost.TaskId]);
+    }
+
+    async Task TickFixedCostAsync(FixedCostRow row)
+    {
+        if (!FixedCostsDue.Ticks(row, State.Today))
+        {
+            return;
+        }
+
+        var task = row.Task!;
+        if (task.IsRecurring)
+        {
+            await Sender.SendAsync(new CompleteOccurrence(Guid.NewGuid(), State.UserId, task.Id, State.Today, true, State.Today));
+        }
+        else
+        {
+            await Sender.SendAsync(new CompleteTask(Guid.NewGuid(), State.UserId, task.Id, State.Today));
+        }
     }
 
     void AddFixedCost() => Navigation.NavigateTo(FixedCostQuery.ForNew(Navigation.Uri, BudgetId));

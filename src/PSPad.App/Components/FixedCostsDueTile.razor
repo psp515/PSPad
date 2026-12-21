@@ -1,0 +1,68 @@
+@using PSPad.App.State
+@using PSPad.Module.Money.Budgets
+@inject IStringLocalizer<BudgetsStrings> T
+
+@if (!Due.Hidden)
+{
+    <PanelTile Class="pspad-budget-fixed-due" Title="@T["FixedDueTitle"]" Icon="@Icons.Material.Outlined.SyncAlt" Href="@FixedHref">
+        <Trail>@T["FixedDueCount", Due.Unrecorded, Due.Total]</Trail>
+        <ChildContent>
+            @if (Due.AllRecorded)
+            {
+                <p class="pspad-budget-tile-sentence">@T["FixedDueAllRecorded"]</p>
+            }
+            else
+            {
+                <ul class="pspad-budget-fixed-due-rows" aria-label="@T["FixedDueTitle"].Value">
+                    @foreach (var row in Due.Rows)
+                    {
+                        <li @key="row.Cost.Id" class="pspad-budget-fixed-due-row">
+                            @if (!ReadOnly && FixedCostsDue.Ticks(row, Today))
+                            {
+                                <MudCheckBox T="bool" Value="false" ValueChanged="@(_ => OnTick.InvokeAsync(row))" Dense="true"
+                                             Color="Color.Primary" UncheckedColor="Color.Default"
+                                             UncheckedIcon="@Icons.Material.Filled.RadioButtonUnchecked" CheckedIcon="@Icons.Material.Filled.CheckCircle"
+                                             aria-label="@T["FixedDueTick", row.Cost.Name].Value" />
+                            }
+                            else
+                            {
+                                <span class="pspad-budget-fixed-due-slot" aria-hidden="true"></span>
+                            }
+                            <span class="pspad-budget-fixed-due-main">
+                                <span class="pspad-budget-fixed-due-name">@row.Cost.Name</span>
+                                @if (row.Due is { } due)
+                                {
+                                    <span class="pspad-budget-fixed-due-day">@T["FixedDueOn", FixedCostText.Day(due)]</span>
+                                }
+                            </span>
+                            <span class="@AmountClass(row)">@Signed(row)</span>
+                        </li>
+                    }
+                </ul>
+            }
+            <MudLink Class="pspad-budget-fixed-due-all" Href="@FixedHref" Typo="Typo.body2">@T["FixedDueAll"]</MudLink>
+        </ChildContent>
+    </PanelTile>
+}
+
+@code {
+    [Parameter, EditorRequired] public FixedCostRows Rows { get; set; } = FixedCostRows.None;
+
+    [Parameter, EditorRequired] public DateOnly Today { get; set; }
+
+    [Parameter, EditorRequired] public string FixedHref { get; set; } = "";
+
+    [Parameter] public bool ReadOnly { get; set; }
+
+    [Parameter] public EventCallback<FixedCostRow> OnTick { get; set; }
+
+    FixedCostsDue Due { get; set; } = FixedCostsDue.Of(FixedCostRows.None);
+
+    protected override void OnParametersSet() => Due = FixedCostsDue.Of(Rows);
+
+    static string Signed(FixedCostRow row) =>
+        MoneyText.SignedAmount(row.Cost.Kind == CategoryKind.Expense ? -row.Cost.Amount : row.Cost.Amount);
+
+    static string AmountClass(FixedCostRow row) =>
+        row.Cost.Kind == CategoryKind.Income ? "pspad-budget-fixed-due-amount pspad-budget-fixed-due-income" : "pspad-budget-fixed-due-amount";
+}

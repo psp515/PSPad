@@ -261,6 +261,30 @@ Always the current month (`State.Today`). `MudGrid Spacing="4"`:
   yyyy}" button (`.pspad-overview-start-month`) sending `StartBalanceMonth`.
   Without any snapshot and archived: "—" and "No balance yet".
 
+- **Fixed costs due** (`FixedCostsDueTile`, `.pspad-budget-fixed-due`): a
+  `PanelTile` in the side column under Net worth, titled "Fixed costs due",
+  linking to the Fixed view. Rule (`FixedCostsDue.Of`, App `State`, over
+  `FixedCostRows` of `specs/fixed-costs-design.md` §5.1): the budget's live
+  fixed costs, expenses and incomes, with no entry recorded this month,
+  ordered by `Due` (the linked task's due date, or a repeating task's next
+  open day from today), those without a due day last, then by name; the first
+  three show. The head reads "{N} of {M}": N unrecorded, M all live fixed
+  costs of the budget (the Fixed view's "{recorded} of {count}" counted the
+  other way). Each row: the tick, the name, "due {d MMM}" when there is a due
+  day, and the signed amount (income in the success colour). A link "All
+  fixed costs" opens the Fixed view.
+  - The tick (`FixedCostsDue.Ticks`) shows only when ticking would complete
+    the task today: a one-time task not yet done, or a repeating task whose
+    today's occurrence is open. It sends what a task row sends on that day,
+    `CompleteTask` or `CompleteOccurrence(today, true)` with `On = today`, and
+    the server records the cost as for any tick (`adr/0097`). It never
+    unticks. A row without the tick: a task missing from the reader's
+    replica (deleted, or a list they can't see), a repeating task not due
+    today, a done one-time task, or an archived budget.
+  - The row leaves the tile once the accrued entry syncs back.
+  - Hidden when the budget has no fixed costs. When all are recorded: one
+    muted sentence "All fixed costs recorded this month." and the link.
+
 ### 3.3 Entries (`BudgetEntriesTab`, `.pspad-entries`)
 
 Replaces `BudgetMonthTab`. The month row (§3.1) sits above the toolbar.
@@ -425,6 +449,9 @@ Every class `[UnitTest]`. Fixtures: `Given` (module), `MoneyEntries`,
   (`lg` grid classes, month menu in the month row), `StylesheetRulesTests`
   (holdings container query, month-control widths, nowrap head).
 - `StylesheetRulesTests` if it asserts on budget CSS.
+- `FixedCostsDueTests` (order, limit, counts, all recorded, hidden, when a
+  row ticks). E2E `46-fixed-costs.spec.ts`: the tile lists unrecorded costs,
+  ticking one there records it, then the all-recorded sentence.
 
 ## 5. Docs
 
