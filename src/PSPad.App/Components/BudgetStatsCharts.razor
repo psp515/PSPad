@@ -10,13 +10,11 @@
 <div class="pspad-budget-stats">
     <div class="pspad-budget-stats-side">
         <PanelTile Class="pspad-stats-forecast" Title="@T["Forecast", MoneyText.MonthTitle(Next)]" Icon="@Icons.Material.Outlined.Insights">
-            <Trail>
+            <ChildContent>
                 @if (ForecastHint is { } hint)
                 {
-                    <span class="pspad-budget-tile-hint">@hint</span>
+                    <p class="pspad-budget-tile-hint pspad-budget-forecast-hint">@hint</p>
                 }
-            </Trail>
-            <ChildContent>
                 @if (Usual.IsEmpty)
                 {
                     <EmptyState Inline="true" Message="@T["ForecastNeedsMonth"]" />

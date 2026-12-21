@@ -7,7 +7,7 @@ import {
 import { monthTitle, utcToday } from '../helpers/dates';
 import { goTo } from '../helpers/nav';
 import { closePanel, panel } from '../helpers/panels';
-import { bottomNav, phoneViewport } from '../helpers/shell';
+import { bottomNav, phoneViewport, topBar } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 
 const desktop = { width: 1440, height: 900 };
@@ -134,6 +134,17 @@ test('a budget reads as one hero, open category rows and side tiles, with Expens
     await expect(region(page, 'Where money went').getByRole('button', { name: /^Food/ })).toContainText('vs usual');
   });
 
+  await test.step('at 1440px the net, Income, Expenses and Expected month end share one row of the hero', async () => {
+    await expect(figure(page, 'Expected month end')).toBeVisible();
+    const tops = await Promise.all(['Income', 'Expenses', 'Expected month end']
+      .map(async (label) => (await figure(page, label).boundingBox())!));
+    const netBox = (await net.boundingBox())!;
+    for (const box of tops) {
+      expect(box.y).toBeLessThan(netBox.y + netBox.height);
+      expect(box.x).toBeGreaterThan(netBox.x + netBox.width - 1);
+    }
+  });
+
   await test.step('Stats shows its averages as one figure strip, range chips and accent-led charts', async () => {
     await showView(page, 'Stats');
     const strip = page.getByRole('group', { name: 'Monthly averages', exact: true });
@@ -154,6 +165,9 @@ test('a budget reads as one hero, open category rows and side tiles, with Expens
       return mark ?? '';
     });
     expect(firstBar).toBe(await primary());
+    const forecastTitle = page.getByRole('heading', { name: /forecast$/, level: 2 });
+    await expect(forecastTitle).toBeVisible();
+    expect(await forecastTitle.evaluate((heading) => heading.scrollWidth <= heading.clientWidth)).toBe(true);
     await showView(page, 'Overview');
   });
 
@@ -174,6 +188,10 @@ test('a budget reads as one hero, open category rows and side tiles, with Expens
     await expect(page.getByRole('button', { name: 'Add entry', exact: true })).toHaveCount(0);
     const bar = (await bottomNav(page).boundingBox())!;
     expect(pills.y + pills.height).toBeLessThan(bar.y);
+    const title = topBar(page).getByRole('heading', { level: 1 });
+    const titleBox = (await title.boundingBox())!;
+    const firstAction = (await topBar(page).getByRole('button').filter({ visible: true }).first().boundingBox())!;
+    expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(firstAction.x);
 
     await quick.getByRole('button', { name: 'Expense', exact: true }).click();
     await expect(panel(page).getByText('New expense', { exact: true })).toBeVisible();
