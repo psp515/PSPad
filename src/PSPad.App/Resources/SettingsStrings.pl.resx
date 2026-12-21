@@ -16,7 +16,7 @@
     <value>Język</value>
   </data>
   <data name="LanguageReloads" xml:space="preserve">
-    <value>Zmiana języka przeładowuje aplikację.</value>
+    <value>Zmiana przeładowuje aplikację</value>
   </data>
   <data name="SettingsSubtitle" xml:space="preserve">
     <value>Konto, wygląd i synchronizacja</value>
@@ -41,9 +41,6 @@
   </data>
   <data name="UnsyncedChanges.Many" xml:space="preserve">
     <value>{0} niezsynchronizowanych zmian nie dotarło jeszcze na serwer. Wylogowanie usunie je z tego urządzenia.</value>
-  </data>
-  <data name="ApplicationSettings" xml:space="preserve">
-    <value>Ustawienia aplikacji</value>
   </data>
   <data name="TimeZone" xml:space="preserve">
     <value>Strefa czasowa</value>
@@ -107,9 +104,6 @@
   </data>
   <data name="DiscardChange" xml:space="preserve">
     <value>Odrzuć tę zmianę</value>
-  </data>
-  <data name="DangerZone" xml:space="preserve">
-    <value>Strefa zagrożenia</value>
   </data>
   <data name="DeleteAccountWarning" xml:space="preserve">
     <value>Trwale usuwa twoje konto i wszystko, co w nim jest.</value>
@@ -209,5 +203,53 @@
   </data>
   <data name="NotificationsFailed" xml:space="preserve">
     <value>Nie udało się. Spróbuj ponownie.</value>
+  </data>
+  <data name="Password" xml:space="preserve">
+    <value>Hasło</value>
+  </data>
+  <data name="PasswordHint" xml:space="preserve">
+    <value>Otwiera dostawcę logowania</value>
+  </data>
+  <data name="ThisDevice" xml:space="preserve">
+    <value>To urządzenie</value>
+  </data>
+  <data name="ThisDeviceHint" xml:space="preserve">
+    <value>Wylogowuje tę przeglądarkę z PSPad</value>
+  </data>
+  <data name="Appearance" xml:space="preserve">
+    <value>Wygląd</value>
+  </data>
+  <data name="AccentHint" xml:space="preserve">
+    <value>Koloruje całą aplikację</value>
+  </data>
+  <data name="LanguageAndRegion" xml:space="preserve">
+    <value>Język i region</value>
+  </data>
+  <data name="TimeZoneHint" xml:space="preserve">
+    <value>Decyduje, co znaczy „dziś”</value>
+  </data>
+  <data name="HomeBudgetHint" xml:space="preserve">
+    <value>Widoczny w kafelku budżetu i szybkich akcjach</value>
+  </data>
+  <data name="Money" xml:space="preserve">
+    <value>Pieniądze</value>
+  </data>
+  <data name="DefaultCurrencyHint" xml:space="preserve">
+    <value>Dla nowych wpisów</value>
+  </data>
+  <data name="DeleteEllipsis" xml:space="preserve">
+    <value>Usuń…</value>
+  </data>
+  <data name="RemindersOnThisDevice" xml:space="preserve">
+    <value>Przypomnienia na tym urządzeniu</value>
+  </data>
+  <data name="NotificationsAllowThenCheck" xml:space="preserve">
+    <value>Zezwól tej stronie na powiadomienia w przeglądarce i wróć tutaj.</value>
+  </data>
+  <data name="NotificationsCheckAgain" xml:space="preserve">
+    <value>Sprawdź ponownie</value>
+  </data>
+  <data name="NotificationsStillBlocked" xml:space="preserve">
+    <value>Powiadomienia są nadal zablokowane w tej przeglądarce.</value>
   </data>
 </root>

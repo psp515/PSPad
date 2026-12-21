@@ -9,6 +9,7 @@ import { createList } from '../helpers/lists';
 import { goTo } from '../helpers/nav';
 import { closePanel, panel } from '../helpers/panels';
 import { bottomNav, phoneViewport, shellMenu } from '../helpers/shell';
+import { chooseTheme } from '../helpers/settings';
 import { signIn } from '../helpers/sign-in';
 import { createTasksOn } from '../helpers/tasks';
 import { daySection, goToMyDay, quickActions, weekDay } from '../helpers/today';
@@ -37,8 +38,7 @@ async function rootVariable(page: Page, name: string) {
 
 async function setDarkTheme(page: Page) {
   await goTo(page, 'Settings');
-  await page.getByRole('combobox', { name: 'Theme' }).click();
-  await page.getByRole('option', { name: 'Dark', exact: true }).click();
+  await chooseTheme(page, 'Dark');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 }
 

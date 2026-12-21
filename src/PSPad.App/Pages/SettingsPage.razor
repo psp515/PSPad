@@ -46,137 +46,161 @@
 
 <PageHeading Title="@S["Settings"]" Subtitle="@T["SettingsSubtitle"]" Icon="@Icons.Material.Outlined.Settings" />
 
-<MudGrid Spacing="4">
-    <MudItem xs="12" sm="6" lg="4" xl="3">
-        <MudPaper Outlined="true" Class="pa-4 pspad-account-card" role="region" aria-label="@S["Account"].Value">
-            <SectionHeading Title="@S["Account"]" />
-            <div class="d-flex align-center gap-3 mb-3">
-                <MudAvatar Style="@($"background:{AvatarColor.For(State.UserId)};color:#FFFFFF")" Size="Size.Large">
+<div class="pspad-settings">
+    <SettingGroup Title="@S["Account"]">
+        <SettingRow Label="@(State.DisplayName.Length > 0 ? State.DisplayName : State.Email)"
+                    Hint="@(State.DisplayName.Length > 0 ? State.Email : null)" Class="pspad-settings-account">
+            <Lead>
+                <MudAvatar Class="pspad-settings-avatar" Style="@($"background:{AvatarColor.For(State.UserId)}")">
                     @AvatarColor.InitialOf(State.DisplayName.Length > 0 ? State.DisplayName : State.Email)
                 </MudAvatar>
-                <div>
-                    <MudText Typo="Typo.body1">@State.DisplayName</MudText>
-                    <MudText Typo="Typo.body2" Color="Color.Secondary">@State.Email</MudText>
-                </div>
+            </Lead>
+        </SettingRow>
+        <SettingRow Label="@T["Password"]" Hint="@T["PasswordHint"]">
+            <MudButton Href="@KeycloakAccountConsole.UrlFor(Configuration["Keycloak:Authority"]!)" Target="_blank"
+                       Variant="Variant.Text" Color="Color.Primary" EndIcon="@Icons.Material.Filled.OpenInNew">
+                @T["ChangePassword"]
+            </MudButton>
+        </SettingRow>
+        <SettingRow Label="@T["ThisDevice"]" Hint="@(Connectivity.IsOnline ? T["ThisDeviceHint"] : T["SignOutNeedsConnection"])">
+            <MudButton OnClick="@SignOutAsync" Variant="Variant.Text" Color="Color.Primary"
+                       Disabled="@(!Connectivity.IsOnline || _signingOut)">
+                @T["SignOut"]
+            </MudButton>
+        </SettingRow>
+    </SettingGroup>
+
+    <SettingGroup Title="@T["Appearance"]">
+        <SettingRow Label="@T["Theme"]">
+            <div class="pspad-theme-choice" role="group" aria-label="@T["Theme"].Value">
+                @foreach (var mode in ThemeModes)
+                {
+                    var selected = Preference.Mode == mode;
+                    <button type="button" class="@(selected ? "pspad-theme-option pspad-theme-option-selected" : "pspad-theme-option")"
+                            aria-pressed="@(selected ? "true" : "false")" @onclick="@(() => SelectThemeAsync(mode))">
+                        @T[$"Theme{mode}"]
+                    </button>
+                }
             </div>
-            <MudStack Row="true" Wrap="Wrap.Wrap" Spacing="2">
-                <MudButton Class="pspad-change-password" Href="@KeycloakAccountConsole.UrlFor(Configuration["Keycloak:Authority"]!)"
-                           Target="_blank" StartIcon="@Icons.Material.Filled.Password" Variant="Variant.Outlined">
-                    @T["ChangePassword"]
-                </MudButton>
-                <MudButton Class="pspad-sign-out" OnClick="@SignOutAsync" StartIcon="@Icons.Material.Filled.Logout"
-                           Color="Color.Error" Variant="Variant.Outlined" Disabled="@(!Connectivity.IsOnline || _signingOut)">
-                    @T["SignOut"]
-                </MudButton>
-            </MudStack>
-            @if (!Connectivity.IsOnline)
-            {
-                <MudText Typo="Typo.caption" Class="d-block mt-2 pspad-sign-out-offline">
-                    @T["SignOutNeedsConnection"]
-                </MudText>
-            }
-        </MudPaper>
-    </MudItem>
-    <MudItem xs="12" sm="6" lg="4" xl="3">
-        <MudPaper Outlined="true" Class="pa-4 pspad-application-settings">
-            <SectionHeading Title="@T["ApplicationSettings"]" />
-            <MudAutocomplete T="string" Value="@State.TimeZone" ValueChanged="@ApplyTimeZoneAsync"
-                             SearchFunc="@SearchTimeZonesAsync" Label="@T["TimeZone"]"
-                             Variant="Variant.Outlined" Margin="Margin.Dense" ResetValueOnEmptyText="false" />
-            <MudText Typo="Typo.caption">@T["TimeZoneNeedsConnection"]</MudText>
-            @if (_rejected)
-            {
-                <MudText Typo="Typo.caption" Color="Color.Error">@S["ThatChangeDidNotGoThrough"]</MudText>
-            }
-            <MudSelect T="string" Class="pspad-language mt-3" Label="@T["Language"]"
-                       Variant="Variant.Outlined" Margin="Margin.Dense"
+        </SettingRow>
+        <SettingRow Label="@T["Accent"]" Hint="@T["AccentHint"]" Class="pspad-settings-accent">
+            <AccentPicker />
+        </SettingRow>
+    </SettingGroup>
+
+    <SettingGroup Title="@T["LanguageAndRegion"]">
+        <SettingRow Label="@T["Language"]" Hint="@T["LanguageReloads"]">
+            <MudSelect T="string" Class="pspad-setting-select" Label="@T["Language"]"
+                       Variant="Variant.Text" Margin="Margin.Dense" Underline="false"
                        Value="@Languages.Language" ValueChanged="@ApplyLanguageAsync">
                 @foreach (var language in SupportedLanguages.All)
                 {
                     <MudSelectItem T="string" Value="@language">@NativeName(language)</MudSelectItem>
                 }
             </MudSelect>
-            <MudText Typo="Typo.caption">@T["LanguageReloads"]</MudText>
-            <MudSelect T="string" Class="pspad-default-currency mt-3" Label="@T["DefaultCurrency"]"
-                       Variant="Variant.Outlined" Margin="Margin.Dense"
-                       Value="@_defaultCurrency" ValueChanged="@ApplyDefaultCurrencyAsync">
-                @foreach (var currency in Currencies.All)
+        </SettingRow>
+        <SettingRow Label="@T["TimeZone"]">
+            <HintContent>
+                @if (_rejected)
                 {
-                    <MudSelectItem T="string" Value="@currency">@currency</MudSelectItem>
+                    <span class="mud-error-text">@S["ThatChangeDidNotGoThrough"]</span>
                 }
-            </MudSelect>
-            @if (_homeChoices.Count > 0)
-            {
-                <MudSelect T="Guid?" Class="pspad-home-budget mt-3" Label="@T["HomeBudget"]" Variant="Variant.Outlined" Margin="Margin.Dense"
-                           Value="@_homeBudget" ValueChanged="@ApplyHomeBudgetAsync"
+                else if (!Connectivity.IsOnline)
+                {
+                    @T["TimeZoneNeedsConnection"]
+                }
+                else
+                {
+                    @T["TimeZoneHint"]
+                }
+            </HintContent>
+            <ChildContent>
+                <MudAutocomplete T="string" Class="pspad-setting-select pspad-setting-time-zone" Value="@State.TimeZone"
+                                 ValueChanged="@ApplyTimeZoneAsync" SearchFunc="@SearchTimeZonesAsync" Label="@T["TimeZone"]"
+                                 Variant="Variant.Text" Margin="Margin.Dense" Underline="false" ResetValueOnEmptyText="false" />
+            </ChildContent>
+        </SettingRow>
+    </SettingGroup>
+
+    <SettingGroup Title="@S["MyDay"]">
+        @if (_homeChoices.Count > 0)
+        {
+            <SettingRow Label="@T["HomeBudget"]" Hint="@T["HomeBudgetHint"]">
+                <MudSelect T="Guid?" Class="pspad-setting-select" Label="@T["HomeBudget"]" Variant="Variant.Text"
+                           Margin="Margin.Dense" Underline="false" Value="@_homeBudget" ValueChanged="@ApplyHomeBudgetAsync"
                            ToStringFunc="@(id => _homeChoices.FirstOrDefault(budget => budget.Id == id)?.Name ?? "")">
                     @foreach (var budget in _homeChoices)
                     {
                         <MudSelectItem T="Guid?" Value="@budget.Id">@budget.Name</MudSelectItem>
                     }
                 </MudSelect>
-            }
-            <MudSwitch T="bool" Class="pspad-keep-finished mt-3" Color="Color.Primary"
-                       Value="@_showFinished" ValueChanged="@ApplyShowFinishedAsync">@T["KeepFinishedOnSchedule"]</MudSwitch>
-            <MudText Typo="Typo.caption" Class="d-block">@T["KeepFinishedOnScheduleHint"]</MudText>
-            <MudSelect T="ThemeMode" Value="@Preference.Mode" ValueChanged="@SelectThemeAsync" Label="@T["Theme"]"
-                       Variant="Variant.Outlined" Margin="Margin.Dense" Class="mt-4">
-                @foreach (var mode in Enum.GetValues<ThemeMode>())
+            </SettingRow>
+        }
+        <SettingRow Label="@T["KeepFinishedOnSchedule"]" Hint="@T["KeepFinishedOnScheduleHint"]">
+            <MudSwitch T="bool" Class="pspad-setting-switch" Color="Color.Primary"
+                       Value="@_showFinished" ValueChanged="@ApplyShowFinishedAsync">
+                <span class="pspad-sr-only">@T["KeepFinishedOnSchedule"]</span>
+            </MudSwitch>
+        </SettingRow>
+    </SettingGroup>
+
+    <SettingGroup Title="@T["Money"]">
+        <SettingRow Label="@T["DefaultCurrency"]" Hint="@T["DefaultCurrencyHint"]">
+            <MudSelect T="string" Class="pspad-setting-select" Label="@T["DefaultCurrency"]"
+                       Variant="Variant.Text" Margin="Margin.Dense" Underline="false"
+                       Value="@_defaultCurrency" ValueChanged="@ApplyDefaultCurrencyAsync">
+                @foreach (var currency in Currencies.All)
                 {
-                    <MudSelectItem T="ThemeMode" Value="@mode">@T[$"Theme{mode}"]</MudSelectItem>
+                    <MudSelectItem T="string" Value="@currency">@currency</MudSelectItem>
                 }
             </MudSelect>
-            <MudText Typo="Typo.caption" Class="d-block mt-4 mb-2">@T["Accent"]</MudText>
-            <AccentPicker />
-        </MudPaper>
-    </MudItem>
+        </SettingRow>
+    </SettingGroup>
+
     <NotificationsCard />
-    <MudItem xs="12" sm="6" lg="4" xl="3">
-        <MudPaper Outlined="true" Class="pa-4" id="sync">
-            <SectionHeading Title="@T["Sync"]" />
-            <MudText Typo="Typo.body2" Color="@(Failed ? Color.Error : Color.Default)">@SyncLine</MudText>
-            <MudText Typo="Typo.caption" Class="d-block mb-3 pspad-muted">@LastSyncedText</MudText>
-            @if (SyncStatus.LastRejections.Count > 0)
-            {
-                <MudText Typo="Typo.body2" Color="Color.Error">@T["CouldNotBeSaved"]</MudText>
-                <MudList T="string" Dense="true" ReadOnly="true" Class="pspad-sync-rejections mb-3">
-                    @foreach (var rejection in SyncStatus.LastRejections)
-                    {
-                        <MudListItem T="string" Class="pspad-sync-rejection" Icon="@Icons.Material.Outlined.ErrorOutline"
-                                     IconColor="Color.Error" Text="@rejection" />
-                    }
-                </MudList>
+
+    <SettingGroup Title="@T["Sync"]">
+        <SettingRow Id="sync" Label="@SyncLine" Hint="@LastSyncedText" Class="@(Failed ? "pspad-settings-sync-failed" : "")">
+            <SyncButton Labeled="true" />
+        </SettingRow>
+        @if (SyncStatus.LastRejections.Count > 0)
+        {
+            <SettingRow Label="@T["CouldNotBeSaved"]" Danger="true"
+                        Hint="@(SyncStatus.HasStuckChange ? T["StuckChangeHoldsBack"].Value : null)">
                 @if (SyncStatus.HasStuckChange)
                 {
-                    <MudText Typo="Typo.caption" Class="d-block mb-2">
-                        @T["StuckChangeHoldsBack"]
-                    </MudText>
-                    <MudButton Class="pspad-discard-stuck mb-3" Color="Color.Error" Variant="Variant.Outlined"
-                               OnClick="@SyncStatus.DiscardStuckChangeAsync">
+                    <MudButton Variant="Variant.Text" Color="Color.Error" OnClick="@SyncStatus.DiscardStuckChangeAsync">
                         @T["DiscardChange"]
                     </MudButton>
                 }
-            }
-            <SyncButton Labeled="true" />
-        </MudPaper>
-    </MudItem>
-    <MudItem xs="12" sm="6" lg="4" xl="3">
-        <MudPaper Outlined="true" Class="pa-4">
-            <SectionHeading Title="@T["DangerZone"]" Color="Color.Error" />
-            <MudText Typo="Typo.body2" Class="mb-3">
+            </SettingRow>
+            <MudList T="string" Dense="true" ReadOnly="true" Class="pspad-sync-rejections">
+                @foreach (var rejection in SyncStatus.LastRejections)
+                {
+                    <MudListItem T="string" Icon="@Icons.Material.Outlined.ErrorOutline" IconColor="Color.Error" Text="@rejection" />
+                }
+            </MudList>
+        }
+    </SettingGroup>
+
+    <div class="pspad-settings-delete">
+        <SettingRow Label="@T["DeleteAccount"]" Danger="true">
+            <HintContent>
                 @T["DeleteAccountWarning"]
-            </MudText>
-            <MudButton Class="pspad-delete-account" Color="Color.Error" Variant="Variant.Outlined"
-                       Disabled="@(!Connectivity.IsOnline)" OnClick="@OpenDeleteAccountDialogAsync">
-                @T["DeleteAccount"]
-            </MudButton>
-            @if (!Connectivity.IsOnline)
-            {
-                <MudText Typo="Typo.caption" Class="mt-2">@T["RequiresConnection"]</MudText>
-            }
-        </MudPaper>
-    </MudItem>
-</MudGrid>
+                @if (!Connectivity.IsOnline)
+                {
+                    <span class="d-block">@T["RequiresConnection"]</span>
+                }
+            </HintContent>
+            <ChildContent>
+                <MudButton Variant="Variant.Text" Color="Color.Error" Disabled="@(!Connectivity.IsOnline)"
+                           OnClick="@OpenDeleteAccountDialogAsync" aria-label="@T["DeleteAccount"].Value">
+                    @T["DeleteEllipsis"]
+                </MudButton>
+            </ChildContent>
+        </SettingRow>
+    </div>
+</div>
 
 @code {
     bool _rejected;
@@ -186,6 +210,8 @@
     bool _showFinished;
     int _pendingCommands;
     bool _signingOut;
+
+    static readonly ThemeMode[] ThemeModes = [ThemeMode.Light, ThemeMode.Dark, ThemeMode.System];
 
     static readonly string[] TimeZoneIds =
         TimeZoneInfo.GetSystemTimeZones().Select(zone => zone.Id).OrderBy(id => id, StringComparer.Ordinal).ToArray();
