@@ -184,6 +184,12 @@ accent gets plain greys.
 real hue; the neutrals only whisper it. If an element is coloured and it is
 not state, the active place or the main action, it is wrong.
 
+**Public surfaces.** The docs and landing site (`docs/src/styles/theme.css`)
+and the signed-out welcome page (`--pspad-welcome-*` in `app.css`) use the
+same Amber tokens: Amber and Amber Night for links, focus rings and the one
+filled call to action, Ground, Surface, Raised, Ink and Ink Muted as above,
+lines as Ink at low alpha. They follow Amber by value, not the user's accent.
+
 ## Typography
 
 **Font:** Roboto (300, 400, 500, 700, self-hosted in `wwwroot/fonts`),

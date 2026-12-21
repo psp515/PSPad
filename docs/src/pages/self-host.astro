@@ -419,10 +419,10 @@ curl -fsSLo mongo-entrypoint.sh {raw}/mongo-entrypoint.sh</CodeBlock>
     font-size: 0.8rem;
     font-weight: 700;
   }
-  .steps .is-done { color: var(--primary); }
-  .steps .is-done .n { background: var(--primary); color: var(--background); }
-  .steps .is-current { background: var(--primary); color: var(--background); font-weight: 600; }
-  .steps .is-current .n { background: var(--background); color: var(--primary); }
+  .steps .is-done { color: var(--text); }
+  .steps .is-done .n { background: color-mix(in srgb, var(--primary) 22%, var(--surface)); color: var(--text); }
+  .steps .is-current { background: var(--raised); color: var(--text); font-weight: 600; }
+  .steps .is-current .n { background: var(--primary); color: var(--on-primary); }
 
   .panel {
     border: 1px solid var(--lines);

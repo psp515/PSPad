@@ -1,13 +1,15 @@
 :root {
-  --primary: #4E7A5E;
-  --secondary: #6E8F7C;
-  --background: #F7F8F5;
+  --primary: #8A5A00;
+  --secondary: #6B4500;
+  --on-primary: #FFFFFF;
+  --background: #F6F3EE;
   --surface: #FFFFFF;
-  --raised: #EDF1EA;
-  --lines: #DCE3D9;
-  --text: #1E2A22;
-  --muted: #66736B;
-  --warning: #B26A00;
+  --raised: #EEE9E0;
+  --lines: color-mix(in srgb, var(--text) 12%, transparent);
+  --lines-strong: color-mix(in srgb, var(--text) 22%, transparent);
+  --text: #1D1B16;
+  --muted: #696359;
+  --warning: #D84315;
   --radius: 12px;
   --measure: 68ch;
   --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -17,29 +19,33 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --primary: #8FBF9F;
-    --secondary: #7FAE94;
-    --background: #1B211C;
-    --surface: #232A24;
-    --raised: #1F251F;
-    --lines: #333B34;
-    --text: #E4E9E4;
-    --muted: #94A199;
-    --warning: #E0B252;
+    --primary: #F2B84B;
+    --secondary: #F7CF7F;
+    --on-primary: #241A06;
+    --background: #0E0D0B;
+    --surface: #161512;
+    --raised: #1C1A17;
+    --lines: color-mix(in srgb, var(--text) 12%, transparent);
+    --lines-strong: color-mix(in srgb, var(--text) 22%, transparent);
+    --text: #F1EEE9;
+    --muted: #B6B2AA;
+    --warning: #FF8A65;
     color-scheme: dark;
   }
 }
 
 :root[data-theme='dark'] {
-  --primary: #8FBF9F;
-  --secondary: #7FAE94;
-  --background: #1B211C;
-  --surface: #232A24;
-  --raised: #1F251F;
-  --lines: #333B34;
-  --text: #E4E9E4;
-  --muted: #94A199;
-  --warning: #E0B252;
+  --primary: #F2B84B;
+  --secondary: #F7CF7F;
+  --on-primary: #241A06;
+  --background: #0E0D0B;
+  --surface: #161512;
+  --raised: #1C1A17;
+  --lines: color-mix(in srgb, var(--text) 12%, transparent);
+  --lines-strong: color-mix(in srgb, var(--text) 22%, transparent);
+  --text: #F1EEE9;
+  --muted: #B6B2AA;
+  --warning: #FF8A65;
   color-scheme: dark;
 }
 
@@ -148,15 +154,15 @@ th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; colo
   transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
 }
 
-.button-primary { background: var(--primary); color: var(--background); }
-.button-secondary { background: transparent; color: var(--primary); }
+.button-primary { background: var(--primary); color: var(--on-primary); }
+.button-secondary { background: transparent; color: var(--text); border-color: var(--lines-strong); }
 
 @media (hover: hover) {
   .button:hover:not(:disabled) {
     transform: translateY(-2px);
     box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 35%, transparent);
   }
-  .button-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+  .button-secondary:hover:not(:disabled) { background: color-mix(in srgb, var(--text) 6%, transparent); box-shadow: none; }
 }
 
 .button:active:not(:disabled) {
