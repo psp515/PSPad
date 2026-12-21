@@ -107,6 +107,15 @@ public class ChartThemeTests
     }
 
     [Fact]
+    public void StackedBarsDrawNothingForAZeroDay()
+    {
+        var colors = ChartTheme.ColorsOf(PSPadTheme.For(Accent.Amber), true);
+
+        Assert.False(colors.ComparisonOptions<StackedBarChartOptions>().ShowZeroValues);
+        Assert.False(colors.CategoricalOptions<StackedBarChartOptions>(3).ShowZeroValues);
+    }
+
+    [Fact]
     public void FewerCategoriesTakeTheFirstColours()
     {
         var colors = ChartTheme.ColorsOf(PSPadTheme.For(Accent.Teal), true);

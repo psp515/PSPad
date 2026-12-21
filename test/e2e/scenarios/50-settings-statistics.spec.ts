@@ -196,6 +196,23 @@ test('Statistics shows a figure strip and themed charts, with the log on its own
     await expect(page.getByRole('table', { name: 'Captured into the Inbox each week' })).toHaveCount(1);
   });
 
+  await test.step('every chart draws across its tile, the side-column captures chart too', async () => {
+    for (const name of ['Done per day', 'Open tasks', 'Inbox captures per week']) {
+      const drawn = () => tile(page, name).evaluate((panel) => {
+        const plot = [...panel.querySelectorAll('svg')]
+          .sort((a, b) => b.getBoundingClientRect().width - a.getBoundingClientRect().width)[0];
+        const boxes = [...plot.querySelectorAll('path')].map((path) => path.getBoundingClientRect());
+        const width = Math.max(...boxes.map((box) => box.right)) - Math.min(...boxes.map((box) => box.left));
+        return {
+          share: width / panel.getBoundingClientRect().width,
+          scale: plot.viewBox.baseVal.width / plot.getBoundingClientRect().width,
+        };
+      });
+      await expect.poll(async () => (await drawn()).share).toBeGreaterThanOrEqual(0.6);
+      expect(Math.abs((await drawn()).scale - 1)).toBeLessThan(0.05);
+    }
+  });
+
   await test.step('where the work went is ranked, and sits in the 320px side column', async () => {
     const goals = tile(page, 'Where the work went');
     await expect(goals.getByRole('listitem')).toHaveText([/^Release 2\.4\s*18/, /^No goal\s*9/, /^Run 10k\s*3/]);

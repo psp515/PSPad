@@ -40,6 +40,11 @@ public sealed record ChartColors(
             line.ShowDataMarkers = false;
         }
 
+        if (options is StackedBarChartOptions stacked)
+        {
+            stacked.ShowZeroValues = false;
+        }
+
         return options;
     }
 }
