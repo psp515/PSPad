@@ -51,6 +51,7 @@
 }
 
 .pspad-habit-open {
+    align-items: flex-start;
     appearance: none;
     border: 0;
     background: none;
