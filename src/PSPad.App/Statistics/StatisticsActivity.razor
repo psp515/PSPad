@@ -1,0 +1,60 @@
+@using PSPad.App.Components
+@using PSPad.Contracts
+@inject IStringLocalizer<StatisticsStrings> T
+
+@if (Records.Count == 0)
+{
+    <EmptyState Inline="true" Message="@T["NothingHappened"]" />
+}
+else
+{
+    @foreach (var day in Records.GroupBy(DayOf))
+    {
+        <section class="pspad-activity-day" aria-labelledby="@HeadingId(day.Key)">
+            <SectionHeading Title="@day.Key.ToString("d MMM yyyy")" Id="@HeadingId(day.Key)" Count="@day.Count()" />
+            <div class="pspad-activity-rows">
+                @foreach (var record in day)
+                {
+                    @if (record.CurrentStatus == "Gone")
+                    {
+                        <div class="pspad-activity-row pspad-record-gone">
+                            <RecordRow Record="@record" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="pspad-activity-row pspad-activity-row-open" role="button" tabindex="0"
+                             @onclick="@(() => OnOpen.InvokeAsync(record))" @onkeydown="@(args => OpenOnKey(args, record))">
+                            <RecordRow Record="@record" />
+                        </div>
+                    }
+                }
+            </div>
+        </section>
+    }
+
+    <MudButton Variant="Variant.Text" Color="Color.Primary" Class="mt-2" OnClick="@OnLoadOlder">@T["LoadOlder"]</MudButton>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<StatisticsRecordView> Records { get; set; } = [];
+
+    [Parameter, EditorRequired] public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+    [Parameter] public EventCallback<StatisticsRecordView> OnOpen { get; set; }
+
+    [Parameter] public EventCallback OnLoadOlder { get; set; }
+
+    DateOnly DayOf(StatisticsRecordView record) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(record.At, Zone).Date);
+
+    static string HeadingId(DateOnly day) => $"activity-day-{day:yyyyMMdd}";
+
+    async Task OpenOnKey(KeyboardEventArgs args, StatisticsRecordView record)
+    {
+        if (args.Key is "Enter" or " ")
+        {
+            await OnOpen.InvokeAsync(record);
+        }
+    }
+}
