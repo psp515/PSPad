@@ -1,6 +1,6 @@
 import { expect, test } from '../fixtures/accounts';
 import { createBudget, region, showView } from '../helpers/budgets';
-import { openXtbImport, statementErrorRow, stubQuotes, xtbAccount, xtbStatement } from '../helpers/investments';
+import { landedOnAccount, openXtbImport, statementErrorRow, stubQuotes, xtbAccount, xtbStatement } from '../helpers/investments';
 import { panel } from '../helpers/panels';
 import { desktopViewport, phoneViewport } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
@@ -34,7 +34,7 @@ test('an XTB export imports into a new account, lists its wrong row, and the acc
     await page.getByRole('textbox', { name: 'Name' }).fill(accountName);
     await expect(page.getByText('PLN', { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Create account and import 4 operations' }).click();
-    await expect(page.getByRole('heading', { name: 'Investments', exact: true })).toBeVisible();
+    await landedOnAccount(page, accountName);
     const position = page.getByRole('button', { name: /^ACM\.PL / });
     await expect(position).toBeVisible();
     await expect(position).toContainText('1,000.00');
@@ -46,11 +46,12 @@ test('an XTB export imports into a new account, lists its wrong row, and the acc
     await page.getByRole('button', { name: 'Expand chart' }).click();
     const dialog = page.getByRole('dialog');
     await expect(dialog).toContainText('Value over time');
-    const chartView = dialog.getByRole('group', { name: 'Chart' });
-    await expect(chartView.getByRole('checkbox', { name: 'Value' })).toBeChecked();
-    await chartView.getByRole('checkbox', { name: 'Profit' }).click();
-    await expect(chartView.getByRole('checkbox', { name: 'Profit' })).toBeChecked();
-    await expect(chartView.getByRole('checkbox', { name: 'Value' })).not.toBeChecked();
+    await expect(dialog.getByRole('group', { name: 'Range' }).getByRole('button', { name: '1Y', pressed: true })).toBeVisible();
+    const chartView = dialog.getByRole('tablist', { name: 'Chart' });
+    await expect(chartView.getByRole('tab', { name: 'Value' })).toHaveAttribute('aria-selected', 'true');
+    await chartView.getByRole('tab', { name: 'Profit' }).click();
+    await expect(chartView.getByRole('tab', { name: 'Profit' })).toHaveAttribute('aria-selected', 'true');
+    await expect(chartView.getByRole('tab', { name: 'Value' })).toHaveAttribute('aria-selected', 'false');
     await page.keyboard.press('Escape');
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });

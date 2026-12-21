@@ -1,55 +1,40 @@
 @inject IStringLocalizer<InvestmentsStrings> T
 
-<div class="@($"pspad-position {(_expanded ? "pspad-position-open" : "")}")">
-    <button type="button" class="pspad-holding-row pspad-position-row" aria-expanded="@(_expanded ? "true" : "false")"
+<div class="@($"pspad-portfolio-position {(_expanded ? "pspad-portfolio-position-open" : "")}".Trim())">
+    <button type="button" class="pspad-portfolio-row" aria-expanded="@(_expanded ? "true" : "false")"
             @onclick="@(() => _expanded = !_expanded)">
-        <span class="d-flex align-center gap-3 pspad-holding-main">
-            <span class="pspad-holding-icon pspad-holding-icon-investment" aria-hidden="true">
-                <MudIcon Icon="@Icons.Material.Outlined.ShowChart" Size="Size.Small" />
-            </span>
-            <span class="d-flex flex-column pspad-holding-text">
-                <span class="pspad-holding-name pspad-position-ticker">@Position.Ticker</span>
-                <span class="pspad-holding-sub">@Name · @T["AverageShort", InvestmentText.Price(Position.AveragePrice)]</span>
+        <span class="pspad-portfolio-row-text">
+            <span class="pspad-portfolio-row-title"><span class="pspad-portfolio-ticker">@Position.Ticker</span> @Name</span>
+            <span class="pspad-portfolio-row-meta">
+                @Holding@if (Position.PriceDay is { } priced)
+                {
+                    <span class="@(Stale ? "pspad-stale" : "")"> · @PriceDayText(priced)</span>
+                }
             </span>
         </span>
-        <span class="pspad-holding-cell pspad-position-quantity">@InvestmentText.Quantity(Position.Quantity)</span>
-        <span class="pspad-holding-cell d-flex flex-column pspad-position-price">
-            <span>@(Position.LastClose is { } close ? $"{InvestmentText.Price(close)} {PriceCurrency}" : "—")</span>
-            @if (Position.PriceDay is { } priced)
-            {
-                <span class="@($"pspad-holding-sub pspad-position-price-day {(Stale ? "pspad-stale" : "")}")">@PriceDayText(priced)</span>
-            }
-        </span>
-        <span class="pspad-holding-values">
-            <span class="pspad-holding-pln pspad-position-value">
-                <span>@InvestmentText.Money(Position.Value, Currency)</span>
-                <SecondaryAmount Text="@Secondary?.MoneyFromAccount(Position.Value)" />
-            </span>
-            <span class="@($"pspad-holding-today d-flex flex-column pspad-position-profit {InvestmentText.Tone(Position.Unrealized)}")">
-                <span>@InvestmentText.Signed(Position.Unrealized)</span>
-                <SecondaryAmount Text="@Secondary?.SignedFromAccount(Position.Unrealized)" />
-                <span class="pspad-position-share">@InvestmentText.Percent(_text.UnrealizedShare)</span>
-            </span>
+        <span class="pspad-portfolio-row-figures">
+            <span class="pspad-portfolio-row-value">@InvestmentText.Money(Position.Value, Currency)</span>
+            <span class="@($"pspad-portfolio-row-result {InvestmentText.Tone(Position.Unrealized)}".Trim())">@InvestmentText.Signed(Position.Unrealized) · @InvestmentText.Percent(_text.UnrealizedShare)</span>
         </span>
     </button>
     @if (_text.Warning is not null || Suggestions.Count > 0)
     {
-        <div class="d-flex align-center flex-wrap gap-2 px-4 pb-2 pspad-position-warning">
+        <div class="pspad-portfolio-warnings">
             @if (_text.Warning is { } warning)
             {
-                <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined" Class="ma-0">@warning</MudChip>
-                @if (_text.OffersFixSymbol)
-                {
-                    <MudButton Class="pspad-fix-symbol" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
-                               OnClick="@(() => OnFixSymbol.InvokeAsync(Position.Ticker))">@T["FixSymbol"]</MudButton>
-                }
+                <span class="pspad-portfolio-warning">
+                    <span class="pspad-stale">@warning</span>
+                    @if (_text.OffersFixSymbol)
+                    {
+                        <MudButton Class="pspad-fix-symbol" Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
+                                   OnClick="@(() => OnFixSymbol.InvokeAsync(Position.Ticker))">@T["FixSymbol"]</MudButton>
+                    }
+                </span>
             }
             @foreach (var split in Suggestions)
             {
-                <span @key="split" class="d-flex align-center flex-wrap gap-2">
-                    <MudChip T="string" Size="Size.Small" Color="Color.Warning" Variant="Variant.Outlined" Class="ma-0">
-                        @T["SplitNotApplied", split.Numerator, split.Denominator, InvestmentText.Day(split.On)]
-                    </MudChip>
+                <span @key="split" class="pspad-portfolio-warning">
+                    <span class="pspad-stale">@T["SplitNotApplied", split.Numerator, split.Denominator, InvestmentText.Day(split.On)]</span>
                     <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
                                OnClick="@(() => OnApplySplit.InvokeAsync((Position.Ticker, split)))">@T["ApplySplit"]</MudButton>
                     <MudButton Size="Size.Small" Variant="Variant.Text" Color="Color.Primary"
@@ -60,8 +45,12 @@
     }
     @if (_expanded)
     {
-        <div class="px-4 pb-4 d-flex flex-column gap-3 pspad-position-detail">
+        <div class="pspad-portfolio-detail">
             <MudText Typo="Typo.caption" Class="pspad-muted">@Caption</MudText>
+            @if (Secondary is not null)
+            {
+                <MudText Typo="Typo.caption" Class="pspad-muted pspad-portfolio-detail-secondary">@Secondary.MoneyFromAccount(Position.Value) · @Secondary.SignedFromAccount(Position.Unrealized)</MudText>
+            }
             @if (History is not null)
             {
                 <PriceChart Ticker="@Position.Ticker" History="@History" Markers="@Markers" AccountCurrency="@Currency" Today="@Today" />
@@ -163,6 +152,10 @@
     protected override void OnParametersSet() => _text = PositionText.For(Position, T);
 
     string PriceCurrency => History?.Currency ?? "";
+
+    string Holding => Position.LastClose is { } close
+        ? $"{InvestmentText.Quantity(Position.Quantity)} × {InvestmentText.Price(close)} {PriceCurrency} · {T["AverageShort", InvestmentText.Price(Position.AveragePrice)]}"
+        : $"{InvestmentText.Quantity(Position.Quantity)} · {T["AverageShort", InvestmentText.Price(Position.AveragePrice)]}";
 
     string PriceDayText(DateOnly day) => Stale ? T["PricesStale", InvestmentText.Day(day)] : T["PricesFrom", InvestmentText.Day(day)];
 

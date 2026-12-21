@@ -8,7 +8,7 @@
                 <MudIcon Icon="@Icons.Material.Outlined.ShowChart" Size="Size.Small" />
             </span>
             <div class="d-flex flex-column flex-grow-1 pspad-account-card-text">
-                <MudLink Href="@InvestmentLinks.For(Account.Id)" Typo="Typo.h6" Class="pspad-budget-card-name pspad-account-card-name">@Account.Name</MudLink>
+                <MudLink Href="@InvestmentLinks.For(Account.Id)" Typo="Typo.subtitle1" Color="Color.Inherit" Class="pspad-account-card-name">@Account.Name</MudLink>
                 <MudText Typo="Typo.caption" Class="pspad-muted">@Subtitle</MudText>
             </div>
             <MudMenu Icon="@Icons.Material.Filled.MoreVert" Size="Size.Small" Dense="true" AriaLabel="@Shared["Actions"].Value"
@@ -30,11 +30,11 @@
         {
             <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Class="ml-0">@T["Archived"]</MudChip>
         }
-        <div class="d-flex flex-wrap gap-8 mt-3">
-            <MoneyFigure Class="pspad-account-card-value" Label="@T["Value"]" Text="@InvestmentText.Money(Figures?.Value ?? 0m, Account.Currency)"
-                         Secondary="@Secondary?.Money(Secondary.Pln.ValuePln)" />
-            <MoneyFigure Class="pspad-account-card-profit" Label="@T["Profit"]" Text="@ProfitText" Negative="@(Figures?.TotalProfit < 0)"
-                         Secondary="@Secondary?.Signed(Secondary.Pln.TotalProfitPln)" />
+        <div class="pspad-account-card-figures">
+            <Figure Class="pspad-account-card-value" Label="@T["Value"]" Value="@InvestmentText.Money(Figures?.Value ?? 0m, Account.Currency)"
+                    Meta="@Secondary?.Money(Secondary.Pln.ValuePln)" />
+            <Figure Class="pspad-account-card-profit" Label="@T["Profit"]" Value="@ProfitText" Meta="@Secondary?.Signed(Secondary.Pln.TotalProfitPln)"
+                    Tone="@ProfitTone" />
         </div>
         <MudText Typo="Typo.caption" Class="pspad-muted d-block mt-2">@Details</MudText>
     </MudCardContent>
@@ -66,6 +66,13 @@
         : InvestmentOverview.ShareOf(Figures.TotalProfit, Figures.NetDeposits) is { } share
             ? $"{InvestmentText.Signed(Figures.TotalProfit)} · {InvestmentText.Percent(share)}"
             : InvestmentText.Signed(Figures.TotalProfit);
+
+    FigureTone ProfitTone => Figures?.TotalProfit switch
+    {
+        > 0 => FigureTone.Positive,
+        < 0 => FigureTone.Negative,
+        _ => FigureTone.Default
+    };
 
     string Details => Account.BrokerAccountNumber is { } number
         ? $"{T["AccountNumber", number]} · {T.Plural(Operations, "OperationsCount")}"

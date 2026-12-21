@@ -1,6 +1,7 @@
 import { expect, test } from '../fixtures/accounts';
 import {
-  dollarAccount, openInvestments, openXtbImport, plansAccount, stubNbpSeries, stubQuotes, tradesAccount, xtbDollarStatement, xtbProductStatement,
+  accountChips, breakdownFigure, dollarAccount, openAccount, openInvestments, openXtbImport, plansAccount, showAllFigures, stubNbpSeries,
+  stubQuotes, tradesAccount, xtbDollarStatement, xtbProductStatement,
 } from '../helpers/investments';
 import { confirm } from '../helpers/panels';
 import { signIn } from '../helpers/sign-in';
@@ -34,22 +35,24 @@ test('an XTB file with a second product feeds two new accounts, and the account 
 
   await test.step('the import creates both accounts, and the Investment Plans account holds its own position', async () => {
     await page.getByRole('button', { name: 'Create account and import 9 operations' }).click();
-    await expect(page.getByRole('heading', { name: 'Investments', exact: true })).toBeVisible();
-    const accounts = page.getByRole('navigation', { name: 'Accounts' });
-    await expect(accounts.getByRole('link', { name: new RegExp(`^${tradesName}`) })).toBeVisible();
-    await accounts.getByRole('link', { name: new RegExp(`^${plansName}`) }).click();
+    await expect(page).toHaveURL(/\/investments(\/[0-9a-f-]{36})?$/);
+    await openInvestments(page);
+    await expect(accountChips(page).getByRole('link', { name: tradesName, exact: true })).toBeVisible();
+    await openAccount(page, plansName);
     await expect(page.getByRole('button', { name: /^ZTA\.PL / })).toBeVisible();
     await expect(page.getByRole('button', { name: /^KPA\.PL / })).toHaveCount(0);
-    await expect(page.getByText('Moved in', { exact: true }).locator('..')).toContainText('1,000.00 PLN');
-    await expect(page.getByText('Put in', { exact: true }).locator('..')).toContainText(/(^|\s)0\.00 PLN/);
+    await showAllFigures(page);
+    await expect(breakdownFigure(page, 'Moved in')).toContainText('1,000.00 PLN');
+    await expect(breakdownFigure(page, 'Put in')).toContainText(/(^|\s)0\.00 PLN/);
   });
 
   await test.step('the trading account counts the conversion as taken out, the subaccount transfer as moved out, and nets its sale', async () => {
-    await page.getByRole('navigation', { name: 'Accounts' }).getByRole('link', { name: new RegExp(`^${tradesName}`) }).click();
-    await expect(page.getByText('Put in', { exact: true }).locator('..')).toContainText('4,000.00 PLN');
-    await expect(page.getByText('Taken out', { exact: true }).locator('..')).toContainText(/(^|\s)400\.00 PLN/);
-    await expect(page.getByText('Moved out', { exact: true }).locator('..')).toContainText('1,000.00 PLN');
-    await expect(page.getByText('Realized result', { exact: true }).locator('..')).toContainText('274.99 PLN');
+    await openAccount(page, tradesName);
+    await expect(breakdownFigure(page, 'Realized result')).toContainText('274.99 PLN');
+    await showAllFigures(page);
+    await expect(breakdownFigure(page, 'Put in')).toContainText('4,000.00 PLN');
+    await expect(breakdownFigure(page, 'Taken out')).toContainText(/(^|\s)400\.00 PLN/);
+    await expect(breakdownFigure(page, 'Moved out')).toContainText('1,000.00 PLN');
   });
 
   await test.step('the closed positions line opens the sold-out instruments with their realized result', async () => {
@@ -73,15 +76,17 @@ test('an XTB file with a second product feeds two new accounts, and the account 
     await expect(page.getByText('The file says this account is in this currency.')).toBeVisible();
     await expect(page.getByText('Errors · 0')).toBeVisible();
     await page.getByRole('button', { name: 'Create account and import 1 operation' }).click();
-    await expect(page.getByRole('heading', { name: 'Investments', exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/investments(\/[0-9a-f-]{36})?$/);
 
-    await page.getByRole('navigation', { name: 'Accounts' }).getByRole('link', { name: new RegExp(`^My Trades ${dollarAccount}`) }).click();
-    const dollarValue = page.getByRole('group', { name: /^Value · / });
+    const summaryValue = () => page.getByRole('group', { name: 'Summary' }).getByRole('group', { name: 'Value', exact: true });
+    await openAccount(page, `My Trades ${dollarAccount}`);
+    await expect(page.getByText('USD · XTB', { exact: true })).toBeVisible();
+    const dollarValue = summaryValue();
     await expect(dollarValue).toContainText('100.00 USD');
     await expect(dollarValue.getByText('≈ 400.00 PLN', { exact: true })).toBeVisible();
 
-    await page.getByRole('navigation', { name: 'Accounts' }).getByRole('link', { name: new RegExp(`^${plansName}`) }).click();
-    const plnValue = page.getByRole('group', { name: /^Value · / });
+    await openAccount(page, plansName);
+    const plnValue = summaryValue();
     await expect(plnValue).toContainText('PLN');
     await expect(plnValue.getByText(/^≈ /)).toHaveCount(0);
   });
@@ -102,6 +107,6 @@ test('an XTB file with a second product feeds two new accounts, and the account 
     await expect(page.getByRole('dialog')).toContainText(`Delete ${plansName}? Its 2 operations will be removed. This can’t be undone.`);
     await confirm(page, 'Delete');
     await expect(page).toHaveURL(/\/investments$/);
-    await expect(page.getByRole('navigation', { name: 'Accounts' }).getByRole('link', { name: new RegExp(`^${plansName}`) })).toHaveCount(0);
+    await expect(accountChips(page).getByRole('link', { name: plansName, exact: true })).toHaveCount(0);
   });
 });

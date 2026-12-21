@@ -1,0 +1,42 @@
+@using System.Globalization
+@inject IStringLocalizer<InvestmentsStrings> T
+
+@if (Slices.Count > 0)
+{
+    <PanelTile Title="@T["Allocation"]" Icon="@Icons.Material.Outlined.DonutLarge" Class="pspad-portfolio-allocation">
+        <div class="pspad-portfolio-allocation-bar" role="img" aria-label="@Description">
+            @for (var index = 0; index < Slices.Count; index++)
+            {
+                var slice = Slices[index];
+                <span @key="@(slice.Ticker ?? "")" class="pspad-portfolio-allocation-segment" style="@SegmentStyle(slice, index)"></span>
+            }
+        </div>
+        <div class="pspad-portfolio-allocation-legend">
+            @for (var index = 0; index < Slices.Count; index++)
+            {
+                var slice = Slices[index];
+                <div @key="@(slice.Ticker ?? "")" class="pspad-portfolio-allocation-row">
+                    <span class="pspad-portfolio-allocation-swatch" aria-hidden="true" style="@($"background-color:{ColorOf(slice, index)}")"></span>
+                    <span class="pspad-portfolio-allocation-name">@NameOf(slice)</span>
+                    <span class="pspad-portfolio-allocation-share">@ShareOf(slice)</span>
+                </div>
+            }
+        </div>
+    </PanelTile>
+}
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<AllocationSlice> Slices { get; set; } = [];
+
+    string Description => T["AllocationOf", string.Join(", ", Slices.Select(slice => $"{NameOf(slice)} {ShareOf(slice)}"))];
+
+    string NameOf(AllocationSlice slice) => slice.Ticker ?? T["AllocationOther"];
+
+    static string ShareOf(AllocationSlice slice) => slice.Share.ToString("0%", CultureInfo.CurrentCulture);
+
+    static string ColorOf(AllocationSlice slice, int index) =>
+        slice.Ticker is null ? "var(--pspad-chart-other)" : $"var(--pspad-chart-{index + 1})";
+
+    static string SegmentStyle(AllocationSlice slice, int index) =>
+        $"flex-grow:{slice.Share.ToString(CultureInfo.InvariantCulture)};background-color:{ColorOf(slice, index)}";
+}
