@@ -37,9 +37,8 @@ export async function chooseBudgetAction(page: Page, item: string | RegExp) {
     if (!(await choice.isVisible())) {
       await page.getByRole('button', { name: 'More actions', exact: true }).click({ timeout: 2_000 });
     }
-    await expect(choice).toBeVisible({ timeout: 2_000 });
+    await choice.click({ timeout: 2_000 });
   }).toPass({ timeout: 30_000 });
-  await choice.click();
   await expect(choice).toHaveCount(0);
 }
 

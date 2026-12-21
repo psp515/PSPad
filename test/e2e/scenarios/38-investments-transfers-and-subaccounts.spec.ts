@@ -80,7 +80,7 @@ test('an XTB file with a second product feeds two new accounts, and the account 
 
     const summaryValue = () => page.getByRole('group', { name: 'Summary' }).getByRole('group', { name: 'Value', exact: true });
     await openAccount(page, `My Trades ${dollarAccount}`);
-    await expect(page.getByText('USD · XTB', { exact: true })).toBeVisible();
+    await expect(page.getByText('USD · XTB', { exact: true }).filter({ visible: true })).toBeVisible();
     const dollarValue = summaryValue();
     await expect(dollarValue).toContainText('100.00 USD');
     await expect(dollarValue.getByText('≈ 400.00 PLN', { exact: true })).toBeVisible();

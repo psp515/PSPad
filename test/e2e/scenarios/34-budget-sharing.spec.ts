@@ -76,7 +76,7 @@ test('a budget is shared, read by its member, removed, left, rejoined and stoppe
     await codeField.press('Enter');
     await expect(member.getByText('Joining needs a connection.')).toBeVisible();
     await memberContext.unroute('**/api/budgets/join');
-    await member.getByLabel('Retry', { exact: true }).click();
+    await member.getByRole('region', { name: 'Joining needs a connection.' }).getByRole('button', { name: 'Retry', exact: true }).click();
     await expect(member).toHaveURL(new RegExp(`/budgets/${budgetId}`));
     await expect(member.getByRole('heading', { name: household, exact: true })).toBeVisible();
   });
