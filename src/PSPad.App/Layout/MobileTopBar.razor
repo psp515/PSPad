@@ -1,7 +1,10 @@
 @using PSPad.App.Components
 @using PSPad.App.State
+@using PSPad.App.State.Search
 @inject PageHeader Header
 @inject IStringLocalizer<SharedStrings> S
+@inject IStringLocalizer<ListsStrings> ListText
+@inject NavigationManager Navigation
 @implements IDisposable
 
 <MudAppBar Elevation="0" Gutters="false" Class="d-md-none pspad-top-bar">
@@ -24,6 +27,8 @@
     </div>
     <MudSpacer />
     @Header.Actions
+    <MudIconButton Class="pspad-top-search" Icon="@Icons.Material.Outlined.Search" Href="@SearchQuery.Path"
+                   aria-label="@ListText["Search"].Value" aria-current="@(OnSearch ? "page" : null)" />
     <ConnectionStatus />
     <SyncButton WithStamp="true" />
     @Header.Overflow
@@ -45,9 +50,21 @@
 
     [Parameter] public EventCallback OnAvatar { get; set; }
 
-    protected override void OnInitialized() => Header.Changed += OnHeaderChanged;
+    bool OnSearch => SearchQuery.IsSearch(Navigation.ToBaseRelativePath(Navigation.Uri));
+
+    protected override void OnInitialized()
+    {
+        Header.Changed += OnHeaderChanged;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
 
     void OnHeaderChanged() => InvokeAsync(StateHasChanged);
 
-    public void Dispose() => Header.Changed -= OnHeaderChanged;
+    void OnLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Header.Changed -= OnHeaderChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
 }

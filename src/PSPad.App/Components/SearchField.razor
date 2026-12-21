@@ -1,0 +1,128 @@
+@using PSPad.App.State.Search
+@inject NavigationManager Navigation
+@inject SearchSelection Selection
+@inject SearchShortcut Shortcut
+@inject IStringLocalizer<ListsStrings> T
+@implements IDisposable
+
+<div class="@($"pspad-search-field {Class}".Trim())" data-search-field>
+    <MudTextField T="string" Value="@_text" ValueChanged="@OnText" Immediate="true" DebounceInterval="150"
+                  Placeholder="@T["Search"]" Variant="Variant.Outlined" Margin="Margin.Dense" FullWidth="true"
+                  Adornment="Adornment.Start" AdornmentIcon="@Icons.Material.Outlined.Search"
+                  MaxLength="@SearchNeedle.MaxLength" OnKeyDown="@OnKeyAsync" UserAttributes="@Attributes" />
+</div>
+
+@code {
+    public const string ResultsId = "search-results";
+
+    string _text = "";
+
+    [Parameter] public string Class { get; set; } = "";
+
+    bool OnSearch => SearchQuery.IsSearch(Navigation.ToBaseRelativePath(Navigation.Uri));
+
+    Dictionary<string, object> Attributes
+    {
+        get
+        {
+            var attributes = new Dictionary<string, object>
+            {
+                ["aria-label"] = T["Search"].Value,
+                ["role"] = "combobox",
+                ["aria-controls"] = ResultsId,
+                ["aria-expanded"] = OnSearch ? "true" : "false",
+                ["autocomplete"] = "off"
+            };
+
+            if (OnSearch && Selection.ActiveKey is { } key)
+            {
+                attributes["aria-activedescendant"] = SearchSelection.ElementId(key);
+            }
+
+            return attributes;
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        Selection.Changed += OnSelectionChanged;
+        _text = OnSearch ? SearchQuery.From(Navigation.Uri).Text : "";
+    }
+
+    void OnText(string? text)
+    {
+        _text = text ?? "";
+
+        if (!OnSearch)
+        {
+            if (_text.Length == 0)
+            {
+                return;
+            }
+
+            Selection.Origin = Navigation.ToBaseRelativePath(Navigation.Uri);
+            Navigation.NavigateTo(SearchQuery.Empty.WithText(_text).Href);
+            return;
+        }
+
+        Navigation.NavigateTo(SearchQuery.From(Navigation.Uri).WithText(_text).Href, replace: true);
+    }
+
+    async Task OnKeyAsync(KeyboardEventArgs args)
+    {
+        switch (args.Key)
+        {
+            case "ArrowDown":
+                await MoveAsync(1);
+                break;
+            case "ArrowUp":
+                await MoveAsync(-1);
+                break;
+            case "Enter" when OnSearch && Selection.Chosen is { } hit:
+                Navigation.NavigateTo(hit.Href);
+                break;
+            case "Escape" when _text.Length > 0:
+                OnText("");
+                break;
+            case "Escape" when OnSearch:
+                Navigation.NavigateTo(Selection.Origin ?? "");
+                break;
+        }
+    }
+
+    async Task MoveAsync(int step)
+    {
+        if (!OnSearch)
+        {
+            return;
+        }
+
+        Selection.Move(step);
+
+        if (Selection.ActiveKey is { } key)
+        {
+            await Shortcut.RevealAsync(SearchSelection.ElementId(key));
+        }
+    }
+
+    void OnLocationChanged(object? sender, LocationChangedEventArgs args) => InvokeAsync(() =>
+    {
+        var shown = OnSearch ? SearchQuery.From(Navigation.Uri).Text : "";
+
+        if (shown != _text)
+        {
+            _text = shown;
+        }
+
+        StateHasChanged();
+    });
+
+    void OnSelectionChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Selection.Changed -= OnSelectionChanged;
+    }
+}

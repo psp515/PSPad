@@ -114,9 +114,6 @@
   <data name="NeedsConnection" xml:space="preserve">
     <value>Needs a connection</value>
   </data>
-  <data name="SearchTitle" xml:space="preserve">
-    <value>Search: {0}</value>
-  </data>
   <data name="NothingMatches" xml:space="preserve">
     <value>Nothing matches.</value>
   </data>
@@ -392,5 +389,59 @@
   </data>
   <data name="SharedListsCaption" xml:space="preserve">
     <value>Lists others shared with you</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>Type to search tasks, lists, areas, budgets and more.</value>
+  </data>
+  <data name="SearchShowFinished" xml:space="preserve">
+    <value>Show finished</value>
+  </data>
+  <data name="SearchShowAll" xml:space="preserve">
+    <value>Show all ({0})</value>
+  </data>
+  <data name="SearchGroupAreas" xml:space="preserve">
+    <value>Areas</value>
+  </data>
+  <data name="SearchGroupLists" xml:space="preserve">
+    <value>Lists</value>
+  </data>
+  <data name="SearchGroupTasks" xml:space="preserve">
+    <value>Tasks</value>
+  </data>
+  <data name="SearchGroupGoals" xml:space="preserve">
+    <value>Goals</value>
+  </data>
+  <data name="SearchGroupBudgets" xml:space="preserve">
+    <value>Budgets</value>
+  </data>
+  <data name="SearchGroupPortfolio" xml:space="preserve">
+    <value>Portfolio</value>
+  </data>
+  <data name="SearchGroupReferences" xml:space="preserve">
+    <value>Reference items</value>
+  </data>
+  <data name="SearchGroupInbox" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="SearchGroupHabits" xml:space="preserve">
+    <value>Habits</value>
+  </data>
+  <data name="SearchGroupEntries" xml:space="preserve">
+    <value>Budget entries</value>
+  </data>
+  <data name="SearchFinishDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="SearchFinishAchieved" xml:space="preserve">
+    <value>Achieved</value>
+  </data>
+  <data name="SearchFinishNotAchieved" xml:space="preserve">
+    <value>Not achieved</value>
+  </data>
+  <data name="SearchFinishArchived" xml:space="preserve">
+    <value>Archived</value>
   </data>
 </root>

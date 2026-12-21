@@ -3455,3 +3455,14 @@ button.pspad-heatmap-cell:focus-visible {
     fill: var(--mud-palette-text-secondary);
     font-size: 11px;
 }
+
+.pspad-nav-search { margin: 0 0 8px; }
+.pspad-search-field .mud-input-control { margin: 0; }
+.pspad-search-bar .pspad-search-field { min-width: 0; }
+.pspad-search-hit { color: inherit; text-decoration: none; }
+.pspad-search-hit .pspad-row-body { cursor: inherit; }
+.pspad-search-hit-active { background-color: var(--pspad-hover); outline: 2px solid var(--mud-palette-primary); outline-offset: -2px; }
+.pspad-search-hit-finished .pspad-search-hit-name { color: var(--mud-palette-text-secondary); }
+.pspad-search-hit mark { background-color: transparent; color: var(--mud-palette-primary); font-weight: 600; }
+.pspad-search-hit-path,
+.pspad-search-hit-snippet { display: block; height: auto; text-overflow: ellipsis; }

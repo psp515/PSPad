@@ -48,6 +48,7 @@
 @inject PushRefresh PushRefresh
 @inject StatusBelts Belts
 @inject IAppUpdates Updates
+@inject PSPad.App.State.Search.SearchShortcut SearchKeys
 @inject ILogger<AppShell> Logger
 @inject IStringLocalizer<ShellStrings> T
 @inject IStringLocalizer<SharedStrings> S
@@ -434,6 +435,11 @@
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
+        if (firstRender)
+        {
+            await SearchKeys.StartAsync();
+        }
+
         if (!firstRender || _themeProvider is null || _themeReady)
         {
             return;
