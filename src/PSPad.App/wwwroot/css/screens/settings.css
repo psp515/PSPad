@@ -124,6 +124,16 @@
     text-align: right;
 }
 
+.pspad-setting-select .mud-input {
+    font-size: 14px;
+    color: var(--mud-palette-text-secondary);
+}
+
+.pspad-setting-select .mud-input-adornment .mud-icon-root {
+    font-size: 20px;
+    color: var(--mud-palette-text-secondary);
+}
+
 .pspad-setting-switch.mud-input-control {
     margin: 0;
 }

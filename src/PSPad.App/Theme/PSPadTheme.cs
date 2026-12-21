@@ -35,7 +35,7 @@ public static class PSPadTheme
     public static Neutrals NeutralsOf(MudTheme theme, bool dark) =>
         dark ? Neutrals.Dark(theme.PaletteLight.Primary) : Neutrals.Light(theme.PaletteLight.Primary);
 
-    public static string Swatch(Accent accent) => AccentShades[accent].Light;
+    public static string Swatch(Accent accent, bool dark) => dark ? AccentShades[accent].Dark : AccentShades[accent].Light;
 
     static Shades Derive(MudColor picked)
     {

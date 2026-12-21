@@ -14,7 +14,7 @@
         <MudIconButton @key="accent" Class="@($"pspad-accent-swatch pspad-accent-preset{(selected ? " pspad-accent-selected" : "")}")"
                        Variant="Variant.Filled" Size="Size.Small"
                        Icon="@Icons.Material.Filled.Circle"
-                       Style="@SwatchStyle(PSPadTheme.Swatch(accent))"
+                       Style="@SwatchStyle(PSPadTheme.Swatch(accent, Preference.IsDark))"
                        aria-label="@T[$"Accent{accent}"].Value" aria-pressed="@(selected ? "true" : "false")"
                        OnClick="@(() => Preference.SetAccentAsync(accent))" />
     }
@@ -44,7 +44,7 @@
     {
         var parameters = new DialogParameters<AccentColorDialog>
         {
-            { dialog => dialog.Initial, Preference.CustomColor ?? PSPadTheme.Swatch(Preference.Accent == Accent.Custom ? Accent.Amber : Preference.Accent) }
+            { dialog => dialog.Initial, Preference.CustomColor ?? PSPadTheme.Swatch(Preference.Accent == Accent.Custom ? Accent.Amber : Preference.Accent, false) }
         };
         var options = new DialogOptions
         {

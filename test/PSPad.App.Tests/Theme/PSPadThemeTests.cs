@@ -28,6 +28,19 @@ public class PSPadThemeTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void APresetSwatchShowsTheShadeItsThemeUses(bool dark)
+    {
+        Assert.All(PSPadTheme.Presets, preset =>
+        {
+            var theme = PSPadTheme.For(preset);
+            var primary = dark ? theme.PaletteDark.Primary : theme.PaletteLight.Primary;
+            Assert.Equal(primary.ToString(MudColorOutputFormats.Hex), new MudColor(PSPadTheme.Swatch(preset, dark)).ToString(MudColorOutputFormats.Hex));
+        });
+    }
+
+    [Theory]
     [MemberData(nameof(EveryPalette))]
     public void LinesAreVisibleAgainstEveryGround(string accent, bool dark)
     {
