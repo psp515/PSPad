@@ -1,9 +1,10 @@
+import { randomUUID } from 'node:crypto';
 import { Locator, Page } from '@playwright/test';
 import { expect, test } from '../fixtures/accounts';
 import { anotherDevice, idOf } from '../helpers/api';
 import { createArea } from '../helpers/areas';
 import { createBudget } from '../helpers/budgets';
-import { utcToday } from '../helpers/dates';
+import { addDays, isoDate, utcToday } from '../helpers/dates';
 import { createList } from '../helpers/lists';
 import { goTo } from '../helpers/nav';
 import { closePanel, panel } from '../helpers/panels';
@@ -65,8 +66,18 @@ test('the desktop drawer groups Money and Areas and lists no budgets', async ({ 
     await nav.getByRole('link', { name: /^Budgets( \d+)?$/ }).click();
     await expect(page).toHaveURL(/\/budgets$/);
     await expect(page.getByRole('heading', { name: 'Budgets', exact: true })).toBeVisible();
+    const active = nav.getByRole('link', { name: /^Budgets( \d+)?$/ });
+    const fill = await active.evaluate((link) => getComputedStyle(link).backgroundColor);
+    expect(fill).toBe(await rgb(page, await rootVariable(page, '--mud-palette-primary')));
     await nav.getByRole('link', { name: 'Portfolio', exact: true }).click();
     await expect(page).toHaveURL(/\/investments$/);
+  });
+
+  await test.step('the Areas and Money labels share one colour', async () => {
+    const colour = (label: Locator) => label.evaluate((element) => getComputedStyle(element).color);
+    const areas = nav.getByRole('link', { name: /^Areas/ });
+    const money = nav.getByText('Money', { exact: true });
+    expect(await colour(areas)).toBe(await colour(money));
   });
 });
 
@@ -162,6 +173,31 @@ for (const [label, viewport] of [['desktop', desktop], ['phone', phoneViewport]]
     await expectOpen(page, group);
   });
 }
+
+test('a narrow ledger wraps scheduled row details instead of clipping them', async ({ page, account }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await signIn(page, account);
+  await createArea(page, `Errands ${account.suffix}`);
+  await createList(page, `Town ${account.suffix}`);
+  const name = `Sort out the insurance renewal ${account.suffix}`;
+  const device = await anotherDevice(page);
+  const taskId = randomUUID();
+  const stepId = randomUUID();
+  await device.send('CreateTask', { taskId, listId: await idOf(device, 'tasklists', `Town ${account.suffix}`), name });
+  await device.send('SetTaskDueDate', { taskId, dueOn: isoDate(utcToday()) });
+  await device.send('SetTaskTime', { taskId, time: { start: '09:30:00', end: '10:15:00' } });
+  await device.send('AddStep', { taskId, stepId, name: 'Compare the quotes from three insurers' });
+  await device.send('SetStepDueDate', { taskId, stepId, dueOn: isoDate(addDays(utcToday(), 3)) });
+  await device.dispose();
+  await page.reload();
+  await goToMyDay(page);
+
+  const time = daySection(page, 'scheduled').getByRole('article', { name }).getByText('09:30–10:15', { exact: true });
+  await expect(time).toBeVisible();
+  const clipped = await time.evaluate((element) => [element, element.parentElement!]
+    .map((box) => box.scrollWidth - box.clientWidth));
+  expect(clipped).toEqual([0, 0]);
+});
 
 async function expectOpen(page: Page, group: Locator) {
   const style = await group.evaluate((element) => {

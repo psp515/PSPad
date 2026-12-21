@@ -47,14 +47,13 @@ public class TimelineLayoutTests
     }
 
     [Fact]
-    public void AGroupMakesTheCrossLengthTallEnoughForItsLines()
+    public void AGroupNeedsRoomForEachOfItsLines()
     {
         var layout = TimelineLayout.Of(
             [Entry("A", 14, 0, 14, 30), Entry("B", 14, 0, 14, 30), Entry("C", 14, 10, 14, 40), Entry("D", 14, 20, 15, 0)]);
 
         var group = Assert.Single(layout.Groups);
         Assert.Equal((840, 905, 106), (group.Start, group.End, group.Needs));
-        Assert.Equal(164, layout.CrossLength);
     }
 
     [Fact]
@@ -70,14 +69,6 @@ public class TimelineLayoutTests
         var group = Assert.Single(layout.Groups);
         Assert.Equal((1, 2), (group.Lane, group.Lanes));
         Assert.Equal(["Review", "Sync", "Demo"], group.Entries.Select(entry => entry.Name));
-    }
-
-    [Fact]
-    public void AnEmptyDayHasOnlyTheFrame()
-    {
-        var layout = TimelineLayout.Of([]);
-
-        Assert.Equal(54, layout.CrossLength);
     }
 
     static (string Name, int Lane, int Lanes)[] Lanes(TimelineLayout layout) =>

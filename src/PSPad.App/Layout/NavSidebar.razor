@@ -50,7 +50,7 @@
 
     <MudNavMenu Class="pspad-nav-section">
         <div class="d-flex align-center pspad-nav-group">
-            <MudLink Href="@AreaLinks.Overview" Typo="Typo.caption" Class="pspad-nav-label flex-grow-1">
+            <MudLink Href="@AreaLinks.Overview" Typo="Typo.caption" Color="Color.Default" Class="pspad-nav-label flex-grow-1">
                 @(AreasExpanded ? S["Areas"].Value : T["GroupCollapsedHeader", S["Areas"].Value, Areas.Count].Value)
             </MudLink>
             <MudIconButton Size="Size.Small"

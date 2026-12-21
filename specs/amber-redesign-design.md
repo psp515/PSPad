@@ -47,10 +47,11 @@ for every preset and custom colour, through `PSPadTheme`:
 | TextPrimary | `hsl(H, 22%, 93%)` | `hsl(H, 15%, 10%)` |
 | TextSecondary | `hsl(H, 8%, 69%)` | `hsl(H, 8%, 38%)` |
 
-For Amber these are about `#0E0D0B`, `#161412`, `#1F1C19`, `#1A1815`,
-`#F2EFEA`, `#B8B2A7` (dark) and `#F7F3EC`, `#1D1A16`, `#67605A` (light).
+For Amber (H ≈ 39°) these come out as `#0E0D0B`, `#161512`, `#22201C`,
+`#1C1A17`, `#F1EEE9`, `#B6B2AA` (dark) and `#F6F3EE`, `#1D1B16`, `#696359`
+(light), the values `DESIGN.md` records.
 The message ground (`--pspad-message-ground`, snackbars) is
-`hsl(H, 8%, 17%)` dark and `#FFFFFF` light; `Components/ThemeGrounds.razor`
+`hsl(H, 8%, 17%)` (`#2F2C28`) dark and `#FFFFFF` light; `Components/ThemeGrounds.razor`
 writes it and `--pspad-raised` as CSS variables from the current theme. An
 achromatic custom accent (saturation 0: white, black, grey) gets untinted
 neutrals (saturation 0 at the same lightness). The boot splash in
@@ -83,13 +84,15 @@ Drawer, ≥1280px, 260px, on the Surface:
    active budgets), **Portfolio** → `/investments` (count of open accounts).
    The per-budget and per-account links leave the drawer; each list page
    already has its add button (New budget; Add account, Import from XTB).
-4. **Areas**: each area, Shared with me (when any), **New area** last.
+4. **Areas** (section label like Money, in secondary text, linking to
+   `/areas`): each area, Shared with me (when any), **New area** last.
    Collapsing the section stays.
 5. Settings, App info, then the sidebar footer.
 
 Links are 44px (40px in Money and Areas) pills, 14px radius 22px; the
-active one is filled with the accent and its contrast text, weight 600.
-Hover `--pspad-hover`.
+active one is filled with the accent and its contrast text, weight 600,
+also while hovered or focused. Hover `--pspad-hover`; keyboard focus a 2px
+accent outline.
 
 Rail, 960–1279.98px, 76px: avatar, then 48px rounded-square icon links
 (radius 16px) for My Day, Inbox (badge), Goals, Habits, Statistics, a
@@ -136,6 +139,9 @@ keeps bottom padding so nothing hides under the bar.
   actions, sections), schedule, tiles (budget, habits as a tile with the
   day result and tick pills, goals). 960–1279.98px: tasks and schedule as
   tabs as on a phone, tiles in two columns under the tasks.
+- **Row details** in a task column narrower than 560px (the 1280px
+  column is about 324px) sit under the name and wrap onto further lines;
+  a time, date or step count is never clipped.
 
 ## 7. Tests
 
@@ -148,7 +154,9 @@ keeps bottom padding so nothing hides under the bar.
   no horizontal scroll; My Day has no "Add task" floating button and the
   quick action "Add task" opens the task panel; the date title opens the
   calendar; task rows have no boxed group (layout assertion: the group's
-  computed border width is 0).
+  computed border width is 0); the active drawer link is filled with
+  the accent and the Areas label shares the Money label's colour; a
+  scheduled row's details are not clipped in the 1280px task column.
 
 ## 8. Docs
 

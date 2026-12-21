@@ -178,7 +178,7 @@ else
 @code {
     bool ShowsHabits => _day == State.Today && _points?.Habits.Any(count => count.Habit.ShowOnMyDay) == true;
 
-    int ToDo => _plan.Overdue.Count + _plan.Scheduled.Count(entry => !IsDone(_byId[entry.TaskId], DayOf(entry))) + _plan.AnyTime.Count;
+    int ToDo => _plan.Overdue.Count + PendingScheduled + _plan.AnyTime.Count;
 
     RenderFragment DayTabButton(DayTab tab, string label) =>
         @<MudButton Class="@($"pspad-day-tab-button{(_tab == tab ? " pspad-day-tab-button-active" : "")}")" Variant="Variant.Text"

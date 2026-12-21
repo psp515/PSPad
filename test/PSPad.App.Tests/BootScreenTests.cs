@@ -1,3 +1,5 @@
+using MudBlazor.Utilities;
+using PSPad.App.Theme;
 using PSPad.TestInfrastructure;
 
 namespace PSPad.App.Tests;
@@ -69,6 +71,17 @@ public class BootScreenTests
     public void TheSplashReleasesItselfWhenNoScreenEverClaimsIt()
     {
         Assert.Contains("setTimeout(window.pspadBoot.done", Markup);
+    }
+
+    [Theory]
+    [InlineData(false, ":root { --pspad-boot-bg: ")]
+    [InlineData(true, "[data-theme=\"dark\"] { --pspad-boot-bg: ")]
+    public void TheSplashPaintsTheAmberGround(bool dark, string rule)
+    {
+        var theme = PSPadTheme.For(Accent.Amber);
+        var ground = PSPadTheme.NeutralsOf(theme, dark).Background.ToString(MudColorOutputFormats.Hex);
+
+        Assert.Contains($"{rule}{ground};", Markup, StringComparison.OrdinalIgnoreCase);
     }
 
     static string PathToProgram() => Path.Combine(AppRoot(), "Program.cs");

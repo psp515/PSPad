@@ -510,7 +510,8 @@ Task sections, top to bottom, each hidden when empty:
 Each section is one `RowGroup` of `TaskRow`s with `pspad-row-ledger`, a
 size container: when the group is at least 560px wide a row is one line
 with its details in a 280px right-hand column; narrower, the details sit
-under the name, so a name is never squeezed out. A task
+under the name and wrap onto further lines rather than clip, so a name is
+never squeezed out and a time or date is never cut mid-character. A task
 there because of a step deadline lists the steps due by the day under its
 row, each with its own tick (`DayStepRow`, `step-deadlines-design.md` §2.5);
 the task's tick still completes the task.
@@ -639,7 +640,8 @@ the same row, star and meta treatment.
 - The name on one line, cut with an ellipsis, the full name as its `title`.
 - A second line only when there is something to show; without one the name
   centres vertically in the same fixed height. It never wraps: what does
-  not fit is clipped.
+  not fit is clipped. The exception is a My Day ledger narrower than 560px,
+  where the second line wraps (see My Day).
 - Only the star on the right (none on an Inbox card).
 
 A task's second line runs, in this order: the time (`TimeRow.Describe`:
@@ -1422,8 +1424,9 @@ every preset and custom colour, through `Neutrals.Light` / `Neutrals.Dark`:
 | TextPrimary | `hsl(H,15%,10%)` | `hsl(H,22%,93%)` |
 | TextSecondary | `hsl(H,8%,38%)` | `hsl(H,8%,69%)` |
 
-For Amber that is about `#F7F3EC`, `#1D1A16`, `#67605A` light and
-`#0E0D0B`, `#161412`, `#1F1C19`, `#F2EFEA`, `#B8B2A7` dark. An achromatic
+For Amber that is `#F6F3EE`, `#1D1B16`, `#696359` light and
+`#0E0D0B`, `#161512`, `#22201C`, `#F1EEE9`, `#B6B2AA` dark (as `DESIGN.md`
+records). An achromatic
 custom accent (saturation 0) gets untinted greys at the same lightness.
 
 **Accent** is one of eight presets — **Amber** (default, first), Green,

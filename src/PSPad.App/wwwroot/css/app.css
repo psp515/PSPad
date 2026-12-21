@@ -1551,6 +1551,9 @@ button.pspad-heatmap-cell:focus-visible {
     font-weight: 600;
     color: var(--mud-palette-error);
     font-variant-numeric: tabular-nums;
+    background-color: var(--pspad-raised);
+    padding: 0 6px 0 2px;
+    z-index: 1;
 }
 
 .pspad-day-habits { display: none; }
@@ -1690,6 +1693,20 @@ button.pspad-heatmap-cell:focus-visible {
     }
 }
 
+@container (max-width: 559.98px) {
+    .pspad-row-ledger .pspad-row-meta {
+        height: auto;
+        flex-wrap: wrap;
+        row-gap: 2px;
+        white-space: normal;
+    }
+
+    .pspad-row-ledger .pspad-row-meta > :is(.pspad-row-time, .pspad-due, .pspad-steps-progress) {
+        flex-shrink: 0;
+        overflow: visible;
+    }
+}
+
 @media (min-width: 1920px) {
     .pspad-row-group-cols {
         grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1781,12 +1798,17 @@ button.pspad-heatmap-cell:focus-visible {
     font-size: 14px;
 }
 .pspad-nav .mud-nav-link:hover:not(.active) { background-color: var(--pspad-hover); }
-.pspad-nav .mud-nav-link.active {
+.pspad-nav .mud-navmenu.mud-navmenu-default .mud-nav-link.active:not(.mud-nav-link-disabled),
+.pspad-nav .mud-navmenu.mud-navmenu-default .mud-nav-link.active:not(.mud-nav-link-disabled):is(:hover, :focus-visible, :active) {
     background-color: var(--mud-palette-primary);
     color: var(--mud-palette-primary-text);
     font-weight: 600;
 }
-.pspad-nav .mud-nav-link.active .mud-nav-link-icon { color: inherit; }
+.pspad-nav .mud-navmenu.mud-navmenu-default .mud-nav-link.active:not(.mud-nav-link-disabled) .mud-nav-link-icon { color: inherit; }
+.pspad-nav .mud-nav-link:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
 .pspad-nav .mud-nav-link-text { display: flex; align-items: center; width: 100%; }
 .pspad-nav-section { margin-top: 12px; }
 .pspad-nav-action.mud-button-root {

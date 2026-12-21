@@ -227,7 +227,7 @@ public class PSPadThemeTests
     public void QuietChipsAndCountPillsReadOnTheHoverWash(string accent, bool dark)
     {
         var palette = PaletteOf(accent, dark);
-        var wash = Mix(dark ? new MudColor("#FFFFFF") : new MudColor("#000000"), RaisedOf(accent, dark), 0.04);
+        var wash = Mix(palette.TextPrimary, RaisedOf(accent, dark), 0.05);
 
         Assert.True(Contrast(palette.TextSecondary, wash) >= MinimumTextContrast);
     }
