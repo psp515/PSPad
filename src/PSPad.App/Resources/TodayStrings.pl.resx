@@ -121,7 +121,7 @@
     <value>Przychód</value>
   </data>
   <data name="QuickInbox" xml:space="preserve">
-    <value>Inbox</value>
+    <value>Skrzynka</value>
   </data>
   <data name="BudgetMonthNet" xml:space="preserve">
     <value>{0} · bilans do dziś</value>

@@ -130,7 +130,7 @@ Amended by `specs/amber-redesign-design.md` §6.
 
 `TodayStrings` (EN / PL): `QuickTask` Task / Zadanie, `QuickExpense`
 Expense / Wydatek, `QuickIncome` Income / Przychód, `QuickInbox` Inbox /
-Inbox, `QuickActions` Quick actions / Szybkie akcje, `BudgetMonthNet`
+Skrzynka, `QuickActions` Quick actions / Szybkie akcje, `BudgetMonthNet`
 "{0} · net so far" / "{0} · bilans do dziś", `NoBudgetTitle` Budgets /
 Budżety, `NoBudgetHint` "Track spending and income in one place." /
 "Wydatki i przychody w jednym miejscu.", `CreateBudget` "Create a budget" /
