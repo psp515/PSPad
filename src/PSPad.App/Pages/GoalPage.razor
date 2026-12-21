@@ -67,8 +67,10 @@ else if (_goal is not null)
                             <SectionHeading Title="@T["Progress"]" />
                             <ChartLegend Class="ml-auto" Items="@ProgressLegend" />
                         </div>
-                        <MudChart ChartType="ChartType.Line" ChartSeries="@ProgressSeries" ChartLabels="@ProgressLabels"
-                                  ChartOptions="@ProgressOptions" Width="100%" Height="260px" />
+                        <div class="pspad-goal-chart-plot">
+                            <MudChart ChartType="ChartType.Line" ChartSeries="@ProgressSeries" ChartLabels="@ProgressLabels"
+                                      ChartOptions="@ProgressOptions" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                        </div>
                         @if (_hasRecurring)
                         {
                             <MudText Typo="Typo.caption" Class="pspad-muted">@T["RecurringNotCounted"]</MudText>
@@ -88,11 +90,7 @@ else if (_goal is not null)
     <SectionHeading Title="@T["TasksHeading"]" Count="@_open.Count" />
     @if (_open.Count == 0)
     {
-        <MudGrid Spacing="4">
-            <MudItem xs="12" sm="6" lg="4" xl="3">
-                <EmptyState Icon="@Icons.Material.Outlined.Flag" Message="@T["NoOpenTasks"]" />
-            </MudItem>
-        </MudGrid>
+        <EmptyState Inline="true" Icon="@Icons.Material.Outlined.Flag" Message="@T["NoOpenTasks"]" />
     }
     else
     {

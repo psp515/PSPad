@@ -1,21 +1,25 @@
 <div class="@($"pspad-view-tabs {(Stretch ? "pspad-view-tabs-stretch" : "")} {Class}".Trim())">
-    <div class="pspad-view-tabs-list" role="tablist" aria-label="@Label">
-        @foreach (var item in Items)
-        {
-            var selected = item.Value == Selected;
-            var tabClass = selected ? "pspad-view-tab pspad-view-tab-active" : "pspad-view-tab";
-            if (item.Href is not null)
+    @if (IsLinkMode)
+    {
+        <nav class="pspad-view-tabs-list" aria-label="@Label">
+            @foreach (var item in Items)
             {
-                <a href="@item.Href" class="@tabClass" role="tab" aria-selected="@(selected ? "true" : "false")"
-                   aria-current="@(selected ? "page" : null)">@TabText(item)</a>
+                var selected = item.Value == Selected;
+                <a href="@item.Href" class="@TabClass(selected)" aria-current="@(selected ? "page" : null)">@TabText(item)</a>
             }
-            else
+        </nav>
+    }
+    else
+    {
+        <div class="pspad-view-tabs-list" role="tablist" aria-label="@Label">
+            @foreach (var item in Items)
             {
-                <button type="button" class="@tabClass" role="tab" aria-selected="@(selected ? "true" : "false")"
+                var selected = item.Value == Selected;
+                <button type="button" class="@TabClass(selected)" role="tab" aria-selected="@(selected ? "true" : "false")"
                         @onclick="@(() => SelectAsync(item))">@TabText(item)</button>
             }
-        }
-    </div>
+        </div>
+    }
     @if (Trail is not null)
     {
         <div class="pspad-view-tabs-trail">@Trail</div>
@@ -37,6 +41,10 @@
 
     [Parameter] public RenderFragment? Trail { get; set; }
 
+    bool IsLinkMode => Items.Count > 0 && Items.All(item => item.Href is not null);
+
+    static string TabClass(bool selected) => selected ? "pspad-view-tab pspad-view-tab-active" : "pspad-view-tab";
+
     static RenderFragment TabText(ViewTab item) =>
         @<text>@item.Label@if (item.Count is { } count){<span class="pspad-view-tab-count"> · @count</span>}</text>;
 
@@ -47,7 +55,6 @@
             return;
         }
 
-        Selected = item.Value;
         await SelectedChanged.InvokeAsync(item.Value);
     }
 }

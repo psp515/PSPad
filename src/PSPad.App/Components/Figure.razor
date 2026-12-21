@@ -1,4 +1,4 @@
-<div class="@($"pspad-figure pspad-figure-{Size.ToString().ToLowerInvariant()} {ToneClass} {Class}".Trim())"
+<div class="@FigureClasses.Of(Size, Tone, Class)"
      role="group" aria-labelledby="@_labelId">
     <span class="pspad-figure-label" id="@_labelId">@Label</span>
     <span class="pspad-figure-value">
@@ -39,11 +39,4 @@
     [Parameter] public FigureTone Tone { get; set; } = FigureTone.Default;
 
     [Parameter] public string Class { get; set; } = "";
-
-    string ToneClass => Tone switch
-    {
-        FigureTone.Positive => "pspad-figure-positive",
-        FigureTone.Negative => "pspad-figure-negative",
-        _ => ""
-    };
 }

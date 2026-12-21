@@ -29,7 +29,9 @@ public class ChartThemeTests
         var theme = ThemeOf(accent);
         var raised = PSPadTheme.NeutralsOf(theme, dark).Raised;
 
-        Assert.All(ChartTheme.ColorsOf(theme, dark).Categorical,
+        var colors = ChartTheme.ColorsOf(theme, dark);
+
+        Assert.All(colors.Categorical.Append(colors.Other),
             colour => Assert.True(ColorContrast.Ratio(new MudColor(colour), raised) >= MinimumUiContrast, $"{colour} on {raised}"));
     }
 

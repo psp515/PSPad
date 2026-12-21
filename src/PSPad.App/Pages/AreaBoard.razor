@@ -49,19 +49,15 @@ else if (_isShared || _area is not null)
 
     @if (_lists.Count == 0)
     {
-        <MudGrid Spacing="4">
-            <MudItem xs="12" sm="6" lg="4" xl="3">
-                @if (_isShared)
-                {
-                    <EmptyState Icon="@Icons.Material.Outlined.ListAlt" Message="@T["NothingSharedWithYou"]" />
-                }
-                else
-                {
-                    <EmptyState Icon="@Icons.Material.Outlined.ListAlt" Message="@T["NoListsYet"]" CreateText="@T["NewList"]"
-                                OnCreate="@NewList" />
-                }
-            </MudItem>
-        </MudGrid>
+        @if (_isShared)
+        {
+            <EmptyState Inline="true" Icon="@Icons.Material.Outlined.ListAlt" Message="@T["NothingSharedWithYou"]" />
+        }
+        else
+        {
+            <EmptyState Inline="true" Icon="@Icons.Material.Outlined.ListAlt" Message="@T["NoListsYet"]" CreateText="@T["NewList"]"
+                        OnCreate="@NewList" />
+        }
     }
     else
     {

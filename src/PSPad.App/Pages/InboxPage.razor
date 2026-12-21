@@ -23,12 +23,8 @@ else
 {
     @if (Items.Count == 0)
     {
-        <MudGrid Spacing="4">
-            <MudItem xs="12" sm="6" lg="4" xl="3">
-                <EmptyState Icon="@Icons.Material.Outlined.Inbox" Message="@T["NothingCaptured"]" CreateText="@T["Capture"]"
-                            OnCreate="@Capture" />
-            </MudItem>
-        </MudGrid>
+        <EmptyState Icon="@Icons.Material.Outlined.Inbox" Message="@T["NothingCaptured"]" CreateText="@T["Capture"]"
+                    OnCreate="@Capture" />
     }
     else
     {

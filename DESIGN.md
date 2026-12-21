@@ -324,8 +324,9 @@ from the theme: single series in the accent; a comparison series in Ink
 Muted; diverging success above zero and error below; categorical (six,
 then "Other" in Ink Muted) accent, Info Blue, success green, purple
 (#6A4FB3 / #B39DDB), teal (#00796B / #4DB6AC), Warning Orange, skipping
-any within 20° of the accent's hue (pink and brown fill in), each 3:1 on
-Raised. Horizontal gridlines only in Line; axis labels 11px Ink Muted; no
+any within 20° of the accent's hue; pink (Pink Darken3 / Lighten3) then
+brown (Brown / Brown Lighten3) fill in, so there are always six distinct
+colours. Every category and "Other" is 3:1 on Raised. Horizontal gridlines only in Line; axis labels 11px Ink Muted; no
 legend under the plot — a `ChartLegend` of 8px swatches sits in the tile
 head when there are two or more series. Custom SVG charts read
 `--pspad-chart-1..6`, `--pspad-chart-series`, `--pspad-chart-comparison`,

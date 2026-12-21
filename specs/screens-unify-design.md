@@ -53,7 +53,10 @@ maintainer's box). Builds on `specs/amber-redesign-design.md` and `DESIGN.md`.
     colour. Diverging: success above zero, error below. Categorical (max 6
     then "Other"): accent, info blue, success green, purple
     `#B39DDB`/`#6A4FB3`, teal `#4DB6AC`/`#00796B`, warning (dark/light
-    values; each ≥3:1 on Raised, unit-tested). Horizontal gridlines only in
+    values). A colour within 20° of the accent's hue is skipped and pink
+    (Pink Lighten3 / Darken3) then brown (Brown Lighten3 / Brown) fill in,
+    so there are always six distinct colours. "Other" is Ink Muted. Each
+    category and "Other" ≥3:1 on Raised, unit-tested. Horizontal gridlines only in
     `--pspad-line`, 4–5 y ticks, x labels culture-formatted and at most 6
     (3 on a phone), no legend for one series, otherwise swatches in the
     tile head. Height 200px (160px on a phone). Existing sr-only data

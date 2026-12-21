@@ -55,7 +55,7 @@
     @if (_unreachable)
     {
         <div class="pspad-snapshot-unreachable">
-            <EmptyState Icon="@Icons.Material.Outlined.CloudOff" Message="@T["LiveLinksNeedConnection"]" />
+            <EmptyState Inline="true" Icon="@Icons.Material.Outlined.CloudOff" Message="@T["LiveLinksNeedConnection"]" />
         </div>
     }
     else if (_snapshots.Count == 0)

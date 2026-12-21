@@ -16,7 +16,8 @@
 }
 else
 {
-    <section class="@($"pspad-empty-state {Class}".Trim())" aria-labelledby="@(Title is null ? null : _titleId)">
+    <section class="@($"pspad-empty-state {Class}".Trim())" aria-labelledby="@(Title is null ? null : _titleId)"
+             aria-label="@(Title is null ? Message : null)">
         <span class="pspad-empty-icon" aria-hidden="true">
             <MudIcon Icon="@Icon" Color="Color.Primary" />
         </span>
