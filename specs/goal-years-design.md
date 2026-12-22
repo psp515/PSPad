@@ -101,7 +101,8 @@ not in `GoalYear.Years` → `today.Year`. The arrows navigate with
 `replace: false`, so Back returns to the previous year; Back from a goal's
 page returns to the year it was opened from. `GoalQuery.For` / `ForNew`
 today drop the whole query (`QueryString.Without`); on `/goals` they keep
-`year`, so opening the goal panel does not jump back to the current year.
+`year`, so opening the goal panel does not jump back to the current year;
+closing a panel (`AppShell.ClosePanel`) keeps `day` and `year`.
 
 `today` and the zone are `AppState.Today` and `AppState.TimeZone`.
 
@@ -139,6 +140,8 @@ today drop the whole query (`QueryString.Without`); on `/goals` they keep
   date and the saved goal is counted in last year; on this year it opens
   New goal with no due date. The step that adds through the floating
   button / heading button moves to the add row.
+- Existing scenarios keep goals they assert on `/goals` inside the current
+  year (`inThisYear` in `helpers/dates.ts`), so they pass in late December.
 - Screenshots: `npm run screenshots` in `test/e2e` for the goals page.
 
 ## 7. Docs
