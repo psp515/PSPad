@@ -62,6 +62,7 @@ Later: annual plans, integrations, print domain (`adr/README.md`).
 | Amber look: palette, drawer, icon rail, phone bar, open rows, My Day v2 | `specs/amber-redesign-design.md` |
 | Shared page anatomy, figures, tabs, charts; Settings, Statistics, Portfolio, budget, Habits | `specs/screens-unify-design.md` |
 | Step deadlines and the step trigger | `specs/step-deadlines-design.md` |
+| Goals by year, year summary | `specs/goal-years-design.md` |
 | Why a decision was made | `adr/README.md` index → the `Active` record |
 
 Spec vs ADR disagree: ADR wins. Spec vs code disagree: say so, follow neither silently.
