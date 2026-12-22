@@ -113,6 +113,7 @@ the old one's status line to point at the new number.
 | [0096](0096-a-stock-split-lives-on-the-instrument-and-adjusts-operations-when-read.md) | A stock split lives on the instrument and adjusts operations when read | Active | 2026-12-13 | domain, investments, reading, quotes |
 | [0097](0097-fixed-costs-accrue-on-the-server-from-task-completion-events.md) | Fixed costs accrue on the server from task completion events | Active (amends [0059](0059-money-is-its-own-wasm-safe-module.md)) | 2026-12-15 | architecture, modularity, money, domain, events, sync |
 | [0098](0098-search-returns-to-the-shell-and-runs-on-the-local-replica.md) | Search returns to the shell and runs on the local replica | Active (amends [0023](0023-sidebar-search-removed-footer-added.md) and [0050](0050-phones-navigate-from-a-bottom-bar.md)) | 2026-12-21 | ui, navigation, search, offline |
+| [0099](0099-moving-an-entry-deletes-it-and-records-a-copy-in-the-other-budget.md) | Moving an entry deletes it and records a copy in the other budget | Active (amends [0059](0059-money-is-its-own-wasm-safe-module.md)) | 2026-12-22 | money, domain, sync, sharing |
 
 Sourced from AGENTS.md §5 ("Architecture decisions") and the two design
 specs in `specs/` that established and then revised them.
