@@ -16,6 +16,17 @@ import { createTasksOn } from '../helpers/tasks';
 const desktop = { width: 1440, height: 900 };
 const narrowDesktop = { width: 1280, height: 900 };
 
+function floatingButtons(page: Page) {
+  return page.getByRole('main').getByRole('button').filter({ visible: true }).evaluateAll(buttons => buttons.filter(button => {
+    for (let node: HTMLElement | null = button; node; node = node.parentElement) {
+      if (getComputedStyle(node).position === 'fixed') {
+        return true;
+      }
+    }
+    return false;
+  }).length);
+}
+
 async function box(locator: Locator) {
   const found = await locator.boundingBox();
   expect(found, 'element is not rendered').not.toBeNull();
@@ -126,7 +137,7 @@ test('#298: desktop pages put their actions in the heading, and My Day keeps tas
         }
         await page.keyboard.press('Escape');
       }
-      await expect(page.getByRole('button', { name: 'Actions', exact: true }).filter({ visible: true }), path).toHaveCount(0);
+      expect(await floatingButtons(page), path).toBe(0);
     }
     await page.getByRole('link', { name: `Home ${account.suffix}`, exact: true }).first().click();
     await expect(pageActions(page).getByRole('button', { name: 'New list', exact: true })).toBeVisible();
