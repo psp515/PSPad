@@ -24,8 +24,6 @@ public static class GoalQuery
 
     public static string For(string uri, Guid goalId) => With(uri, $"goal={goalId}");
 
-    public static string Without(string uri) => QueryString.Keep(uri, "day", "year");
-
     public static int Year(string uri, IReadOnlyList<int> years, int currentYear) =>
         int.TryParse(QueryString.Value(uri, "year"), NumberStyles.None, CultureInfo.InvariantCulture, out var year)
         && years.Contains(year)

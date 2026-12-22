@@ -40,7 +40,7 @@ public class GoalQueryTests
         var open = GoalQuery.For("https://pspad.local/goals?year=2025", goalId);
 
         Assert.Equal($"https://pspad.local/goals?year=2025&goal={goalId}", open);
-        Assert.Equal("https://pspad.local/goals?year=2025", GoalQuery.Without(open));
+        Assert.Equal("https://pspad.local/goals?year=2025", PanelQuery.Without(open));
     }
 
     [Fact]

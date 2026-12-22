@@ -4,7 +4,7 @@
 <div class="pspad-goals-year d-flex align-center justify-center gap-2">
     <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft" aria-label="@T["PreviousYear"].Value"
                    Disabled="@(Previous is null)" OnClick="@(() => OnYear.InvokeAsync(Previous!.Value))" />
-    <span class="pspad-goals-year-value">@Year.ToString(CultureInfo.InvariantCulture)</span>
+    <span class="pspad-goals-year-value" aria-live="polite">@Year.ToString(CultureInfo.InvariantCulture)</span>
     <MudIconButton Icon="@Icons.Material.Filled.ChevronRight" aria-label="@T["NextYear"].Value"
                    Disabled="@(Next is null)" OnClick="@(() => OnYear.InvokeAsync(Next!.Value))" />
 </div>

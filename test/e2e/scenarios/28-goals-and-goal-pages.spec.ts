@@ -184,6 +184,7 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await expect(goalRow(page, bake)).toContainText('No tasks linked');
     await addGoalRow(page).click();
     await expect(panel(page).getByText('New goal', { exact: true })).toBeVisible();
+    await expect(propertyRow(page, 'Due')).toContainText('No due date');
     await closePanel(page);
   });
 

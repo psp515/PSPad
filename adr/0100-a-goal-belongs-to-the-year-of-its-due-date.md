@@ -59,3 +59,7 @@ moves; it is not carried into the new year and not closed automatically.
   the My Day goals tile still lists it as overdue, which is the reminder.
 - A goal whose `GoalCreated` event is missing and which has no due date
   falls into whichever year is current.
+- A goal with no due date created offline takes `GoalCreated.At` from the
+  server when the command is replayed, so a goal made offline on 31 December
+  and synced in January lands in January's year, the same as a task's
+  `CreatedAt` (ADR-0019).

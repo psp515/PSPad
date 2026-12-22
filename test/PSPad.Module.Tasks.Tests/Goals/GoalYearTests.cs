@@ -77,7 +77,7 @@ public class GoalYearTests
 
     internal static Goal Deleted(Goal goal)
     {
-        goal.ApplyAll(Goal.Decide(goal, new DeleteGoal(Guid.NewGuid(), User, goal.Id), DateTimeOffset.UtcNow));
+        goal.ApplyAll(Goal.Decide(goal, new DeleteGoal(Guid.NewGuid(), User, goal.Id), new DateTimeOffset(2026, 12, 1, 8, 0, 0, TimeSpan.Zero)));
         return goal;
     }
 }
