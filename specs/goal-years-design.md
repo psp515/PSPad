@@ -22,7 +22,8 @@ Out:
 - A stored year on the goal, or a command to set one.
 - Closing goals automatically when a year ends.
 - A year view in Statistics; a summary across all years.
-- Changes to the goal page, the goal panel, the My Day goals tile
+- Changes to the goal page, the goal panel (beyond a draft due date from
+  the address), the My Day goals tile
   (`GoalsDueSoon`) or Statistics.
 
 ## 2. The year of a goal
@@ -63,7 +64,9 @@ left alone and falls under rule 3.
 
 Order, top to bottom (mockup, both phone artboards):
 
-1. `PageHeading` "Goals", as now.
+1. `PageHeading` "Goals", with no actions: its "Add goal" button (computer
+   widths) goes, like the floating add button (phone widths). The add row
+   below is the one way to add a goal at every width.
 2. **Year switcher** `pspad-goals-year`: a `MudIconButton` `ChevronLeft`
    (aria-label "Previous year"), the year as text (18px, 600), a
    `MudIconButton` `ChevronRight` ("Next year"). Each arrow steps to the
@@ -78,9 +81,20 @@ Order, top to bottom (mockup, both phone artboards):
 4. Sections In progress / Achieved / Not achieved, as now, holding only the
    chosen year's goals. A goal with no `DueOn` shows a "no due date" chip
    after its name (caption, outlined pill) in place of the due caption.
-5. `EmptyState` (`NoGoalsYet`, "Add goal") when the chosen year has no goals.
-6. The floating add button, as now. A new goal keeps today's behaviour; it
-   lands in the year its due date gives it.
+   In progress is shown whenever the year has any goal, even with no goal
+   in progress, because it holds the add row.
+5. **Add row** `pspad-goals-add`: the last row of In progress, an open row
+   (`DESIGN.md`) that is a real button: accent `Add` icon in the status-icon
+   column, then the label in the accent colour. In the current year the
+   label is "Add goal" and the new goal has no due date, as today. In any
+   other year it is "Add goal for 2025" and the new goal's draft due date is
+   31 December of that year, so it lands in the year on screen; the date can
+   be changed or cleared in the panel before saving. It opens
+   `GoalQuery.ForNew(uri, dueOn)` (`?goal=new&due=2025-12-31`, the same
+   `due` format as `TaskQuery`); `GoalDetailPanel` seeds `_draftDueOn` from
+   it.
+6. `EmptyState` (`NoGoalsYet`) when the chosen year has no goals; its
+   create button carries the add row's label and does the same.
 
 The year comes from `?year=` (`GoalQuery.Year(uri)`); missing, unparsable or
 not in `GoalYear.Years` → `today.Year`. The arrows navigate with
@@ -104,6 +118,7 @@ today drop the whole query (`QueryString.Without`); on `/goals` they keep
 | `YearNotAchieved` | {0} not achieved | {0} nieosiągnięte (plural forms per `specs/localization-design.md`) |
 | `YearInProgress` | {0} in progress | {0} w toku |
 | `NoDueDate` | no due date | bez terminu |
+| `AddGoalForYear` | Add goal for {0} | Dodaj cel na {0} |
 
 ## 6. Tests
 
@@ -119,7 +134,11 @@ today drop the whole query (`QueryString.Without`); on `/goals` they keep
   year and last year; the page opens on this year with only its goals and
   the summary; Previous year shows last year's goals and `?year=` in the
   address; Next year is disabled on the current year when nothing is due
-  later; a goal without a due date shows its chip in this year.
+  later; a goal without a due date shows its chip in this year; the add
+  row on last year opens New goal with 31 December of last year as its due
+  date and the saved goal is counted in last year; on this year it opens
+  New goal with no due date. The step that adds through the floating
+  button / heading button moves to the add row.
 - Screenshots: `npm run screenshots` in `test/e2e` for the goals page.
 
 ## 7. Docs

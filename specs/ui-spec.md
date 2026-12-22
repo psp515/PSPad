@@ -915,8 +915,8 @@ from inside a panel (due date, custom repeat, custom accent).
 **Area and goal detail use the same shell.** `Layout/AreaDetailPanel.razor`
 is addressed as `?area=new` (sidebar **+ New area**) or `?area={areaId}`
 (the area's **Edit area** FAB item), via `AreaQuery`.
-`Layout/GoalDetailPanel.razor` is addressed as `?goal=new` (the Goals FAB,
-or the empty state) or `?goal={goalId}` (a goal card's **Edit**, or the goal screen's **Edit goal**), via `GoalQuery`. Both open with the unboxed name
+`Layout/GoalDetailPanel.razor` is addressed as `?goal=new` (the Goals add row,
+or the empty state; `&due=` seeds the draft due date, `specs/goal-years-design.md` §4) or `?goal={goalId}` (a goal card's **Edit**, or the goal screen's **Edit goal**), via `GoalQuery`. Both open with the unboxed name
 field ("Area name" / "Goal name") under the header. A goal adds a **Status** `MudSelect` (In progress /
 Achieved / Not achieved, existing goals only) and a **Due** `DueDateRow`
 (in add mode too). The Goals page shows in-progress goals as `GoalListRow`s in one `RowGroup`,
@@ -1376,7 +1376,7 @@ icon reads unambiguously on its own.
 |---|---|---|
 | Area | New list, Edit area & order lists (→ area panel), Delete area | FAB Menu |
 | My Day | Add task (→ new-task panel) | no FAB: the quick action Task ("Add task") |
-| Goals | Add goal (→ new-goal panel) | plain `MudFab` |
+| Goals | Add goal (→ new-goal panel) | no FAB: the add row at the end of In progress (`specs/goal-years-design.md` §4) |
 | Goal | Edit goal (→ goal panel), Delete goal | FAB Menu |
 | List | Add task (→ new-task panel) or Add item (→ new-item panel) for a `Reference` list, plus Edit list (→ list panel) and Delete list for the owner | FAB Menu |
 | Inbox | Capture (→ capture panel) | plain `MudFab` |
