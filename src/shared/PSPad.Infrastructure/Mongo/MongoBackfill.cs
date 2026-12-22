@@ -10,6 +10,7 @@ public static class MongoBackfill
         await EnsureCreatedAtAsync(context, "todotasks", "TaskCreated", ct);
         await EnsureCreatedAtAsync(context, "referenceitems", "ReferenceItemCreated", ct);
         await EnsureCreatedAtAsync(context, "tasklists", "TaskListCreated", ct);
+        await EnsureCreatedAtAsync(context, "goals", "GoalCreated", ct);
     }
 
     // Goal links moved from TodoTask.GoalId onto Goal._taskIds (ADR-0065); a link to another user's goal is dropped.
