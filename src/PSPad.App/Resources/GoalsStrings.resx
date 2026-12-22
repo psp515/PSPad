@@ -162,4 +162,46 @@
   <data name="Completed" xml:space="preserve">
     <value>Completed</value>
   </data>
+  <data name="PreviousYear" xml:space="preserve">
+    <value>Previous year</value>
+  </data>
+  <data name="NextYear" xml:space="preserve">
+    <value>Next year</value>
+  </data>
+  <data name="YearLabel" xml:space="preserve">
+    <value>Year {0}</value>
+  </data>
+  <data name="YearAchieved.One" xml:space="preserve">
+    <value>of {0} achieved</value>
+  </data>
+  <data name="YearAchieved.Few" xml:space="preserve">
+    <value>of {0} achieved</value>
+  </data>
+  <data name="YearAchieved.Many" xml:space="preserve">
+    <value>of {0} achieved</value>
+  </data>
+  <data name="YearNotAchieved.One" xml:space="preserve">
+    <value>{0} not achieved</value>
+  </data>
+  <data name="YearNotAchieved.Few" xml:space="preserve">
+    <value>{0} not achieved</value>
+  </data>
+  <data name="YearNotAchieved.Many" xml:space="preserve">
+    <value>{0} not achieved</value>
+  </data>
+  <data name="YearInProgress.One" xml:space="preserve">
+    <value>{0} in progress</value>
+  </data>
+  <data name="YearInProgress.Few" xml:space="preserve">
+    <value>{0} in progress</value>
+  </data>
+  <data name="YearInProgress.Many" xml:space="preserve">
+    <value>{0} in progress</value>
+  </data>
+  <data name="NoDueDate" xml:space="preserve">
+    <value>no due date</value>
+  </data>
+  <data name="AddGoalForYear" xml:space="preserve">
+    <value>Add goal for {0}</value>
+  </data>
 </root>

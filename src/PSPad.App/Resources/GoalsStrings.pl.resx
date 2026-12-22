@@ -162,4 +162,46 @@
   <data name="Completed" xml:space="preserve">
     <value>Wykonane</value>
   </data>
+  <data name="PreviousYear" xml:space="preserve">
+    <value>Poprzedni rok</value>
+  </data>
+  <data name="NextYear" xml:space="preserve">
+    <value>Następny rok</value>
+  </data>
+  <data name="YearLabel" xml:space="preserve">
+    <value>Rok {0}</value>
+  </data>
+  <data name="YearAchieved.One" xml:space="preserve">
+    <value>z {0} osiągniętego</value>
+  </data>
+  <data name="YearAchieved.Few" xml:space="preserve">
+    <value>z {0} osiągniętych</value>
+  </data>
+  <data name="YearAchieved.Many" xml:space="preserve">
+    <value>z {0} osiągniętych</value>
+  </data>
+  <data name="YearNotAchieved.One" xml:space="preserve">
+    <value>{0} nieosiągnięty</value>
+  </data>
+  <data name="YearNotAchieved.Few" xml:space="preserve">
+    <value>{0} nieosiągnięte</value>
+  </data>
+  <data name="YearNotAchieved.Many" xml:space="preserve">
+    <value>{0} nieosiągniętych</value>
+  </data>
+  <data name="YearInProgress.One" xml:space="preserve">
+    <value>{0} w toku</value>
+  </data>
+  <data name="YearInProgress.Few" xml:space="preserve">
+    <value>{0} w toku</value>
+  </data>
+  <data name="YearInProgress.Many" xml:space="preserve">
+    <value>{0} w toku</value>
+  </data>
+  <data name="NoDueDate" xml:space="preserve">
+    <value>bez terminu</value>
+  </data>
+  <data name="AddGoalForYear" xml:space="preserve">
+    <value>Dodaj cel na {0}</value>
+  </data>
 </root>
