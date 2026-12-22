@@ -10,6 +10,10 @@ import { signIn } from '../helpers/sign-in';
 import { createTasksOn, taskRow } from '../helpers/tasks';
 import { foldToggle } from '../helpers/sections';
 
+function daysLeft(days: number): string {
+  return days === 1 ? '1 day left' : `${days} days left`;
+}
+
 test('goals are listed by status and due date, the goal panel edits a goal, and a goal page tracks its tasks and pace', async ({ page, account }) => {
   const area = `Self ${account.suffix}`;
   const list = `Kitchen ${account.suffix}`;
@@ -21,6 +25,12 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
   const today = utcToday();
   const lateDue = inThisYear(today, -3);
   const lateInThisYear = lateDue.getTime() === addDays(today, -3).getTime();
+  const quickPicks = [/^Today/, /^Tomorrow/, /^In 2 days/];
+  const daysTo = (day: Date) => Math.round((day.getTime() - today.getTime()) / 86_400_000);
+  const dueText = (day: Date) => ['Today', 'Tomorrow'][daysTo(day)] ?? shortDate(day);
+  const bakeDue = inThisYear(today, 2);
+  const bakeDays = daysTo(bakeDue);
+  const learnDue = inThisYear(today, 1);
 
   await signIn(page, account);
   await createArea(page, area);
@@ -38,12 +48,12 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await name.fill('   ');
     await name.press('Enter');
     await expect(panel(page).getByText('New goal', { exact: true })).toBeVisible();
-    await chooseProperty(page, 'Due', /^In 2 days/);
+    await chooseProperty(page, 'Due', quickPicks[bakeDays]);
     await name.fill(bake);
     await name.press('Enter');
     await awaitNoDrawer(page);
     await expect(page).toHaveURL(/\/goals$/);
-    await expect(goalRow(page, bake)).toContainText(`Due ${shortDate(addDays(today, 2))}`);
+    await expect(goalRow(page, bake)).toContainText(`Due ${dueText(bakeDue)}`);
   });
 
   const device = await anotherDevice(page);
@@ -92,10 +102,10 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await expect(goalRow(page, learn)).toBeVisible();
 
     await editGoal(page, learn);
-    await chooseProperty(page, 'Due', 'Tomorrow');
-    await expect(goalRow(page, learn)).toContainText('Due Tomorrow');
+    await chooseProperty(page, 'Due', quickPicks[daysTo(learnDue)]);
+    await expect(goalRow(page, learn)).toContainText(`Due ${dueText(learnDue)}`);
     await editGoal(page, learn);
-    await expect(propertyRow(page, 'Due')).toContainText('Tomorrow');
+    await expect(propertyRow(page, 'Due')).toContainText(dueText(learnDue));
     await clearProperty(page, 'Due');
     await expect(goalRow(page, learn)).not.toContainText('Due');
     await panel(page).getByLabel('Status').click();
@@ -119,13 +129,13 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await expect(page.getByRole('heading', { level: 1 })).toContainText(bake);
     await expect(page.getByText('In progress', { exact: true }).filter({ visible: true }).first()).toBeVisible();
     await expect(page.getByText('2 of 3 done')).toBeVisible();
-    await expect(page.getByText(`Due ${shortDate(addDays(today, 2))} · 2 days left`)).toBeVisible();
+    await expect(page.getByText(bakeDays === 0 ? 'Due Today' : `Due ${dueText(bakeDue)} · ${daysLeft(bakeDays)}`, { exact: true })).toBeVisible();
     await expect(page.getByText('Progress', { exact: true })).toBeVisible();
     await expect(page.getByText('On the goal', { exact: true })).toBeVisible();
     await expect(page.getByText('Done', { exact: true })).toBeVisible();
     await expect(page.getByText('Recurring tasks not counted')).toBeVisible();
     await expect(page.getByText('Pace', { exact: true })).toBeVisible();
-    await expect(page.getByText('2 days left', { exact: true })).toBeVisible();
+    await expect(page.getByText(bakeDays === 0 ? 'Due today' : daysLeft(bakeDays), { exact: true })).toBeVisible();
     await expect(page.getByText(/^Work done · /).locator('..').getByText('50%', { exact: true })).toBeVisible();
 
     await expect(taskRow(page, 'Knead the dough')).toContainText(list);
@@ -197,7 +207,7 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await expect(page).toHaveURL(new RegExp(`/goals\\?year=${year - 1}$`));
     await expect(goalRow(page, lastYearGoal)).toBeVisible();
     await expect(goalRow(page, someday)).toHaveCount(0);
-    await expect(page.getByLabel(`Year ${year - 1}`)).toContainText('0');
+    await expect(page.getByLabel(`Year ${year - 1}`)).toHaveText(new RegExp(`^\\s*Year ${year - 1}\\s*0\\s*of 1 achieved`));
     await expect(page.getByLabel(`Year ${year - 1}`)).toContainText('of 1 achieved');
     await expect(page.getByLabel(`Year ${year - 1}`)).toContainText('1 in progress');
 
