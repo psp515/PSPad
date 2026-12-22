@@ -22,6 +22,14 @@ public class GoalTests
     }
 
     [Fact]
+    public void AGoalRemembersWhenItWasCreated()
+    {
+        var goal = Existing();
+
+        Assert.Equal(Now, goal.CreatedAt);
+    }
+
+    [Fact]
     public void AchievingAnAchievedGoalProducesNoEvent()
     {
         var goal = Existing();

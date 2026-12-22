@@ -19,6 +19,9 @@ public sealed class Goal : Aggregate
     public DateOnly? DueOn { get; private set; }
 
     [JsonInclude]
+    public DateTimeOffset? CreatedAt { get; private set; }
+
+    [JsonInclude]
     HashSet<Guid> _taskIds = [];
 
     public IReadOnlySet<Guid> TaskIds => _taskIds;
@@ -107,6 +110,7 @@ public sealed class Goal : Aggregate
                 Id = created.AggregateId;
                 UserId = created.UserId;
                 Name = created.Name;
+                CreatedAt = created.At;
                 break;
             case GoalRenamed renamed:
                 Name = renamed.Name;
