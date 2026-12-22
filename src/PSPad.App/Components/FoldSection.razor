@@ -7,10 +7,9 @@
                      Class="pspad-fold-chevron" aria-hidden="true" />
         </button>
     </MudText>
-    @if (Open)
-    {
+    <div class="pspad-fold-body" hidden="@(!Open)">
         @ChildContent
-    }
+    </div>
 </section>
 
 @code {

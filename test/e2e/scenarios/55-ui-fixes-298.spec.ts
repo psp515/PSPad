@@ -94,7 +94,7 @@ test('#298: wide figures, a themed title bar, a centred week strip and section-s
   await test.step('completed tasks sit under a section heading that folds them away', async () => {
     const completed = page.getByRole('button', { name: /^Completed\s*1$/ });
     await expect(completed).toHaveAttribute('aria-expanded', 'false');
-    await expect(page.getByText('Take out the bins', { exact: true })).toHaveCount(0);
+    await expect(page.getByText('Take out the bins', { exact: true })).toBeHidden();
     await completed.click();
     await expect(completed).toHaveAttribute('aria-expanded', 'true');
     await expect(page.getByText('Take out the bins', { exact: true })).toBeVisible();
