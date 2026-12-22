@@ -1,0 +1,19 @@
+@using System.Globalization
+@inject IStringLocalizer<GoalsStrings> T
+
+<button type="button" class="pspad-row pspad-row-add pspad-goals-add d-flex align-center gap-3 pl-3 pr-1" @onclick="@OnAdd">
+    <MudIcon Icon="@Icons.Material.Filled.Add" Color="Color.Primary" Class="flex-shrink-0" />
+    <span>@Text</span>
+</button>
+
+@code {
+    [Parameter, EditorRequired] public int Year { get; set; }
+
+    [Parameter, EditorRequired] public int CurrentYear { get; set; }
+
+    [Parameter] public EventCallback OnAdd { get; set; }
+
+    string Text => Year == CurrentYear
+        ? T["AddGoal"]
+        : T["AddGoalForYear", Year.ToString(CultureInfo.InvariantCulture)];
+}

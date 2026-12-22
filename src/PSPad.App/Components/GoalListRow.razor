@@ -15,6 +15,10 @@
                 <MudText Typo="Typo.caption" Class="@($"pspad-goal-due flex-shrink-0 {(Overdue ? "" : "pspad-muted")}")"
                          Color="@(Overdue ? Color.Error : Color.Inherit)">@DueText(due)</MudText>
             }
+            @if (InProgress && Goal.DueOn is null)
+            {
+                <MudText Typo="Typo.caption" Class="pspad-goal-no-due pspad-muted flex-shrink-0">@T["NoDueDate"]</MudText>
+            }
         </div>
         @if (InProgress && Total > 0)
         {

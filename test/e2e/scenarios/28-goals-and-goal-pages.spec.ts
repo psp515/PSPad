@@ -1,8 +1,9 @@
 import { expect, test } from '../fixtures/accounts';
 import { anotherDevice, idOf } from '../helpers/api';
 import { createArea } from '../helpers/areas';
-import { addDays, dayMonth, shortDate, utcToday } from '../helpers/dates';
-import { createGoalOn, editGoal, goalRow, goToGoals, linkTasksOn, openGoalMenu } from '../helpers/goals';
+import { addDays, dayMonth, inThisYear, shortDate, utcToday } from '../helpers/dates';
+import { addGoalRow, createGoalOn, editGoal, goalRow, goToGoals, goToGoalsYear, linkTasksOn, openGoalMenu } from '../helpers/goals';
+import { visibleWidth } from '../helpers/layout';
 import { createList } from '../helpers/lists';
 import { awaitNoDrawer, chooseProperty, clearProperty, closePanel, confirm, openFabAction, panel, propertyRow } from '../helpers/panels';
 import { signIn } from '../helpers/sign-in';
@@ -18,6 +19,8 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
   const undated = `Read more ${account.suffix}`;
   const learn = `Learn Polish well ${account.suffix}`;
   const today = utcToday();
+  const lateDue = inThisYear(today, -3);
+  const lateInThisYear = lateDue.getTime() === addDays(today, -3).getTime();
 
   await signIn(page, account);
   await createArea(page, area);
@@ -47,12 +50,14 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
   const ids: Record<string, string> = {};
   await test.step('goals from another device appear without a reload, in progress ordered by due date, undated last', async () => {
     ids[undated] = await createGoalOn(device, undated);
-    ids[later] = await createGoalOn(device, later, addDays(today, 30));
-    ids[late] = await createGoalOn(device, late, addDays(today, -3));
+    ids[later] = await createGoalOn(device, later, inThisYear(today, 30));
+    ids[late] = await createGoalOn(device, late, lateDue);
     ids[bake] = await idOf(device, 'goals', bake);
     const names = page.getByRole('link', { name: new RegExp(`^(${[late, bake, later, undated].join('|')})$`) });
     await expect(names).toHaveText([late, bake, later, undated].map(goal => new RegExp(`^\\s*${goal}`)));
-    await expect(goalRow(page, late)).toContainText(`Overdue · ${dayMonth(addDays(today, -3))}`);
+    if (lateInThisYear) {
+      await expect(goalRow(page, late)).toContainText(`Overdue · ${dayMonth(lateDue)}`);
+    }
   });
 
   await test.step('a row counts done tasks, an ended repeat among them, instead of previewing them', async () => {
@@ -140,7 +145,9 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
 
   await test.step('an overdue goal says how late it is, an undated or empty one has no pace and says so', async () => {
     await page.goto(`/goals/${ids[late]}`);
-    await expect(page.getByText('3 days overdue')).toBeVisible();
+    if (lateInThisYear) {
+      await expect(page.getByText('3 days overdue')).toBeVisible();
+    }
     await page.goto(`/goals/${ids[undated]}`);
     await expect(page.getByText('No tasks linked')).toBeVisible();
     await expect(page.getByText('No open tasks.')).toBeVisible();
@@ -165,9 +172,49 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await goToGoals(page);
     await device.send('DeleteTaskList', { listId: await idOf(device, 'tasklists', list) });
     await expect(goalRow(page, bake)).toContainText('No tasks linked');
-    await page.getByRole('button', { name: 'Add goal' }).click();
+    await addGoalRow(page).click();
     await expect(panel(page).getByText('New goal', { exact: true })).toBeVisible();
     await closePanel(page);
+  });
+
+  await test.step('goals show one year at a time with a count, and a past year drafts its own due date', async () => {
+    const year = today.getUTCFullYear();
+    const lastYearGoal = `Run a marathon ${account.suffix}`;
+    const someday = `Learn to sail ${account.suffix}`;
+    await createGoalOn(device, lastYearGoal, new Date(Date.UTC(year - 1, 5, 15)));
+    await createGoalOn(device, someday);
+    await goToGoalsYear(page, year - 5);
+    await expect(page.getByText(`Year ${year}`, { exact: true })).toBeVisible();
+    await expect(goalRow(page, someday)).toContainText('no due date');
+    await expect(goalRow(page, lastYearGoal)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Next year' })).toBeDisabled();
+    const previous = await page.getByRole('button', { name: 'Previous year' }).boundingBox();
+    expect(previous!.width).toBeGreaterThanOrEqual(44);
+    expect(previous!.height).toBeGreaterThanOrEqual(44);
+    expect(Math.abs(await visibleWidth(addGoalRow(page)) - await visibleWidth(page.getByLabel(`Year ${year}`)))).toBeLessThanOrEqual(4);
+
+    await page.getByRole('button', { name: 'Previous year' }).click();
+    await expect(page).toHaveURL(new RegExp(`/goals\\?year=${year - 1}$`));
+    await expect(goalRow(page, lastYearGoal)).toBeVisible();
+    await expect(goalRow(page, someday)).toHaveCount(0);
+    await expect(page.getByLabel(`Year ${year - 1}`)).toContainText('0');
+    await expect(page.getByLabel(`Year ${year - 1}`)).toContainText('of 1 achieved');
+    await expect(page.getByLabel(`Year ${year - 1}`)).toContainText('1 in progress');
+
+    await addGoalRow(page).click();
+    await expect(panel(page).getByText('New goal', { exact: true })).toBeVisible();
+    await expect(propertyRow(page, 'Due')).toContainText(shortDate(new Date(Date.UTC(year - 1, 11, 31))));
+    const added = `Plant a tree ${account.suffix}`;
+    await panel(page).getByPlaceholder('Goal name').fill(added);
+    await panel(page).getByPlaceholder('Goal name').press('Enter');
+    await awaitNoDrawer(page);
+    await expect(page).toHaveURL(new RegExp(`/goals\\?year=${year - 1}$`));
+    await expect(goalRow(page, added)).toBeVisible();
+    await expect(page.getByLabel(`Year ${year - 1}`)).toContainText('of 2 achieved');
+
+    await page.getByRole('button', { name: 'Next year' }).click();
+    await expect(page).toHaveURL(/\/goals$/);
+    await expect(goalRow(page, someday)).toContainText('no due date');
   });
 
   await device.dispose();

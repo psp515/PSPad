@@ -120,7 +120,7 @@ test('#298: desktop pages put their actions in the heading, and My Day keeps tas
   await test.step('no page floats a round add button on a desktop', async () => {
     const checks: Array<[string, string[], string[]]> = [
       ['/inbox', ['Capture'], []],
-      ['/goals', ['Add goal'], []],
+      ['/goals', [], []],
       [`/goals/${goalId}`, [], ['Edit goal', 'Delete goal']],
       [`/lists/${listId}`, ['Add task'], ['Edit list', 'Delete list']],
       [`/budgets/${household}/balance`, ['Add holding'], ['Delete month']],
