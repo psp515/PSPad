@@ -5,6 +5,7 @@ import { closePanel, confirm, openFabAction, panel } from '../helpers/panels';
 import { shellMenu } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 import { addStep, addTask, checkStep, closeTask, completeTaskRow, openTask, taskRow } from '../helpers/tasks';
+import { foldToggle } from '../helpers/sections';
 
 test('an area, a list and a task live and die', async ({ page, account }) => {
   const area = `Garden ${account.suffix}`;
@@ -30,7 +31,7 @@ test('an area, a list and a task live and die', async ({ page, account }) => {
 
   await test.step('an empty area offers a new list, which waits for a name and is a task list unless told otherwise', async () => {
     await expect(page.getByText('No lists yet.')).toBeVisible();
-    await page.getByRole('button', { name: 'New list' }).focus();
+    await page.getByRole('main').getByRole('button', { name: 'New list' }).last().focus();
     await page.keyboard.press('Enter');
     await expect(panel(page).getByText(`New list · ${area}`, { exact: true })).toBeVisible();
     await expect(panel(page).getByRole('button', { name: 'Add list' })).toBeDisabled();
@@ -51,7 +52,7 @@ test('an area, a list and a task live and die', async ({ page, account }) => {
   await expect(pageHeading(page)).toHaveAccessibleDescription(`${area} · 1 open task`);
 
   await test.step('the Add task row under the tasks opens a new task from the keyboard', async () => {
-    await page.getByRole('button', { name: 'Add task', exact: true }).focus();
+    await page.getByRole('main').getByRole('button', { name: 'Add task', exact: true }).last().focus();
     await page.keyboard.press('Enter');
     await expect(panel(page).getByText(`New task · ${area} › ${list}`, { exact: true })).toBeVisible();
     await closePanel(page);
@@ -64,9 +65,9 @@ test('an area, a list and a task live and die', async ({ page, account }) => {
   await expect(taskRow(page, task).getByText('1/2', { exact: true })).toBeVisible();
 
   await completeTaskRow(page, task);
-  await expect(page.getByText('Completed · 1')).toBeVisible();
+  await expect(foldToggle(page, 'Completed', 1)).toBeVisible();
   await expect(taskRow(page, task)).toBeHidden();
-  await page.getByText('Completed · 1').click();
+  await foldToggle(page, 'Completed', 1).click();
   await expect(taskRow(page, task)).toBeVisible();
   await expect(taskRow(page, task).getByRole('checkbox').first()).toBeChecked();
 

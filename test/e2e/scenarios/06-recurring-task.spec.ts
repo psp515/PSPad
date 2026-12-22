@@ -7,6 +7,7 @@ import { reminderChoice } from '../helpers/reminders';
 import { signIn } from '../helpers/sign-in';
 import { addTask, closeTask, completeTaskRow, openTask, taskRow } from '../helpers/tasks';
 import { dayShown, daySection, goToMyDay, pickWeekDay, setCustomRepeat, setOneTime, setRepeating } from '../helpers/today';
+import { foldToggle } from '../helpers/sections';
 
 test('a daily task is never overdue and comes back tomorrow', async ({ page, account }) => {
   const today = utcToday();
@@ -29,7 +30,7 @@ test('a daily task is never overdue and comes back tomorrow', async ({ page, acc
   await expect(daySection(page, 'overdue')).toHaveCount(0);
 
   await completeTaskRow(page, task);
-  await expect(daySection(page, 'completed')).toContainText('Completed · 1');
+  await expect(daySection(page, 'completed')).toContainText(/Completed\s*1/);
   await expect(daySection(page, 'anytime').getByRole('article')).toHaveCount(0);
 
   const tomorrow = addDays(today, 1);

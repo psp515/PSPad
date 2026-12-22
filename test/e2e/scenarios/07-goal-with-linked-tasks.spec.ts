@@ -6,6 +6,7 @@ import { chooseProperty, clearProperty, dismissMenu, menuOptions, propertyRow } 
 import { signIn } from '../helpers/sign-in';
 import { addTask, closeTask, completeTaskRow, openTask, taskRow } from '../helpers/tasks';
 import { daySection, goToMyDay } from '../helpers/today';
+import { foldToggle } from '../helpers/sections';
 
 test('a goal tracks its linked tasks and a star never plans a task', async ({ page, account }) => {
   const goal = `Run a marathon ${account.suffix}`;
@@ -37,7 +38,7 @@ test('a goal tracks its linked tasks and a star never plans a task', async ({ pa
   await openGoal(page, goal);
   await expect(taskRow(page, open)).toBeVisible();
   await expect(taskRow(page, open).getByText(goal, { exact: true })).toHaveCount(0);
-  await expect(page.getByText('Completed · 1')).toBeVisible();
+  await expect(foldToggle(page, 'Completed', 1)).toBeVisible();
 
   await taskRow(page, open).getByRole('button', { name: 'Star' }).click();
   await goToMyDay(page);

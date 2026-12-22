@@ -136,13 +136,20 @@ keeps bottom padding so nothing hides under the bar.
   Schedule · N, Habits (only when a habit shows on My Day, as today); the
   active tab has text-primary weight 600 and a 3px accent underline.
 - **No floating add button** on My Day at any width.
-- **Columns**: ≥1280px a grid `minmax(0,1fr) 320px 280px`: tasks (quick
-  actions, sections), schedule, tiles (budget, habits as a tile with the
-  day result and tick pills, goals). 960–1279.98px: tasks and schedule as
+- **Columns**: ≥1280px two equal columns, each flowing on its own: quick
+  actions then the day's sections on the left; the tiles (budget, habits
+  as a tile with the day result and tick pills, goals) side by side, level
+  with the quick actions, then the schedule on the right (#298). 960–1279.98px: tasks and schedule as
   tabs as on a phone, tiles in two columns under the tasks.
-- **Row details** in a task column narrower than 560px (the 1280px
-  column is about 324px) sit under the name and wrap onto further lines;
-  a time, date or step count is never clipped.
+- **Row details** in a task column narrower than 560px sit under the name
+  and wrap onto further lines; a time, date or step count is never
+  clipped.
+- **Completed and Skipped** sections are `FoldSection`s: a section heading
+  that is a button with the count pill and a chevron, folded by default;
+  the list and goal pages use the same for their completed tasks.
+- **Page actions** from 960px: the primary action is a filled button in the
+  page heading's "Page actions" group and the rest sit in its "More
+  actions" menu; the floating add button and FAB menu are phone-only.
 
 ## 7. Tests
 

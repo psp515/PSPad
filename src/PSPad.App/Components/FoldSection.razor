@@ -1,0 +1,27 @@
+<section class="@($"pspad-fold {Class}".Trim())" aria-label="@Title">
+    <MudText Typo="Typo.h6" HtmlTag="h2" Class="pspad-section-heading pspad-fold-heading">
+        <button type="button" class="pspad-fold-toggle" aria-expanded="@(Open ? "true" : "false")" @onclick="@Toggle">
+            <span>@Title</span>
+            <span class="pspad-section-count">@Count</span>
+            <MudIcon Icon="@(Open ? Icons.Material.Outlined.ExpandMore : Icons.Material.Outlined.ChevronRight)" Size="Size.Small"
+                     Class="pspad-fold-chevron" aria-hidden="true" />
+        </button>
+    </MudText>
+    <div class="pspad-fold-body" hidden="@(!Open)">
+        @ChildContent
+    </div>
+</section>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    [Parameter] public int Count { get; set; }
+
+    [Parameter] public string Class { get; set; } = "";
+
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+
+    bool Open { get; set; }
+
+    void Toggle() => Open = !Open;
+}

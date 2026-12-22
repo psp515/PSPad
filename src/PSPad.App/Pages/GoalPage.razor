@@ -32,7 +32,14 @@
 else if (_goal is not null)
 {
     <PageHeading Title="@_goal.Name" Subtitle="@GoalStatusText.Of(_goal.Status, T)" Icon="@Icons.Material.Outlined.Flag" BackHref="/goals"
-                 BackLabel="@T["BackToGoals"]" BackClass="pspad-back-to-goals" />
+                 BackLabel="@T["BackToGoals"]" BackClass="pspad-back-to-goals">
+        <Overflow>
+            <HeadingMenu>
+                <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="@EditGoal">@T["EditGoal"]</MudMenuItem>
+                <MudMenuItem Icon="@Icons.Material.Outlined.Delete" OnClick="@DeleteAsync">@T["DeleteGoal"]</MudMenuItem>
+            </HeadingMenu>
+        </Overflow>
+    </PageHeading>
     <MudPaper Outlined="true" Elevation="0" Class="pspad-goal-summary-card pa-3 mb-4 d-flex flex-column gap-2"
               role="region" aria-label="@T["Progress"].Value">
         <div class="d-flex align-center gap-2">
@@ -104,19 +111,17 @@ else if (_goal is not null)
 
     @if (_done.Count > 0)
     {
-        <MudExpansionPanels Elevation="0" Gutters="false" Class="pspad-completed mt-2">
-            <MudExpansionPanel Text="@T["CompletedCount", _done.Count]">
-                <RowGroup Columns="true">
-                    @foreach (var task in _done)
-                    {
-                        @Card(task)
-                    }
-                </RowGroup>
-            </MudExpansionPanel>
-        </MudExpansionPanels>
+        <FoldSection Class="pspad-goal-completed mt-2" Title="@T["Completed"]" Count="@_done.Count">
+            <RowGroup Columns="true">
+                @foreach (var task in _done)
+                {
+                    @Card(task)
+                }
+            </RowGroup>
+        </FoldSection>
     }
 
-    <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" UserAttributes="@ActivatorAttributes">
+    <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab d-md-none" UserAttributes="@ActivatorAttributes">
         <MudTooltip Text="@T["EditGoal"]">
             <MudFabMenuItem OnClick="@EditGoal" StartIcon="@Icons.Material.Filled.Edit" Color="Color.Primary"
                             Size="Size.Small" UserAttributes="@EditGoalAttributes" />

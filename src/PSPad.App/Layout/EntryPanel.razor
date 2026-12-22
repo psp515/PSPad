@@ -26,6 +26,16 @@
              Footer="@DeleteNote">
     <ChildContent>
         <div class="d-flex flex-column gap-3 pa-4">
+            @if (IsNew && _choices.Count > 1)
+            {
+                <MudSelect T="Guid" Class="pspad-entry-budget-field" Label="@T["Budget"]" Variant="Variant.Outlined" Margin="Margin.Dense"
+                           Value="@_budget!.Id" ValueChanged="@BudgetChosenAsync" ToStringFunc="@BudgetName">
+                    @foreach (var choice in _choices)
+                    {
+                        <MudSelectItem T="Guid" @key="choice.Id" Value="@choice.Id">@choice.Name</MudSelectItem>
+                    }
+                </MudSelect>
+            }
             <MudTextField T="string" Class="pspad-entry-name-field" Label="@Shared["Name"]" Variant="Variant.Outlined" Margin="Margin.Dense"
                           MaxLength="@MoneyEntry.MaxNameLength" @bind-Value="_name" Immediate="true" AutoFocus="@IsNew" Disabled="@ReadOnly" />
             <MudAutocomplete T="string" Class="pspad-entry-category-field" Label="@T["Category"]" Variant="Variant.Outlined"
@@ -94,6 +104,7 @@
     [Parameter] public EventCallback OnClose { get; set; }
 
     Budget? _budget;
+    IReadOnlyList<Budget> _choices = [];
     MoneyEntry? _entry;
     IReadOnlyList<MoneyEntry> _budgetEntries = [];
     IReadOnlyList<BalanceSnapshot> _budgetSnapshots = [];
@@ -183,10 +194,11 @@
             return;
         }
 
-        var all = await Entries.LoadAllAsync(State.UserId, CancellationToken.None);
-        _budgetEntries = [.. all.Where(candidate => candidate.BudgetId == _budget.Id && !candidate.Deleted)];
-        var snapshots = await Snapshots.LoadAllAsync(State.UserId, CancellationToken.None);
-        _budgetSnapshots = [.. snapshots.Where(candidate => candidate.BudgetId == _budget.Id && !candidate.Deleted)];
+        await LoadBudgetDataAsync(_budget);
+        _choices = _entry is null
+            ? [.. HomeBudget.Choices(await Budgets.LoadAllAsync(State.UserId, CancellationToken.None), State.UserId)
+                .Where(choice => choice.Admits(State.UserId))]
+            : [];
 
         if (_entry is not null)
         {
@@ -198,6 +210,28 @@
             await StartNewAsync();
         }
     }
+
+    async Task LoadBudgetDataAsync(Budget budget)
+    {
+        var all = await Entries.LoadAllAsync(State.UserId, CancellationToken.None);
+        _budgetEntries = [.. all.Where(candidate => candidate.BudgetId == budget.Id && !candidate.Deleted)];
+        var snapshots = await Snapshots.LoadAllAsync(State.UserId, CancellationToken.None);
+        _budgetSnapshots = [.. snapshots.Where(candidate => candidate.BudgetId == budget.Id && !candidate.Deleted)];
+    }
+
+    async Task BudgetChosenAsync(Guid budgetId)
+    {
+        if (_choices.FirstOrDefault(choice => choice.Id == budgetId) is not { } chosen || chosen.Id == _budget?.Id)
+        {
+            return;
+        }
+
+        _budget = chosen;
+        await LoadBudgetDataAsync(chosen);
+        Suggest(_currency);
+    }
+
+    string BudgetName(Guid budgetId) => _choices.FirstOrDefault(choice => choice.Id == budgetId)?.Name ?? "";
 
     RenderFragment? DeleteNote => HasReturns && !ReadOnly
         ? @<MudText Typo="Typo.caption" Class="pspad-muted pspad-entry-delete-returns">@T.Plural(_returns!.Returns.Count, "DeleteAlsoReturns")</MudText>

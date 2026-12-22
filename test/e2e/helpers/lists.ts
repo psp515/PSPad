@@ -6,8 +6,9 @@ export type ListKind = 'Tasks' | 'Reference';
 
 export async function createList(page: Page, name: string, kind: ListKind = 'Tasks') {
   await awaitNoDrawer(page);
-  if (await page.getByRole('button', { name: 'New list' }).isVisible()) {
-    await page.getByRole('button', { name: 'New list' }).click();
+  const inPage = page.getByRole('button', { name: 'New list' }).filter({ visible: true }).first();
+  if (await inPage.isVisible()) {
+    await inPage.click();
   } else {
     await openFabAction(page, 'New list');
   }

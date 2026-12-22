@@ -8,7 +8,7 @@
     <div class="d-flex align-center mb-4 pspad-page-heading">
         @Lead
         <MudSpacer />
-        <div class="d-none d-md-flex align-center pspad-page-heading-trail">
+        <div class="d-none d-md-flex align-center pspad-page-heading-trail" role="group" aria-label="@Shared["PageActions"].Value">
             @Actions
             <SyncStamp Id="@_stampId" />
             <SyncButton DescribedBy="@_stampId" />
@@ -36,7 +36,7 @@ else if (Title.Length > 0)
             }
         </div>
         <MudSpacer />
-        <div class="d-flex align-center pspad-page-heading-trail">
+        <div class="d-flex align-center pspad-page-heading-trail" role="group" aria-label="@Shared["PageActions"].Value">
             @Actions
             <SyncStamp Id="@_stampId" />
             <SyncButton DescribedBy="@_stampId" />

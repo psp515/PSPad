@@ -7,6 +7,7 @@ import { shellMenu } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 import { liveStreamOpened, pushedWithin } from '../helpers/sync';
 import { addTask, completeTaskRow, taskRow } from '../helpers/tasks';
+import { foldToggle } from '../helpers/sections';
 
 test('open clients pick up changes made elsewhere without a manual sync', async ({ page, browser, account, otherAccount }) => {
   const list = `Garden ${account.suffix}`;
@@ -39,7 +40,7 @@ test('open clients pick up changes made elsewhere without a manual sync', async 
   await expect(taskRow(member, byOwner)).toBeVisible(pushedWithin);
 
   await completeTaskRow(member, byOwner);
-  await expect(page.getByText('Completed · 1')).toBeVisible(pushedWithin);
+  await expect(foldToggle(page, 'Completed', 1)).toBeVisible(pushedWithin);
 
   const deviceContext = await browser.newContext();
   const device = await deviceContext.newPage();

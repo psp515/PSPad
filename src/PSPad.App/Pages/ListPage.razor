@@ -43,7 +43,29 @@
 else if (_list is not null)
 {
     <PageHeading Title="@_list.Name" Subtitle="@Summary" Icon="@ListIcon.For(_list)" IconLabel="@ListIcon.LabelFor(_list, T)" BackHref="@AreaLinks.For(_areaId)"
-                 BackLabel="@T["BackToArea"]" BackClass="pspad-back-to-area" />
+                 BackLabel="@T["BackToArea"]" BackClass="pspad-back-to-area">
+        <Actions>
+            @if (_list.Kind == ListKind.Reference)
+            {
+                <MudButton Class="d-none d-md-inline-flex pspad-heading-action" Variant="Variant.Filled" Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add" OnClick="@AddItem">@Ref["AddItem"]</MudButton>
+            }
+            else
+            {
+                <MudButton Class="d-none d-md-inline-flex pspad-heading-action" Variant="Variant.Filled" Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add" OnClick="@AddTask">@TaskText["AddTask"]</MudButton>
+            }
+        </Actions>
+        <Overflow>
+            @if (_isMine)
+            {
+                <HeadingMenu>
+                    <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="@EditList">@T["EditList"]</MudMenuItem>
+                    <MudMenuItem Icon="@Icons.Material.Outlined.Delete" OnClick="@DeleteAsync">@T["DeleteList"]</MudMenuItem>
+                </HeadingMenu>
+            }
+        </Overflow>
+    </PageHeading>
 
     @if (_list.Kind == ListKind.Reference)
     {
@@ -103,20 +125,18 @@ else if (_list is not null)
 
     @if (_list.Kind != ListKind.Reference && _choice.View == ListScreenView.List && _shownDone.Count > 0)
     {
-        <MudExpansionPanels Elevation="0" Gutters="false" Class="pspad-completed mt-2">
-            <MudExpansionPanel Text="@T["CompletedCount", _shownDone.Count]">
-                <RowGroup Columns="true">
-                    @foreach (var task in _shownDone)
-                    {
-                        <TaskRow @key="task.Id" Task="@task" Today="@State.Today" GoalName="@GoalOf(task)" Points="@PointsOf(task)" OnToggle="@ToggleAsync"
-                                 OnStar="@StarAsync" OnOpen="@Open" />
-                    }
-                </RowGroup>
-            </MudExpansionPanel>
-        </MudExpansionPanels>
+        <FoldSection Class="pspad-list-completed mt-2" Title="@T["Completed"]" Count="@_shownDone.Count">
+            <RowGroup Columns="true">
+                @foreach (var task in _shownDone)
+                {
+                    <TaskRow @key="task.Id" Task="@task" Today="@State.Today" GoalName="@GoalOf(task)" Points="@PointsOf(task)" OnToggle="@ToggleAsync"
+                             OnStar="@StarAsync" OnOpen="@Open" />
+                }
+            </RowGroup>
+        </FoldSection>
     }
 
-    <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" UserAttributes="@ActivatorAttributes">
+    <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab d-md-none" UserAttributes="@ActivatorAttributes">
         @if (_list.Kind == ListKind.Reference)
         {
             <MudTooltip Text="@Ref["AddItem"]">

@@ -59,7 +59,26 @@ function settled(item: Locator) {
   return item.evaluate(element => getComputedStyle(element).opacity === '1');
 }
 
+export function pageActions(page: Page): Locator {
+  return page.getByRole('group', { name: 'Page actions', exact: true }).filter({ visible: true });
+}
+
+const headingActionsFrom = 960;
+
 export async function openFabAction(page: Page, name: string) {
+  if ((page.viewportSize()?.width ?? 0) >= headingActionsFrom) {
+    await awaitNoDrawer(page);
+    const direct = pageActions(page).getByRole('button', { name, exact: true });
+    const more = pageActions(page).getByRole('button', { name: 'More actions', exact: true });
+    await expect(direct.or(more).first()).toBeVisible();
+    if (await direct.count() > 0) {
+      await direct.click();
+      return;
+    }
+    await more.click();
+    await page.getByRole('menuitem', { name, exact: true }).click();
+    return;
+  }
   const item = fabMenu(page, name).getByRole('menuitem', { name, exact: true });
   await openFab(page, name);
   await expect.poll(() => settled(item), { intervals: [50] }).toBe(true);

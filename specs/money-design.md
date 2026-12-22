@@ -344,6 +344,10 @@ in the URL.
   - Tapping a row opens `EntryPanel`.
   - FAB menu: Add expense / Add income.
 - **`EntryPanel`** fields:
+  - budget, on a new entry only and only when the person can write to more
+    than one active budget: a `MudSelect` defaulting to the budget the panel
+    was opened for; choosing another reloads the rate suggestion from that
+    budget, and a category it lacks is created there on save (#298)
   - name
   - category: a `MudAutocomplete` over that kind's list, offering "Create
     category "…"" when nothing matches

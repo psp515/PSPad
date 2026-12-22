@@ -61,12 +61,23 @@ else
                                StartIcon="@Icons.Material.Filled.Add" OnClick="@AddFixedCost">@T["FixedCost"]</MudButton>
                 </span>
             }
+            else if (TabIndex == BalanceTab && !_budget.IsArchived && Balance.Snapshot is not null)
+            {
+                <span class="d-none d-md-flex pspad-budget-actions">
+                    <MudButton Class="pspad-budget-add-holding" Variant="Variant.Filled" Color="Color.Primary"
+                               StartIcon="@Icons.Material.Filled.Add" OnClick="@NewHolding">@T["AddHolding"]</MudButton>
+                </span>
+            }
         </Actions>
         <Overflow>
             <MudMenu Class="pspad-budget-menu" Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@T["MoreActions"].Value"
                      AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Dense="true">
                 <MudMenuItem Icon="@Icons.Material.Outlined.Settings" OnClick="@(() => SelectTab(SettingsTab))">@T["MenuSettings"]</MudMenuItem>
                 <MudMenuItem Icon="@Icons.Material.Outlined.People" OnClick="@OpenMembers">@MembersText</MudMenuItem>
+                @if (TabIndex == BalanceTab && !_budget.IsArchived && Balance.Snapshot is not null)
+                {
+                    <MudMenuItem Class="d-none d-md-flex" Icon="@Icons.Material.Outlined.Delete" OnClick="@DeleteMonthAsync">@T["DeleteMonth"]</MudMenuItem>
+                }
                 @if (!_budget.IsArchived)
                 {
                     <MudMenuItem Icon="@Icons.Material.Outlined.UploadFile"
@@ -151,7 +162,7 @@ else
     }
     else if (TabIndex == BalanceTab && !_budget.IsArchived && Balance.Snapshot is not null)
     {
-        <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" UserAttributes="@MonthActionsAttributes">
+        <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab d-md-none" UserAttributes="@MonthActionsAttributes">
             <MudTooltip Text="@T["AddHolding"]">
                 <MudFabMenuItem Class="pspad-fab-add-holding" OnClick="@NewHolding" StartIcon="@Icons.Material.Filled.Add"
                                 Color="Color.Primary" Size="Size.Small" UserAttributes="@AddHoldingAttributes" />

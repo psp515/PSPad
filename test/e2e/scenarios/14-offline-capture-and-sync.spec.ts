@@ -11,6 +11,7 @@ import { goOffline, goOnline, syncButton, syncNow } from '../helpers/sync';
 import { addDays, shortDate, utcToday } from '../helpers/dates';
 import { addTask, completeTaskRow, taskRow } from '../helpers/tasks';
 import { dayLabel, passUtcMidnight } from '../helpers/today';
+import { foldToggle } from '../helpers/sections';
 
 // Chromium's offline emulation skips requests a service worker makes, so this context runs without one.
 test.use({ serviceWorkers: 'block' });
@@ -35,7 +36,7 @@ test('changes made offline reach the server after the next sync', async ({ page,
   await expect(page.getByRole('img', { name: 'Offline', exact: true }).filter({ visible: true })).toHaveCount(1);
   await addTask(page, offline);
   await completeTaskRow(page, before);
-  await expect(page.getByText('Completed · 1')).toBeVisible();
+  await expect(foldToggle(page, 'Completed', 1)).toBeVisible();
 
   await test.step('offline, the list panel says snapshots need a connection', async () => {
     await openFabAction(page, 'Edit list');
@@ -73,7 +74,7 @@ test('changes made offline reach the server after the next sync', async ({ page,
   await openArea(other, area);
   await openList(other, list);
   await expect(taskRow(other, offline)).toBeVisible();
-  await expect(other.getByText('Completed · 1')).toBeVisible();
+  await expect(foldToggle(other, 'Completed', 1)).toBeVisible();
   await expect(taskRow(other, before)).toBeHidden();
   await otherContext.close();
 

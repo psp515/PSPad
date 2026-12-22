@@ -7,7 +7,7 @@ import {
 } from '../helpers/budgets';
 import { isoMonth, monthButton, monthTitle, utcToday } from '../helpers/dates';
 import { goTo } from '../helpers/nav';
-import { closePanel, dismissMenu, panel } from '../helpers/panels';
+import { closePanel, dismissMenu, pageActions, panel } from '../helpers/panels';
 import { signIn } from '../helpers/sign-in';
 
 test('budget cards sum this month, settings edit categories, and an archived budget reads only', async ({ page, account }) => {
@@ -168,7 +168,7 @@ test('budget cards sum this month, settings edit categories, and an archived bud
     await expect(panel(page).getByRole('button', { name: 'Save' })).toHaveCount(0);
     await expect(panel(page).getByRole('button', { name: 'Remove' })).toHaveCount(0);
     await closePanel(page);
-    await expect(page.getByRole('menu', { name: 'Month actions' })).toHaveCount(0);
+    await expect(pageActions(page).getByRole('button', { name: 'Add holding', exact: true })).toHaveCount(0);
 
     await showView(page, 'Stats');
     await expect(page.getByText('This budget is archived. It is read-only.')).toBeVisible();
