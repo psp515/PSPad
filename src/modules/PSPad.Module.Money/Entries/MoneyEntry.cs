@@ -199,6 +199,13 @@ public sealed class MoneyEntry : Aggregate
             case MoneyEntryDeleted:
                 Deleted = true;
                 break;
+            case MoneyEntryMoved:
+                Deleted = true;
+                break;
+            case MoneyEntryMovedIn movedIn:
+                Recorded(movedIn.AggregateId, movedIn.UserId, movedIn.At, movedIn.Kind, movedIn.BudgetId,
+                    movedIn.Name, movedIn.Category, movedIn.Money, movedIn.Date, movedIn.Note);
+                break;
         }
     }
 

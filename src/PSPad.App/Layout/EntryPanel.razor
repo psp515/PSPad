@@ -26,10 +26,10 @@
              Footer="@DeleteNote">
     <ChildContent>
         <div class="d-flex flex-column gap-3 pa-4">
-            @if (IsNew && _choices.Count > 1)
+            @if ((IsNew || CanMove) && _choices.Count > 1)
             {
                 <MudSelect T="Guid" Class="pspad-entry-budget-field" Label="@T["Budget"]" Variant="Variant.Outlined" Margin="Margin.Dense"
-                           Value="@_budget!.Id" ValueChanged="@BudgetChosenAsync" ToStringFunc="@BudgetName">
+                           Value="@(_moveTo ?? _budget!.Id)" ValueChanged="@BudgetChosenAsync" ToStringFunc="@BudgetName">
                     @foreach (var choice in _choices)
                     {
                         <MudSelectItem T="Guid" @key="choice.Id" Value="@choice.Id">@choice.Name</MudSelectItem>
@@ -105,6 +105,7 @@
 
     Budget? _budget;
     IReadOnlyList<Budget> _choices = [];
+    Guid? _moveTo;
     MoneyEntry? _entry;
     IReadOnlyList<MoneyEntry> _budgetEntries = [];
     IReadOnlyList<BalanceSnapshot> _budgetSnapshots = [];
@@ -127,6 +128,8 @@
     bool IsNew => _entry is null;
 
     bool HasReturns => _returns is { Returns.Count: > 0 };
+
+    bool CanMove => _entry is { FixedCostId: null } && !HasReturns && !ReadOnly;
 
     CategoryKind Kind => _entry?.Kind ?? NewKind;
 
@@ -195,10 +198,9 @@
         }
 
         await LoadBudgetDataAsync(_budget);
-        _choices = _entry is null
-            ? [.. HomeBudget.Choices(await Budgets.LoadAllAsync(State.UserId, CancellationToken.None), State.UserId)
-                .Where(choice => choice.Admits(State.UserId))]
-            : [];
+        _moveTo = null;
+        _choices = [.. HomeBudget.Choices(await Budgets.LoadAllAsync(State.UserId, CancellationToken.None), State.UserId)
+            .Where(choice => choice.Admits(State.UserId))];
 
         if (_entry is not null)
         {
@@ -221,6 +223,12 @@
 
     async Task BudgetChosenAsync(Guid budgetId)
     {
+        if (!IsNew)
+        {
+            _moveTo = budgetId == _budget?.Id ? null : budgetId;
+            return;
+        }
+
         if (_choices.FirstOrDefault(choice => choice.Id == budgetId) is not { } chosen || chosen.Id == _budget?.Id)
         {
             return;
@@ -319,6 +327,20 @@
         finally
         {
             _saving = false;
+        }
+
+        if (result.Accepted && _entry is not null && _moveTo is { } target)
+        {
+            _saving = true;
+
+            try
+            {
+                result = await Sender.SendAsync(new MoveEntry(Guid.NewGuid(), State.UserId, _entry.Id, target, Guid.NewGuid()));
+            }
+            finally
+            {
+                _saving = false;
+            }
         }
 
         if (!result.Accepted)

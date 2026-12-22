@@ -344,10 +344,14 @@ in the URL.
   - Tapping a row opens `EntryPanel`.
   - FAB menu: Add expense / Add income.
 - **`EntryPanel`** fields:
-  - budget, on a new entry only and only when the person can write to more
-    than one active budget: a `MudSelect` defaulting to the budget the panel
-    was opened for; choosing another reloads the rate suggestion from that
-    budget, and a category it lacks is created there on save (#298)
+  - budget, when the person can write to more than one active budget: a
+    `MudSelect` defaulting to the entry's budget (or, for a new entry, the
+    budget the panel was opened for). For a new entry, choosing another
+    reloads the rate suggestion from that budget, and a category it lacks is
+    created there on save. For an existing entry, saving with another budget
+    sends `EditEntry` (if other fields changed) and then `MoveEntry`, and
+    the panel closes. The field is hidden for a return, a purchase with
+    returns and a fixed-cost entry, which cannot move (#298, `adr/0099`).
   - name
   - category: a `MudAutocomplete` over that kind's list, offering "Create
     category "…"" when nothing matches
@@ -506,3 +510,34 @@ Built in #121: `specs/budget-sharing-design.md` (`adr/0066`). It needed
 nothing beyond what §3.2 already fixed: owner-keyed `UserId`, `BudgetId` on
 everything, and one access function, now split into `BudgetAccess.To`
 (owner or member) and `BudgetAccess.Owned`.
+
+## Moving an entry to another budget (`adr/0099`)
+
+`MoveEntry(CommandId, UserId, EntryId, ToBudgetId, NewEntryId)` moves an
+expense or income to another budget the person can write to. One unit of
+work holds:
+
+- `MoneyEntryMoved(EntryId, owner, at, ToBudgetId, NewEntryId)` on the
+  old entry, which marks it deleted;
+- `MoneyEntryMovedIn(NewEntryId, target owner, at, ToBudgetId, Kind, Name,
+  Category, Money, Date, Note, FromEntryId)` creating the new entry, with
+  the same kind, name, money (amount, currency, frozen rate, rate date),
+  date and note;
+- `CategoryAdded` on the target budget when its list for that kind has no
+  matching category. Otherwise the category takes the target list's
+  spelling (`CategoryName.Resolve`).
+
+Rejections, each final and naming the reason:
+
+| Case | Message |
+|------|---------|
+| Entry missing or deleted | That entry does not exist. |
+| Either budget missing or not admitting the person | That budget does not exist. |
+| Either budget archived | This budget is archived. |
+| Entry is a return | A return can't move to another budget. |
+| Purchase with returns | A purchase with returns can't move to another budget. |
+| Entry from a fixed cost | An entry from a fixed cost can't move to another budget. |
+| `NewEntryId` already used | That entry already exists. |
+
+Moving to the entry's own budget records no events.
+
