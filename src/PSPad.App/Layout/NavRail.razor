@@ -1,10 +1,12 @@
 @using PSPad.App.State
 @using PSPad.App.State.Investments
+@using PSPad.App.State.Search
 @inject NavigationManager Navigation
 @inject SidebarCounts Counts
 @inject IStringLocalizer<ShellStrings> T
 @inject IStringLocalizer<SharedStrings> S
 @inject IStringLocalizer<PointsStrings> HabitText
+@inject IStringLocalizer<ListsStrings> ListText
 @implements IDisposable
 
 <nav class="pspad-rail" aria-label="@T["MainNavigation"].Value">
@@ -16,6 +18,7 @@
         </MudIconButton>
     </MudTooltip>
 
+    @Link(SearchQuery.Path, "search", Icons.Material.Outlined.Search, ListText["Search"], 0)
     @Link("/", "", Icons.Material.Outlined.WbSunny, S["MyDay"], 0)
     @Link("/inbox", "inbox", Icons.Material.Outlined.Inbox, S["Inbox"], Counts.Inbox)
     @Link("/goals", "goals", Icons.Material.Outlined.Flag, S["Goals"], 0)

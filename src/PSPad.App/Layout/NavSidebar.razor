@@ -17,6 +17,8 @@
 <div class="d-flex flex-column pspad-nav" style="height:100%">
     <AccountBadge Email="@Email" DisplayName="@DisplayName" UserId="@UserId" />
 
+    <SearchField Class="pspad-nav-search" />
+
     <MudNavMenu>
         <MudNavLink Href="/" Match="NavLinkMatch.All" Icon="@Icons.Material.Outlined.WbSunny">
             @S["MyDay"]@(Count(Counts.Today))

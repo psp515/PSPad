@@ -2,7 +2,15 @@ namespace PSPad.App.State.Search;
 
 public enum SearchHitKind
 {
+    Area,
     List,
     Task,
-    ReferenceItem
+    Goal,
+    Budget,
+    InvestmentAccount,
+    Instrument,
+    ReferenceItem,
+    InboxItem,
+    Habit,
+    Entry
 }

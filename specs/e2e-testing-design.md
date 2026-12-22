@@ -386,8 +386,9 @@ tests would be visible, not silent.
     My Day to the next day.
 15. **Search, statistics, settings, sign out.** Create and complete a task
     linked to a goal; another device adds a completed, then deleted task and
-    an Inbox capture. `/search?q=` finds the task; its result opens the
-    panel, a reload keeps it, Back drops it. Statistics shows Done today and
+    an Inbox capture. `/search?q=…&done=1` finds the finished task; its result
+    opens the panel on the task's list, a reload keeps it, Back returns to
+    the results. Statistics shows Done today and
     Last 7 days at 2, 30 days chosen, a bar per goal and one for no goal,
     this week's capture in the screen-reader table, 30 heatmap days without
     month captions, today's day announcing "2 completed", the shade key, and

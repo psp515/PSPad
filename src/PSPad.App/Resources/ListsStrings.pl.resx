@@ -114,9 +114,6 @@
   <data name="NeedsConnection" xml:space="preserve">
     <value>Wymaga połączenia</value>
   </data>
-  <data name="SearchTitle" xml:space="preserve">
-    <value>Szukaj: {0}</value>
-  </data>
   <data name="NothingMatches" xml:space="preserve">
     <value>Nic nie pasuje.</value>
   </data>
@@ -392,5 +389,77 @@
   </data>
   <data name="SharedListsCaption" xml:space="preserve">
     <value>Listy udostępnione przez innych</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Szukaj</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>Pisz, aby znaleźć zadania, listy, obszary, cele, budżety i nie tylko. Naciśnij / lub Ctrl+K na dowolnej stronie, ↑ ↓ wybiera, Enter otwiera.</value>
+  </data>
+  <data name="SearchShowFinished" xml:space="preserve">
+    <value>Pokaż zakończone</value>
+  </data>
+  <data name="SearchShowAll" xml:space="preserve">
+    <value>Pokaż wszystkie ({0})</value>
+  </data>
+  <data name="SearchGroupAreas" xml:space="preserve">
+    <value>Obszary</value>
+  </data>
+  <data name="SearchGroupLists" xml:space="preserve">
+    <value>Listy</value>
+  </data>
+  <data name="SearchGroupTasks" xml:space="preserve">
+    <value>Zadania</value>
+  </data>
+  <data name="SearchGroupGoals" xml:space="preserve">
+    <value>Cele</value>
+  </data>
+  <data name="SearchGroupBudgets" xml:space="preserve">
+    <value>Budżety</value>
+  </data>
+  <data name="SearchGroupPortfolio" xml:space="preserve">
+    <value>Portfel</value>
+  </data>
+  <data name="SearchGroupReferences" xml:space="preserve">
+    <value>Pozycje referencyjne</value>
+  </data>
+  <data name="SearchGroupInbox" xml:space="preserve">
+    <value>Inbox</value>
+  </data>
+  <data name="SearchGroupHabits" xml:space="preserve">
+    <value>Nawyki</value>
+  </data>
+  <data name="SearchGroupEntries" xml:space="preserve">
+    <value>Wpisy budżetowe</value>
+  </data>
+  <data name="SearchFinishDone" xml:space="preserve">
+    <value>Zrobione</value>
+  </data>
+  <data name="SearchFinishAchieved" xml:space="preserve">
+    <value>Osiągnięty</value>
+  </data>
+  <data name="SearchFinishNotAchieved" xml:space="preserve">
+    <value>Nieosiągnięty</value>
+  </data>
+  <data name="SearchFinishArchived" xml:space="preserve">
+    <value>Zarchiwizowane</value>
+  </data>
+  <data name="SearchPartial" xml:space="preserve">
+    <value>Części wyników nie udało się wczytać.</value>
+  </data>
+  <data name="SearchTryAgain" xml:space="preserve">
+    <value>Spróbuj ponownie</value>
+  </data>
+  <data name="SearchResultCount.One" xml:space="preserve">
+    <value>{0} wynik</value>
+  </data>
+  <data name="SearchResultCount.Few" xml:space="preserve">
+    <value>{0} wyniki</value>
+  </data>
+  <data name="SearchResultCount.Many" xml:space="preserve">
+    <value>{0} wyników</value>
+  </data>
+  <data name="SearchOnlyFinished" xml:space="preserve">
+    <value>Pasują tylko zakończone. Włącz „Pokaż zakończone”, aby je zobaczyć.</value>
   </data>
 </root>

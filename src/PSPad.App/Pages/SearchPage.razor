@@ -1,47 +1,152 @@
 @page "/search"
 @attribute [Authorize]
 @using PSPad.App.Components
+@using PSPad.App.Localization
 @using PSPad.App.State
 @using PSPad.App.State.Search
-@using PSPad.Module.Tasks.Lists
 @inject ReplicaSearch Search
+@inject SearchIndex Index
+@inject SearchSelection Selection
+@inject SearchShortcut Shortcut
 @inject AppState State
+@inject NavigationManager Navigation
 @inject IStringLocalizer<ListsStrings> T
+@implements IDisposable
 
-<PageHeading Title="@T["SearchTitle", Q ?? ""]" />
+<PageHeading Title="@T["Search"]" Icon="@Icons.Material.Outlined.Search" />
 
-@if (_hits.Count == 0)
-{
-    <MudText Typo="Typo.body2">@T["NothingMatches"]</MudText>
-}
-else
-{
-    <MudList T="string">
-        @foreach (var hit in _hits)
+<div class="d-flex align-center flex-wrap gap-3 mb-5 pspad-search-bar">
+    <SearchField Class="d-lg-none flex-grow-1" />
+    <FilterChip Text="@T["SearchShowFinished"]" Selected="@_query.Finished" OnClick="@ToggleFinished" Class="pspad-search-finished" />
+</div>
+
+<div class="pspad-sr-only" role="status">@StatusText</div>
+
+<div id="@SearchField.ResultsId" class="pspad-search-results">
+    @if (Needle.IsEmpty)
+    {
+        <EmptyState Icon="@Icons.Material.Outlined.Search" Message="@T["SearchHint"]" Class="pspad-search-hint" />
+    }
+    else if (!Answered && _results.Groups.Count == 0)
+    {
+        <RowSkeleton Count="3" />
+    }
+    else if (_results.Groups.Count == 0)
+    {
+        <div class="pspad-empty-inline pspad-search-none">
+            <MudText Typo="Typo.body2" Class="pspad-muted">@(_results.FinishedWouldMatch ? T["SearchOnlyFinished"] : T["NothingMatches"])</MudText>
+        </div>
+    }
+    else
+    {
+        @foreach (var group in _results.Groups)
         {
-            <MudListItem @key="hit.Id" T="string" Href="@hit.Href" Icon="@IconOf(hit)">
-                <MudText>@hit.Name</MudText>
-                <MudText Typo="Typo.caption">@hit.Path</MudText>
-            </MudListItem>
+            var headingId = $"search-group-{SearchGroups.KeyOf(group.Kind)}";
+            <section @key="group.Kind" class="pspad-search-group" aria-labelledby="@headingId">
+                <SectionHeading Title="@T[$"SearchGroup{group.Kind}"]" Count="@group.Hits.Count" Id="@headingId" />
+                <RowGroup>
+                    <div role="listbox" aria-labelledby="@headingId">
+                        @foreach (var hit in group.Visible)
+                        {
+                            <SearchHitRow @key="hit.Key" Hit="@hit" Active="@(hit.Key == Selection.ActiveKey)" />
+                        }
+                    </div>
+                </RowGroup>
+                @if (group.CanExpand)
+                {
+                    <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" Class="pspad-search-all"
+                               OnClick="@(() => Replace(_query.WithExpanded(group.Kind)))">
+                        @T["SearchShowAll", group.Hits.Count]
+                    </MudButton>
+                }
+            </section>
         }
-    </MudList>
-}
+    }
+
+    @if (_results.Partial)
+    {
+        <div class="pspad-empty-inline pspad-search-partial">
+            <MudText Typo="Typo.body2" Class="pspad-muted">@T["SearchPartial"]</MudText>
+            <MudButton Variant="Variant.Text" Color="Color.Primary" Size="Size.Small" OnClick="@RetryAsync">@T["SearchTryAgain"]</MudButton>
+        </div>
+    }
+</div>
 
 @code {
     [Parameter, SupplyParameterFromQuery(Name = "q")]
     public string? Q { get; set; }
 
-    IReadOnlyList<SearchHit> _hits = [];
+    [Parameter, SupplyParameterFromQuery(Name = "done")]
+    public string? Done { get; set; }
 
-    protected override async Task OnParametersSetAsync()
+    [Parameter, SupplyParameterFromQuery(Name = "all")]
+    public string? All { get; set; }
+
+    [CascadingParameter(Name = "SyncRevision")] public int SyncRevision { get; set; }
+
+    SearchQuery _query = SearchQuery.Empty;
+    SearchResults _results = SearchResults.None;
+    string? _answered;
+    int _asked;
+
+    SearchNeedle Needle => SearchNeedle.From(_query.Text);
+
+    bool Answered => _answered == _query.Href;
+
+    string StatusText => Needle.IsEmpty || !Answered ? "" : T.Plural(_results.Count, "SearchResultCount");
+
+    protected override void OnInitialized() => Selection.Changed += OnSelectionChanged;
+
+    protected override Task OnParametersSetAsync()
     {
-        _hits = await Search.FindAsync(State.UserId, Q ?? "");
+        _query = SearchQuery.Of(Q, Done, All);
+        return FindAsync();
     }
 
-    static string? IconOf(SearchHit hit) => hit switch
+    async Task FindAsync()
     {
-        { Kind: SearchHitKind.ReferenceItem } => Icons.Material.Outlined.LibraryBooks,
-        { Kind: SearchHitKind.List, ListKind: { } kind } => ListIcon.For(kind),
-        _ => null,
-    };
+        var query = _query;
+        var asked = ++_asked;
+        var results = await Search.FindAsync(new SearchScope(State.UserId, State.Today, T["SharedWithMe"]), query);
+
+        if (asked != _asked)
+        {
+            return;
+        }
+
+        _results = results;
+        _answered = query.Href;
+        Selection.Show(results.Visible);
+
+        if (Selection.TakeOpenRequest() && Selection.Chosen is { } hit)
+        {
+            Navigation.NavigateTo(hit.Href);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Shortcut.FocusAsync();
+        }
+    }
+
+    void ToggleFinished() => Replace(_query.WithFinished(!_query.Finished));
+
+    void Replace(SearchQuery query) => Navigation.NavigateTo(query.Href, replace: true);
+
+    async Task RetryAsync()
+    {
+        Index.Invalidate();
+        await FindAsync();
+    }
+
+    void OnSelectionChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Selection.Changed -= OnSelectionChanged;
+        Selection.Show([]);
+    }
 }

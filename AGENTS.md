@@ -47,6 +47,7 @@ Later: annual plans, integrations, print domain (`adr/README.md`).
 | Fixed costs that follow a task | `specs/fixed-costs-design.md` |
 | Stock splits | `specs/stock-splits-design.md` |
 | Areas overview page | `specs/areas-overview-design.md` |
+| Search: entry points, matching, result groups | `specs/search-design.md` |
 | Returning a purchase | `specs/budget-returns-design.md` |
 | Docs site pages, screenshots, self-host guide | `specs/docs-site-design.md` |
 | Sharing a budget | `specs/budget-sharing-design.md` |

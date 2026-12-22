@@ -41,17 +41,16 @@ test('search finds a task, statistics count it, settings change the look and sig
   await device.send('ReopenTask', { taskId });
   await device.send('CompleteTask', { taskId });
 
-  await test.step('search finds the task, its result opens the task, and the address keeps it', async () => {
-    await page.goto(`/search?q=${encodeURIComponent(account.suffix)}`);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(`Search: ${account.suffix}`);
+  await test.step('search finds the finished task and its result opens the task on its list', async () => {
+    await page.goto(`/search?q=${encodeURIComponent(account.suffix)}&done=1`);
+    await expect(page.getByRole('heading', { level: 1, name: 'Search', exact: true })).toBeVisible();
     await page.getByRole('option', { name: task }).click();
     await expect(panel(page).getByPlaceholder('Task name')).toHaveValue(task);
     await expect(panel(page).getByRole('checkbox', { name: 'Done' })).toBeChecked();
     await page.reload();
     await expect(panel(page).getByPlaceholder('Task name')).toHaveValue(task);
     await page.goBack();
-    await expect(page).toHaveURL(/\/search\?q=[^&]*$/);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(`Search: ${account.suffix}`);
+    await expect(page).toHaveURL(/\/search\?q=[^&]*&done=1$/);
     await expect(panel(page).getByPlaceholder('Task name')).toHaveCount(0);
   });
 

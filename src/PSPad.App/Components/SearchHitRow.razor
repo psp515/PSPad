@@ -1,0 +1,47 @@
+@using PSPad.App.State.Search
+@inject IStringLocalizer<ListsStrings> T
+
+<a class="@($"pspad-row pspad-search-hit d-flex align-center gap-2 pr-2 {(Active ? "pspad-search-hit-active" : "")} {(Hit.Finish == SearchFinish.None ? "" : "pspad-search-hit-finished")}".Replace("  ", " ").Trim())"
+   id="@SearchSelection.ElementId(Hit.Key)" role="option" tabindex="-1" aria-selected="@(Active ? "true" : "false")" href="@Hit.Href">
+    <span class="pspad-row-lead" aria-hidden="true">
+        <MudIcon Icon="@SearchIcon.For(Hit)" Size="Size.Small" Class="pspad-muted" />
+    </span>
+    <span class="pspad-row-body">
+        <span class="pspad-row-name pspad-search-hit-name">@Marked(Hit.Name)</span>
+        @if (Hit.Path.Length > 0)
+        {
+            <span class="pspad-row-meta pspad-search-hit-path">@Hit.Path</span>
+        }
+        @if (Hit.Snippet is { } snippet)
+        {
+            <span class="pspad-row-meta pspad-search-hit-snippet">@Marked(snippet)</span>
+        }
+    </span>
+    @if (Hit.Finish != SearchFinish.None)
+    {
+        <span class="pspad-search-hit-state flex-shrink-0">@T[$"SearchFinish{Hit.Finish}"]</span>
+    }
+</a>
+
+@code {
+    [Parameter, EditorRequired] public SearchHit Hit { get; set; } = default!;
+
+    [Parameter] public bool Active { get; set; }
+
+    static RenderFragment Marked(MarkedText text) => builder =>
+    {
+        foreach (var segment in text.Segments)
+        {
+            if (segment.Marked)
+            {
+                builder.OpenElement(0, "mark");
+                builder.AddContent(1, segment.Text);
+                builder.CloseElement();
+            }
+            else
+            {
+                builder.AddContent(2, segment.Text);
+            }
+        }
+    };
+}

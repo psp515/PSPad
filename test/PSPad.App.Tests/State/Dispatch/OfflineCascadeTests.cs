@@ -4,7 +4,7 @@ using PSPad.App.State;
 using PSPad.App.State.Dispatch;
 using PSPad.App.State.Outbox;
 using PSPad.App.State.Replica;
-using PSPad.App.State.Search;
+using PSPad.App.Tests.State.Search;
 using PSPad.App.Sync;
 using PSPad.Module.Tasks.Areas;
 using PSPad.Module.Tasks.Inbox;
@@ -68,14 +68,10 @@ public class OfflineCascadeTests
             new ReplicaDocumentStore<Inbox>(replica),
             new AppState { UserId = User, Today = Today });
         await counts.RefreshAsync();
-        var search = new ReplicaSearch(
-            new ReplicaDocumentStore<TodoTask>(replica),
-            new ReplicaDocumentStore<TaskList>(replica),
-            new ReplicaDocumentStore<Area>(replica),
-            new ReplicaDocumentStore<ReferenceItem>(replica));
+        var search = new SearchWorld(replica, User);
         Assert.Equal(0, counts.Today);
-        Assert.Empty(await search.FindAsync(User, "Kup"));
-        Assert.Empty(await search.FindAsync(User, "Zakupy"));
+        Assert.Empty(await search.FindAsync("Kup", finished: true));
+        Assert.Empty(await search.FindAsync("Zakupy", finished: true));
     }
 
     static (InMemoryReplica Replica, InMemoryOutbox Outbox, CommandSender Sender) Arrange()
