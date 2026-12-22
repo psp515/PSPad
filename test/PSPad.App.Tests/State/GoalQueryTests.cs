@@ -22,4 +22,47 @@ public class GoalQueryTests
         Assert.True(GoalQuery.IsNew(uri));
         Assert.Null(GoalQuery.From(uri));
     }
+
+    [Fact]
+    public void ANewGoalForAnotherYearKeepsTheYearAndDraftsItsDueDate()
+    {
+        var uri = GoalQuery.ForNew("https://pspad.local/goals?year=2025", new DateOnly(2025, 12, 31));
+
+        Assert.Equal("https://pspad.local/goals?year=2025&goal=new&due=2025-12-31", uri);
+        Assert.True(GoalQuery.IsNew(uri));
+        Assert.Equal(new DateOnly(2025, 12, 31), GoalQuery.NewGoalDueFrom(uri));
+    }
+
+    [Fact]
+    public void OpeningAndClosingAGoalPanelKeepsTheYear()
+    {
+        var goalId = Guid.NewGuid();
+        var open = GoalQuery.For("https://pspad.local/goals?year=2025", goalId);
+
+        Assert.Equal($"https://pspad.local/goals?year=2025&goal={goalId}", open);
+        Assert.Equal("https://pspad.local/goals?year=2025", GoalQuery.Without(open));
+    }
+
+    [Fact]
+    public void AnExistingGoalHasNoDraftDueDate()
+    {
+        Assert.Null(GoalQuery.NewGoalDueFrom($"https://pspad.local/goals?goal={Guid.NewGuid()}&due=2025-12-31"));
+    }
+
+    [Theory]
+    [InlineData("https://pspad.local/goals", 2026)]
+    [InlineData("https://pspad.local/goals?year=2025", 2025)]
+    [InlineData("https://pspad.local/goals?year=1999", 2026)]
+    [InlineData("https://pspad.local/goals?year=soon", 2026)]
+    public void TheYearComesFromTheAddressWhenItHasGoals(string uri, int expected)
+    {
+        Assert.Equal(expected, GoalQuery.Year(uri, [2025, 2026], 2026));
+    }
+
+    [Fact]
+    public void TheCurrentYearHasAPlainAddress()
+    {
+        Assert.Equal("https://pspad.local/goals", GoalQuery.ForYear("https://pspad.local/goals?year=2025", 2026, 2026));
+        Assert.Equal("https://pspad.local/goals?year=2024", GoalQuery.ForYear("https://pspad.local/goals", 2024, 2026));
+    }
 }
