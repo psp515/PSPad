@@ -6,7 +6,7 @@ import { utcToday } from '../helpers/dates';
 import { createGoalOn, goToGoals, openGoal } from '../helpers/goals';
 import { createList } from '../helpers/lists';
 import { goTo } from '../helpers/nav';
-import { chooseProperty, closePanel, confirm, openFab, openMenuItems, panel, propertyRow } from '../helpers/panels';
+import { chooseProperty, closePanel, confirm, openMenuItems, pageActions, panel, propertyRow } from '../helpers/panels';
 import {
   createInvite, joinButton, joinWithCode, openCardMembers, openListMembers, openMembersView, openSharedWithMe, sharedMarker,
   tryJoin, wrongCode,
@@ -14,6 +14,7 @@ import {
 import { signIn } from '../helpers/sign-in';
 import { goOffline, goOnline, pushedWithin, syncNow } from '../helpers/sync';
 import { closeTask, completeTaskRow, createTasksOn, openTask, taskRow } from '../helpers/tasks';
+import { foldToggle } from '../helpers/sections';
 
 test.use({ serviceWorkers: 'block' });
 
@@ -161,18 +162,17 @@ test('a shared list is joined, edited, and closed to a removed member', async ({
     await expect(member.getByRole('link', { name: 'Back to area' })).toHaveAttribute('href', `/areas/${memberAreaId}`);
   });
 
-  await test.step("a member's FAB offers only Add task, whose draft still has a Goal row", async () => {
-    const actions = await openFab(member);
-    await expect(actions).toHaveCount(1);
-    await expect(actions).toHaveAccessibleName('Add task');
-    await member.getByRole('menuitem', { name: 'Add task' }).click();
+  await test.step("a member's list offers only Add task, whose draft still has a Goal row", async () => {
+    await expect(pageActions(member).getByRole('button', { name: 'Add task', exact: true })).toBeVisible();
+    await expect(pageActions(member).getByRole('button', { name: 'More actions', exact: true })).toHaveCount(0);
+    await pageActions(member).getByRole('button', { name: 'Add task', exact: true }).click();
     await expect(propertyRow(member, 'Goal')).toBeVisible();
     await closePanel(member);
   });
 
   await test.step('the member completes a task and puts a shared task into their own goal, which lists it', async () => {
     await completeTaskRow(member, doneByMember);
-    await expect(member.getByText('Completed · 1')).toBeVisible();
+    await expect(foldToggle(member, 'Completed', 1)).toBeVisible();
 
     await createGoalOn(memberDevice, memberGoal);
     await syncNow(member);
@@ -214,7 +214,7 @@ test('a shared list is joined, edited, and closed to a removed member', async ({
     for (const name of [stillOpen, dueToday]) {
       await expect(taskRow(member, name)).toBeVisible();
     }
-    await expect(member.getByText('Completed · 1')).toBeVisible();
+    await expect(foldToggle(member, 'Completed', 1)).toBeVisible();
   });
 
   await syncNow(page);
@@ -241,7 +241,7 @@ test('a shared list is joined, edited, and closed to a removed member', async ({
 
   await closePanel(page);
   await card.getByRole('link', { name: list, exact: true }).click();
-  await expect(page.getByText('Completed · 1')).toBeVisible();
+  await expect(foldToggle(page, 'Completed', 1)).toBeVisible();
   await openListMembers(page);
   await remove.click();
   await confirm(page);

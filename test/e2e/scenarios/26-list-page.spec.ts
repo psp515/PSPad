@@ -6,6 +6,7 @@ import { createList, listIdFromUrl, openList } from '../helpers/lists';
 import { signIn } from '../helpers/sign-in';
 import { syncNow } from '../helpers/sync';
 import { createTasksOn, taskRow } from '../helpers/tasks';
+import { foldToggle } from '../helpers/sections';
 
 test('a list page shows its own tasks, with done and ended ones under Completed', async ({ page, account }) => {
   const home = `Home ${account.suffix}`;
@@ -38,7 +39,7 @@ test('a list page shows its own tasks, with done and ended ones under Completed'
     await expect(page.getByText('Milk', { exact: true })).toHaveCount(2);
     await expect(page.getByText('Fix printer')).toHaveCount(0);
     await expect(page.getByText('Dropped')).toHaveCount(0);
-    await page.getByText('Completed · 2').click();
+    await foldToggle(page, 'Completed', 2).click();
     await expect(taskRow(page, 'Paid rent').getByRole('checkbox')).toBeChecked();
     await expect(taskRow(page, 'Old habit').getByRole('checkbox')).toBeChecked();
   });
@@ -51,7 +52,7 @@ test('a list page shows its own tasks, with done and ended ones under Completed'
     await syncNow(page);
     await page.reload();
     await expect(heading).toHaveAccessibleDescription(`${home} · 5 open tasks`);
-    await page.getByText('Completed · 2').click();
+    await foldToggle(page, 'Completed', 2).click();
     await expect(taskRow(page, 'Old habit').getByRole('checkbox')).toBeChecked();
     await expect(taskRow(page, 'Water plants').getByRole('checkbox')).not.toBeChecked();
     await expect(taskRow(page, 'Read a book').getByRole('checkbox')).not.toBeChecked();
@@ -59,7 +60,7 @@ test('a list page shows its own tasks, with done and ended ones under Completed'
 
   await test.step('completing one of two same-named tasks leaves the other open on its own row', async () => {
     await taskRow(page, 'Milk').first().getByRole('checkbox').click();
-    await expect(page.getByText('Completed · 3')).toBeVisible();
+    await expect(foldToggle(page, 'Completed', 3)).toBeVisible();
     await expect(heading).toHaveAccessibleDescription(`${home} · 4 open tasks`);
     await expect(taskRow(page, 'Milk').getByRole('checkbox', { checked: false })).toHaveCount(1);
     await expect(taskRow(page, 'Milk').getByRole('checkbox', { checked: true })).toHaveCount(1);

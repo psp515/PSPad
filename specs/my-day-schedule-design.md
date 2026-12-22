@@ -52,8 +52,8 @@ follow-up, mockup "My Day Schedule Fit"). The timeline never scrolls.
     26px a unit plus the bands: a day busier than the screen makes the page
     scroll rather than stack lines over each other.
 - The timeline runs top to bottom at every width (Amber redesign,
-  `specs/amber-redesign-design.md` §6): from 1280px it is the 320px middle
-  column of My Day; below 1280px it is the Schedule tab. The earlier
+  `specs/amber-redesign-design.md` §6): from 1280px it is the right half of My Day,
+  under the tiles (#298); below 1280px it is the Schedule tab. The earlier
   horizontal timeline above the tasks from 1600px no longer exists.
 - Each shown hour holds two half-hour buttons (`pspad-timeline-slot`,
   `data-time`, "Add a task at 09:30") when the page passes `OnAdd`. They span
@@ -108,16 +108,18 @@ the list gives quick ticking and starring. Absent when empty.
 
 ### Wide screens
 
-From 1280px My Day is three columns, `minmax(0,1fr) 320px 280px`: tasks,
-schedule, tiles (`specs/amber-redesign-design.md` §6). The row groups
+From 1280px My Day is two equal columns: quick actions then tasks on the
+left, tiles then the schedule on the right (`specs/amber-redesign-design.md`
+§6). The row groups
 (`pspad-row-ledger`) stay one column at every width; the two-column ledger
 from 1600px and the 420px schedule column no longer exist.
 
 ### Completed
 
-`MudExpansionPanels` under `pspad-completed` (My Day, list, goal) set
-`Gutters="false"`, so the completed group lines up with the groups above it.
-No new CSS.
+Completed (and on My Day, Skipped) is a `FoldSection` on My Day, the list
+page and the goal page (#298): a section heading whose text is a button
+with the count pill and a chevron (`aria-expanded`), folded by default. Its
+rows are an ordinary `RowGroup`, so they line up with the groups above it.
 
 ### Finished tasks can stay on the schedule
 

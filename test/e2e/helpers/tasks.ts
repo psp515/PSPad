@@ -12,8 +12,9 @@ export function taskRow(page: Page, name: string) {
 
 export async function openNewTask(page: Page) {
   await awaitNoDrawer(page);
-  if (await page.getByRole('button', { name: 'Add task' }).isVisible()) {
-    await page.getByRole('button', { name: 'Add task' }).click();
+  const inPage = page.getByRole('button', { name: 'Add task' }).filter({ visible: true }).first();
+  if (await inPage.isVisible()) {
+    await inPage.click();
   } else {
     await openFabAction(page, 'Add task');
   }

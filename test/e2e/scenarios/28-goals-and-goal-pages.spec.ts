@@ -7,6 +7,7 @@ import { createList } from '../helpers/lists';
 import { awaitNoDrawer, chooseProperty, clearProperty, closePanel, confirm, openFabAction, panel, propertyRow } from '../helpers/panels';
 import { signIn } from '../helpers/sign-in';
 import { createTasksOn, taskRow } from '../helpers/tasks';
+import { foldToggle } from '../helpers/sections';
 
 test('goals are listed by status and due date, the goal panel edits a goal, and a goal page tracks its tasks and pace', async ({ page, account }) => {
   const area = `Self ${account.suffix}`;
@@ -125,7 +126,7 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await expect(taskRow(page, 'Knead the dough')).toContainText(list);
     await expect(taskRow(page, 'Knead the dough')).not.toContainText(bake);
     await expect(page.getByText('Climb the ladder')).toHaveCount(0);
-    await expect(page.getByText('Completed · 2')).toBeVisible();
+    await expect(foldToggle(page, 'Completed', 2)).toBeVisible();
 
     await taskRow(page, 'Knead the dough').getByText('Knead the dough').click();
     await expect(page).toHaveURL(new RegExp(`/goals/${ids[bake]}\\?task=`));

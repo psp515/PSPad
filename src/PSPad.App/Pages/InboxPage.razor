@@ -13,7 +13,12 @@
 @inject IStringLocalizer<InboxStrings> T
 @implements IDisposable
 
-<PageHeading Title="@Shared["Inbox"]" Subtitle="@Subtitle" />
+<PageHeading Title="@Shared["Inbox"]" Subtitle="@Subtitle">
+    <Actions>
+        <MudButton Class="d-none d-md-inline-flex pspad-heading-action" Variant="Variant.Filled" Color="Color.Primary"
+                   StartIcon="@Icons.Material.Filled.Add" OnClick="@Capture">@T["Capture"]</MudButton>
+    </Actions>
+</PageHeading>
 
 @if (!_loaded)
 {
@@ -41,7 +46,7 @@ else
     }
 }
 
-<MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" OnClick="@Capture"
+<MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab d-md-none" OnClick="@Capture"
         UserAttributes="@FabAttributes" />
 
 @code {

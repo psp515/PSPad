@@ -1,0 +1,10 @@
+@inject IStringLocalizer<SharedStrings> Shared
+
+<MudMenu Class="d-none d-md-flex pspad-heading-menu" Icon="@Icons.Material.Filled.MoreVert" AriaLabel="@Shared["MoreActions"].Value"
+         AnchorOrigin="Origin.BottomRight" TransformOrigin="Origin.TopRight" Dense="true">
+    @ChildContent
+</MudMenu>
+
+@code {
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+}

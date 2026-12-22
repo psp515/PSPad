@@ -15,8 +15,9 @@ function labelChip(page: Page, label: string) {
 
 export async function addReferenceItem(page: Page, name: string) {
   await awaitNoDrawer(page);
-  if (await page.getByRole('button', { name: 'Add item' }).isVisible()) {
-    await page.getByRole('button', { name: 'Add item' }).click();
+  const inPage = page.getByRole('button', { name: 'Add item' }).filter({ visible: true }).first();
+  if (await inPage.isVisible()) {
+    await inPage.click();
   } else {
     await openFabAction(page, 'Add item');
   }

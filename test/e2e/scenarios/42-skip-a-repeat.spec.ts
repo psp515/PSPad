@@ -7,6 +7,7 @@ import { panel } from '../helpers/panels';
 import { signIn } from '../helpers/sign-in';
 import { closeTask, completeTaskRow, createTasksOn, openTask } from '../helpers/tasks';
 import { dayShown, daySection, goToMyDay, pickWeekDay } from '../helpers/today';
+import { foldToggle } from '../helpers/sections';
 
 test('a repeat can be skipped today and past days show what was missed', async ({ page, account }) => {
   const today = utcToday();
@@ -30,9 +31,9 @@ test('a repeat can be skipped today and past days show what was missed', async (
     await panel(page).getByRole('button', { name: 'Skip today', exact: true }).click();
     await closeTask(page);
     await expect(daySection(page, 'anytime')).not.toContainText(task);
-    await expect(daySection(page, 'skipped')).toContainText('Skipped · 1');
+    await expect(daySection(page, 'skipped')).toContainText(/Skipped\s*1/);
     await expect(daySection(page, 'skipped').getByText(task, { exact: true })).toBeHidden();
-    await daySection(page, 'skipped').getByText('Skipped · 1', { exact: true }).click();
+    await foldToggle(daySection(page, 'skipped'), 'Skipped', 1).click();
     await expect(daySection(page, 'skipped').getByText(task, { exact: true })).toBeVisible();
   });
 

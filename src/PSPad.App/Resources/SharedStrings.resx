@@ -132,4 +132,10 @@
   <data name="MonthHasEntries" xml:space="preserve">
     <value>{0}, has entries</value>
   </data>
+  <data name="PageActions" xml:space="preserve">
+    <value>Page actions</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>More actions</value>
+  </data>
 </root>

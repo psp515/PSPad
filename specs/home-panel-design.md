@@ -39,9 +39,9 @@ Amended by `specs/amber-redesign-design.md` §6 (2026-12-20). A
 Raised tile of four columns, each a 44px tinted circle with the accent icon
 over a 12.5px label; from 600px a row of 48px pills (Raised ground, 1px
 line) with a 32px tinted icon circle and the label, wrapping to two rows
-when the task column is narrow (about 308px at 1280px). It sits above the
-Tasks / Schedule / Habits tabs below 1280px, on every tab, and at the top of
-the task column from 1280px.
+when its column is narrow. It sits above the Tasks / Schedule / Habits tabs
+below 1280px, on every tab, and from 1280px in the top row of My Day, left
+of the tiles (#298).
 
 | Label | Icon (Material Outlined) | Opens |
 |-------|--------------------------|-------|
@@ -80,9 +80,9 @@ budget; changing it sends `SetHomeBudget`. Hidden when there is no budget.
 
 A `pspad-day-tiles` grid (amended by `specs/amber-redesign-design.md` §6):
 below 1280px under the day's sections, one column below 600px and two from
-600px; from 1280px the 280px tiles column on the right of My Day, one
-column, holding the budget tile, the habits tile (today only, when a habit
-shows on My Day) and the goals tile. Each tile is a `PanelTile`:
+600px; from 1280px in the top row of My Day beside the quick actions, side
+by side (each at least 200px), holding the budget tile, the habits tile
+(today only, when a habit shows on My Day) and the goals tile. Each tile is a `PanelTile`:
 `MudPaper Outlined`, 12px radius, 1px `--pspad-line`, Raised ground, no
 shadow, padding 12px 14px; header row with a 30px icon tile (9px radius,
 `--pspad-tint`, accent icon), title (14px, 600) and an optional chevron;
@@ -121,9 +121,11 @@ Amended by `specs/amber-redesign-design.md` §6.
 - Below 1280px (Tasks tab): quick actions → tabs → sections → tiles (one
   column below 600px, two from 600px). The Habits tab holds the habit
   tiles; the habits tile is not in the tiles grid at these widths.
-- 1280px and up: a grid `minmax(0,1fr) 320px 280px` — tasks (quick
-  actions, sections), schedule, tiles (budget, habits as a `PanelTile` with
-  the day result and tick pills, goals), one tile per row.
+- 1280px and up: two equal columns, `minmax(0,1fr) minmax(0,1fr)`, each
+  flowing on its own. Left: quick actions, then the day's sections. Right,
+  level with the quick actions: the tiles (budget, habits as a `PanelTile`
+  with the day result and tick pills, goals) side by side, then the
+  schedule (#298).
 - No horizontal scroll at 390px; quick action labels never wrap.
 
 ## 6. Strings

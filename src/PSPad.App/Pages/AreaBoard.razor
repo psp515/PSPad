@@ -45,7 +45,24 @@ else if (_isShared || _area is not null)
     </div>
 
     <PageHeading Title="@(_isShared ? T["SharedWithMe"].Value : _area!.Name)" Subtitle="@Summary"
-                 Icon="@(_isShared ? Icons.Material.Outlined.People : Icons.Material.Outlined.Folder)" />
+                 Icon="@(_isShared ? Icons.Material.Outlined.People : Icons.Material.Outlined.Folder)">
+        <Actions>
+            @if (!_isShared)
+            {
+                <MudButton Class="d-none d-md-inline-flex pspad-heading-action" Variant="Variant.Filled" Color="Color.Primary"
+                           StartIcon="@Icons.Material.Filled.Add" OnClick="@NewList">@T["NewList"]</MudButton>
+            }
+        </Actions>
+        <Overflow>
+            @if (!_isShared)
+            {
+                <HeadingMenu>
+                    <MudMenuItem Icon="@Icons.Material.Outlined.Edit" OnClick="@EditArea">@T["EditArea"]</MudMenuItem>
+                    <MudMenuItem Icon="@Icons.Material.Outlined.Delete" OnClick="@DeleteAreaAsync">@T["DeleteArea"]</MudMenuItem>
+                </HeadingMenu>
+            }
+        </Overflow>
+    </PageHeading>
 
     @if (_lists.Count == 0)
     {
@@ -78,7 +95,7 @@ else if (_isShared || _area is not null)
 
     @if (!_isShared)
     {
-        <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab" UserAttributes="@ActivatorAttributes">
+        <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab d-md-none" UserAttributes="@ActivatorAttributes">
             <MudTooltip Text="@T["NewList"]">
                 <MudFabMenuItem OnClick="@NewList" StartIcon="@Icons.Material.Filled.Add" Color="Color.Primary"
                                 Size="Size.Small" UserAttributes="@NewListAttributes" />

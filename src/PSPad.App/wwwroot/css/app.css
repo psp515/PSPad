@@ -1567,9 +1567,9 @@ button.pspad-heatmap-cell:focus-visible {
 @media (min-width: 1280px) {
     .pspad-day {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 320px 280px;
-        grid-template-rows: auto 1fr;
-        grid-template-areas: "actions schedule side" "lists schedule side";
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-rows: auto auto 1fr;
+        grid-template-areas: "actions side" "lists side" "lists schedule";
         column-gap: 24px;
         align-items: start;
     }
@@ -1578,11 +1578,11 @@ button.pspad-heatmap-cell:focus-visible {
     .pspad-day-lists { grid-area: lists; }
     .pspad-day-schedule { grid-area: schedule; }
     .pspad-day-side { grid-area: side; }
-    .pspad-day-side .pspad-day-tiles { grid-template-columns: minmax(0, 1fr); }
+    .pspad-day-side .pspad-day-tiles { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
     .pspad-view-tabs.pspad-day-tabs { display: none; }
 
     .pspad-timeline.mud-paper-outlined {
-        --pspad-timeline-offset: 346px;
+        --pspad-timeline-offset: 520px;
     }
 }
 
@@ -1710,19 +1710,28 @@ button.pspad-heatmap-cell:focus-visible {
     .pspad-week-prev.mud-icon-button,
     .pspad-week-next.mud-icon-button { display: inline-flex; }
     .pspad-week-days { flex-grow: 0; justify-content: flex-start; }
-    .pspad-day-week-inline { margin-left: 24px; flex: none; }
+    .pspad-page-heading.d-flex:has(> .pspad-day-week-inline) {
+        display: grid !important;
+        grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
+        column-gap: 24px;
+    }
+    .pspad-page-heading:has(> .pspad-day-week-inline) > .mud-spacer { display: none; }
+    .pspad-page-heading:has(> .pspad-day-week-inline) > .pspad-day-title { grid-area: 1 / 1; }
+    .pspad-page-heading:has(> .pspad-day-week-inline) > .pspad-page-heading-trail { grid-area: 1 / 3; justify-self: end; }
+    .pspad-day-week-inline { grid-area: 1 / 2; flex: none; justify-self: center; }
     .pspad-week-strip { gap: 4px; }
     .pspad-week-days { gap: 6px; }
     .pspad-week-day.mud-button-root {
         width: 44px;
         min-width: 44px;
-        height: 52px;
-        padding: 4px 0;
+        height: 56px;
+        padding: 6px 0;
         border-radius: 12px;
         border: 1px solid var(--pspad-line);
         background-color: var(--pspad-raised);
     }
-    .pspad-week-circle { width: auto; height: auto; border: 0; border-radius: 0; }
+    .pspad-week-day .mud-button-label { gap: 3px; }
+    .pspad-week-circle { width: auto; height: auto; border: 0; border-radius: 0; line-height: 1.2; }
     .pspad-week-day-today .pspad-week-circle { color: var(--mud-palette-primary); }
     .pspad-week-day-picked.mud-button-root {
         background-color: var(--mud-palette-primary);
@@ -1818,41 +1827,30 @@ button.pspad-heatmap-cell:focus-visible {
     box-shadow: var(--pspad-card-shadow);
 }
 
-.pspad-completed.mud-expansion-panels,
-.pspad-completed.mud-expansion-panels .mud-expand-panel {
-    background-color: transparent;
+.pspad-fold-heading.mud-typography {
+    margin-top: 18px;
+}
+
+.pspad-fold-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0;
+    min-height: 32px;
+    margin: 0 -6px;
+    padding: 0 6px;
     border: 0;
-    border-radius: 0;
-    box-shadow: none;
-    overflow: visible;
+    border-radius: 8px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
 }
 
-.pspad-completed .mud-expand-panel-header {
-    min-height: 36px;
-    padding: 0 4px;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    gap: 4px;
-}
+.pspad-fold-toggle:hover { background-color: var(--pspad-hover); }
+.pspad-fold-toggle:focus-visible { outline: 2px solid var(--mud-palette-primary); outline-offset: 0; }
+.pspad-fold-chevron.mud-icon-root { margin-left: 4px; color: var(--mud-palette-text-secondary); }
 
-.pspad-completed .mud-expand-panel-header .mud-expand-panel-text {
-    flex-grow: 0;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--mud-palette-text-secondary);
-}
-
-.pspad-completed .mud-expand-panel-icon {
-    transform: rotate(-90deg);
-}
-
-.pspad-completed .mud-panel-expanded .mud-expand-panel-icon {
-    transform: rotate(0deg);
-}
-
-.pspad-completed .mud-expand-panel-content {
-    padding: 0;
-}
 
 .mud-expansion-panels {
     background-color: var(--pspad-raised);

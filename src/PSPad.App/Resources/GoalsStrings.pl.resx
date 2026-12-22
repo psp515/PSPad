@@ -90,9 +90,6 @@
   <data name="NoOpenTasks" xml:space="preserve">
     <value>Brak otwartych zadań.</value>
   </data>
-  <data name="CompletedCount" xml:space="preserve">
-    <value>Ukończone · {0}</value>
-  </data>
   <data name="NoTasksLinked" xml:space="preserve">
     <value>Brak powiązanych zadań</value>
   </data>
@@ -161,5 +158,8 @@
   </data>
   <data name="PaceDaysLeft.Many" xml:space="preserve">
     <value>Zostało {0} dni</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Wykonane</value>
   </data>
 </root>

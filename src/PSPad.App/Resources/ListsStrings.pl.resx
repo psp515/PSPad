@@ -84,9 +84,6 @@
   <data name="NoTasksYet" xml:space="preserve">
     <value>Brak zadań.</value>
   </data>
-  <data name="CompletedCount" xml:space="preserve">
-    <value>Ukończone · {0}</value>
-  </data>
   <data name="KindTasks" xml:space="preserve">
     <value>Zadania</value>
   </data>
@@ -461,5 +458,8 @@
   </data>
   <data name="SearchOnlyFinished" xml:space="preserve">
     <value>Pasują tylko zakończone. Włącz „Pokaż zakończone”, aby je zobaczyć.</value>
+  </data>
+  <data name="Completed" xml:space="preserve">
+    <value>Wykonane</value>
   </data>
 </root>

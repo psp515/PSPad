@@ -4,7 +4,7 @@ import {
   addHolding, budgetIdFromUrl, createBudget, figure, openBudgetSettings, pickOption, region, showView, startBalanceOn, stubNbp,
 } from '../helpers/budgets';
 import { monthButton, monthTitle, utcToday } from '../helpers/dates';
-import { closePanel, confirm, deleteFromPanel, openFabAction, panel, savePanel } from '../helpers/panels';
+import { closePanel, confirm, deleteFromPanel, openFabAction, pageActions, panel, savePanel } from '../helpers/panels';
 import { signIn } from '../helpers/sign-in';
 import { goOffline, goOnline } from '../helpers/sync';
 
@@ -31,13 +31,13 @@ test('a balance month is started by hand, valued at NBP\'s rate, deleted, and st
     await expect(page.getByText(`${monthTitle(today)} has no balance yet`)).toBeVisible();
     await expect(page.getByText('Start it and add your holdings.')).toBeVisible();
     await expect(page.getByText(`No holdings in ${monthTitle(today)}.`)).toBeVisible();
-    await expect(page.getByRole('menu', { name: 'Month actions' })).toHaveCount(0);
+    await expect(pageActions(page).getByRole('button', { name: 'Add holding', exact: true })).toHaveCount(0);
     await expect(history).toHaveCount(0);
     await page.getByRole('button', { name: `Start ${monthTitle(today)}` }).click();
     await expect(figure(page, 'Net worth')).toContainText('0.00 PLN');
     await expect(figure(page, 'vs previous month')).toContainText('—');
     await expect(page.getByText(`No holdings in ${monthTitle(today)}.`)).toBeVisible();
-    await expect(page.getByRole('menu', { name: 'Month actions' })).toBeVisible();
+    await expect(pageActions(page).getByRole('button', { name: 'Add holding', exact: true })).toBeVisible();
   });
 
   await addHolding(page, { name: 'Wallet', type: 'Cash', amount: '350' });

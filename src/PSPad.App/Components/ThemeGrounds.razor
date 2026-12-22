@@ -1,5 +1,7 @@
 @using MudBlazor.Utilities
 @using PSPad.App.Theme
+@inject IJSRuntime Js
+@implements IAsyncDisposable
 
 <style>@Css</style>
 
@@ -17,5 +19,33 @@
         }
     }
 
+    IJSObjectReference? _bar;
+
     static string Hex(MudColor color) => color.ToString(MudColorOutputFormats.Hex);
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            _bar ??= await Js.InvokeAsync<IJSObjectReference>("import", "./js/themeBar.js");
+            await _bar.InvokeVoidAsync("sync");
+        }
+        catch (JSException)
+        {
+        }
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_bar is not null)
+        {
+            try
+            {
+                await _bar.DisposeAsync();
+            }
+            catch (JSDisconnectedException)
+            {
+            }
+        }
+    }
 }

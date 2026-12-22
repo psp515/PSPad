@@ -11,6 +11,7 @@ import { addTask, closeTask, openTask, taskRow } from '../helpers/tasks';
 import {
   addTaskAtFirstFreeSlot, backToToday, daySection, goToMyDay, pickTaskTimeFromClock, schedule, setDueDate, setTaskTime, showDay, timeField, timelineBlock,
 } from '../helpers/today';
+import { foldToggle } from '../helpers/sections';
 
 test('a timed task sits on the schedule and is ticked from the timeline', async ({ page, account }) => {
   const dentist = `Dentist ${account.suffix}`;
@@ -73,7 +74,7 @@ test('a timed task sits on the schedule and is ticked from the timeline', async 
   await expect(block).toHaveCount(0);
   await expect(page.getByText('Schedule empty for today.')).toBeVisible();
   await expect(daySection(page, 'scheduled')).toHaveCount(0);
-  await expect(daySection(page, 'completed')).toContainText('Completed · 1');
+  await expect(daySection(page, 'completed')).toContainText(/Completed\s*1/);
   await expect(daySection(page, 'anytime')).toContainText(errand);
 
   await test.step('another day names itself when its schedule is empty, and a slot there adds an hour-long task on it', async () => {

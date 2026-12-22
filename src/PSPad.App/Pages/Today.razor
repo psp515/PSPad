@@ -138,20 +138,16 @@ else
 
             @if (_plan.Completed.Count > 0)
             {
-                <MudExpansionPanels Elevation="0" Gutters="false" Class="pspad-completed" role="region" aria-label="@T["Completed"].Value">
-                    <MudExpansionPanel Class="pspad-day-completed" Text="@T["CompletedCount", _plan.Completed.Count]">
-                        @Rows(_plan.Completed)
-                    </MudExpansionPanel>
-                </MudExpansionPanels>
+                <FoldSection Class="pspad-day-completed mb-4" Title="@T["Completed"]" Count="@_plan.Completed.Count">
+                    @Rows(_plan.Completed)
+                </FoldSection>
             }
 
             @if (_plan.Skipped.Count > 0)
             {
-                <MudExpansionPanels Elevation="0" Gutters="false" Class="pspad-completed" role="region" aria-label="@T["Skipped"].Value">
-                    <MudExpansionPanel Class="pspad-day-skipped" Text="@T["SkippedCount", _plan.Skipped.Count]">
-                        @Rows(_plan.Skipped, UndoButton)
-                    </MudExpansionPanel>
-                </MudExpansionPanels>
+                <FoldSection Class="pspad-day-skipped mb-4" Title="@T["Skipped"]" Count="@_plan.Skipped.Count">
+                    @Rows(_plan.Skipped, UndoButton)
+                </FoldSection>
             }
         </div>
 

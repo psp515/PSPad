@@ -6,6 +6,7 @@ import { goToSettings, setTimeZone } from '../helpers/settings';
 import { signIn } from '../helpers/sign-in';
 import { addTask, closeTask, completeTaskRow, openTask, taskRow } from '../helpers/tasks';
 import { backToToday, dayShown, daySection, goToMyDay, myDayLink, setDueDate, showDay, weekDay } from '../helpers/today';
+import { foldToggle } from '../helpers/sections';
 
 test('My Day follows the Today rule in the stored time zone', async ({ page, account }) => {
   const dueToday = `Call the bank ${account.suffix}`;
@@ -68,7 +69,7 @@ test('My Day follows the Today rule in the stored time zone', async ({ page, acc
 
   await test.step('completing a task moves it to Completed and drops the My Day count', async () => {
     await completeTaskRow(page, dueToday);
-    await expect(daySection(page, 'completed')).toContainText('Completed · 1');
+    await expect(daySection(page, 'completed')).toContainText(/Completed\s*1/);
     await expect(daySection(page, 'anytime')).not.toContainText(dueToday);
     await expect(myDayLink(page)).toHaveText(/My Day$/);
   });
