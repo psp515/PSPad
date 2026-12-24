@@ -4,6 +4,10 @@ namespace PSPad.App.State;
 
 public static class GoalProgress
 {
+    const int ChartedWeeks = 3;
+
+    public static bool Charted(IReadOnlyList<GoalProgressWeek> weeks) => weeks.Count >= ChartedWeeks;
+
     public static IReadOnlyList<GoalProgressWeek> Of(IEnumerable<TodoTask> tasks, string timeZone, DateOnly today)
     {
         var zone = LocalToday.Zone(timeZone);

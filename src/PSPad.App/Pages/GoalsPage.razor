@@ -46,7 +46,8 @@ else
         @AddAction
         @if (PastYear && _active.Count > 0)
         {
-            <GoalCloseYearBanner Year="@_year" Open="@_active.Count" OnCloseAll="@(() => Status.SetAsync(_active, GoalStatus.NotAchieved))" />
+            <GoalCloseYearBanner Year="@_year" Open="@_active.Count" Undated="@_active.Count(goal => goal.DueOn is null)"
+                                 OnCloseAll="@(() => Status.SetAsync(_active, GoalStatus.NotAchieved))" />
         }
         @Section(T["SectionInProgress"], _active, "pspad-goals-in-progress")
         @Section(T["SectionAchieved"], _achieved, "pspad-goals-achieved")
@@ -94,7 +95,7 @@ else
             <RowGroup Columns="true">
                 @foreach (var goal in goals)
                 {
-                    <GoalListRow @key="goal.Id" Goal="@goal" Href="@GoalQuery.Page(goal.Id, _year, CurrentYear)" Tasks="@TasksOf(goal.Id)" Today="@State.Today" PastYear="@PastYear"
+                    <GoalListRow @key="goal.Id" Goal="@goal" Href="@GoalQuery.Page(goal.Id, _year, CurrentYear)" Tasks="@TasksOf(goal.Id)" Today="@State.Today" PastYear="@PastYear" Year="@_year"
                                  OnStatus="@(status => Status.SetAsync(goal, status))"
                                  OnAchieve="@(() => Status.SetAsync(goal, GoalStatus.Achieved))"
                                  OnEdit="@(() => EditGoal(goal))"

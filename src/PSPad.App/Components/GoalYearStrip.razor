@@ -15,7 +15,7 @@
             <MudButton @key="year" @ref="@_tiles[year]" Class="@TileClass(year)" Variant="Variant.Text" aria-label="@label" title="@label"
                        aria-current="@(year == CurrentYear ? "date" : null)" aria-pressed="@(year == Year ? "true" : "false")"
                        OnClick="@(() => OnYear.InvokeAsync(year))">
-                <span class="pspad-week-initial">@T["YearCount", summary.Achieved, summary.Total]</span>
+                <span class="pspad-week-initial">@Caption(summary)</span>
                 <span class="pspad-week-circle">@year.ToString(CultureInfo.InvariantCulture)</span>
                 @if (summary.InProgress > 0)
                 {
@@ -30,6 +30,11 @@
     </div>
     <MudIconButton Class="pspad-week-next" Size="Size.Small" Icon="@Icons.Material.Filled.ChevronRight" aria-label="@T["NextYear"].Value"
                    Disabled="@(Next is null)" OnClick="@(() => OnYear.InvokeAsync(Next!.Value))" />
+    @if (GoalYearWindow.LeavesOut(Years, Year, CurrentYear))
+    {
+        <MudButton Class="pspad-goals-this-year" Variant="Variant.Text" Color="Color.Primary" Size="Size.Small"
+                   OnClick="@(() => OnYear.InvokeAsync(CurrentYear))">@T["ThisYear"]</MudButton>
+    }
 </div>
 
 @code {
@@ -55,9 +60,17 @@
 
     GoalYearSummary SummaryOf(int year) => Summaries.GetValueOrDefault(year) ?? new GoalYearSummary(0, 0, 0);
 
+    string Caption(GoalYearSummary summary) =>
+        summary.Total == 0 ? "\u2014" : T["YearCount", summary.Achieved, summary.Total].Value;
+
     string TileLabel(int year, GoalYearSummary summary)
     {
-        var key = summary.InProgress > 0 ? "YearTileOpen" : "YearTile";
+        var key = summary switch
+        {
+            { Total: 0 } => "YearTileEmpty",
+            { InProgress: > 0 } => "YearTileOpen",
+            _ => "YearTile"
+        };
         return T[key, year.ToString(CultureInfo.InvariantCulture), summary.Achieved, summary.Total].Value;
     }
 

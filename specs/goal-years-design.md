@@ -198,6 +198,36 @@ Applied on top of §4 and §4a; where they conflict, this section wins.
   muted "Due 30 Nov" (no year, no red); red "Overdue" stays for the
   current year.
 
+## 4d. Polish after the second critique (2026-12-24)
+
+The findings left after §4c (critique snapshot 2026-12-24T13-30-00Z):
+
+- **Empty year caption** (F8): a tile whose year has no goals shows "—"
+  instead of "0 of 0"; its accessible name says "2027, no goals yet"
+  (`YearTileEmpty`).
+- **Snackbar icon** (F9): goal status snackbars use the `TaskAlt` icon.
+- **Dots** (F10): a past year with open goals shows a hollow 6px ring in
+  the warning colour; a current or future year with open goals keeps the
+  filled accent dot. Shape, not hue alone, tells them apart.
+- **Back to this year** (F13): when the current year is outside the strip's
+  five-year window, a text button "This year" (`ThisYear`) after the strip
+  jumps to it.
+- **Menu without duplicates** (F11): a row's "…" menu lists only the status
+  changes that have no visible button on that row at that width (so on a
+  desktop past-year row neither achieve nor not-achieve; on a phone
+  past-year row only not-achieve; on a current-year row only not-achieve).
+- **Which year an undated goal counts in** (F14): the "no due date" chip
+  has a tooltip "Counts toward 2026, the year it was added"
+  (`NoDueDateYear`); the close-year banner names undated goals separately
+  ("1 of them has no due date", `CloseYearUndated`, plural).
+- **Status shown once** (F12): when a goal is closed the page subtitle is
+  dropped; the summary card's "Achieved on …" carries it.
+- **Summary card** (F15): due date on the left and "4 of 5 done" on the
+  right of one row, the count never wrapping.
+- **Progress chart** (F4, F5): shown only when there are at least three
+  weekly points and the screen is at least 600px wide; otherwise the Pace
+  card takes the full width.
+
 ## 4a. The goal page
 
 Under the `PageHeading` of `/goals/{id}`, before the summary card, a row of

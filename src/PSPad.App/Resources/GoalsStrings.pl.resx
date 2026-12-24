@@ -261,4 +261,22 @@
   <data name="NotAchievedOn" xml:space="preserve">
     <value>Nieosiągnięty {0}</value>
   </data>
+  <data name="YearTileEmpty" xml:space="preserve">
+    <value>{0}, brak celów</value>
+  </data>
+  <data name="ThisYear" xml:space="preserve">
+    <value>Bieżący rok</value>
+  </data>
+  <data name="NoDueDateYear" xml:space="preserve">
+    <value>Liczy się do roku {0}, w którym go dodano</value>
+  </data>
+  <data name="CloseYearUndated.One" xml:space="preserve">
+    <value>{0} z nich nie ma terminu</value>
+  </data>
+  <data name="CloseYearUndated.Few" xml:space="preserve">
+    <value>{0} z nich nie mają terminu</value>
+  </data>
+  <data name="CloseYearUndated.Many" xml:space="preserve">
+    <value>{0} z nich nie ma terminu</value>
+  </data>
 </root>

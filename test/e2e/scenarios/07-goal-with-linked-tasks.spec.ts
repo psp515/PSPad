@@ -51,13 +51,12 @@ test('a goal tracks its linked tasks and a star never plans a task', async ({ pa
   });
 
   await goToGoals(page);
-  await goalCard(page, goal).getByRole('button', { name: 'Actions', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Mark achieved' }).click();
+  await goalCard(page, goal).getByRole('button', { name: `Mark ${goal} achieved`, exact: true }).click();
   const achieved = page.getByRole('region', { name: 'Achieved', exact: true });
   await expect(achieved).toContainText('1 of 2 tasks done');
   await achieved.getByRole('link', { name: goal }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(goal);
-  await expect(pageHeading(page)).toHaveAccessibleDescription('Achieved');
+  await expect(pageHeading(page)).toHaveAccessibleDescription('');
   await expect(page.getByRole('region', { name: 'Progress', exact: true }).getByText(`Achieved on ${dayMonth(utcToday())}`, { exact: true })).toBeVisible();
   await test.step('an achieved goal still lists its tasks', async () => {
     await expect(page.getByText(open, { exact: true })).toBeVisible();
