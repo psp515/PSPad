@@ -12,6 +12,7 @@ public static class GoalYear
         [.. goals.Where(goal => !goal.Deleted)
             .Select(goal => Of(goal, zone, today))
             .Append(today.Year)
+            .Append(today.Year + 1)
             .Distinct()
             .Order()];
 }

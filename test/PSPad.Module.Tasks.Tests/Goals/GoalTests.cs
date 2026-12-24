@@ -30,6 +30,28 @@ public class GoalTests
     }
 
     [Fact]
+    public void ClosingAGoalRecordsWhen()
+    {
+        var t1 = Now.AddDays(1);
+        var t2 = Now.AddDays(2);
+        var goal = Existing();
+        Assert.Null(goal.ClosedAt);
+
+        goal.ApplyAll(Goal.Decide(goal, new AchieveGoal(Guid.NewGuid(), User, goal.Id), t1));
+        Assert.Equal(t1, goal.ClosedAt);
+
+        goal.ApplyAll(Goal.Decide(goal, new SetGoalStatus(Guid.NewGuid(), User, goal.Id, GoalStatus.NotAchieved), t2));
+        Assert.Equal(t2, goal.ClosedAt);
+
+        goal.ApplyAll(Goal.Decide(goal, new ReopenGoal(Guid.NewGuid(), User, goal.Id), t2));
+        Assert.Null(goal.ClosedAt);
+
+        goal.ApplyAll(Goal.Decide(goal, new SetGoalStatus(Guid.NewGuid(), User, goal.Id, GoalStatus.Achieved), t1));
+        goal.ApplyAll(Goal.Decide(goal, new SetGoalStatus(Guid.NewGuid(), User, goal.Id, GoalStatus.InProgress), t2));
+        Assert.Null(goal.ClosedAt);
+    }
+
+    [Fact]
     public void AchievingAnAchievedGoalProducesNoEvent()
     {
         var goal = Existing();

@@ -43,7 +43,7 @@ public class GoalYearTests
     }
 
     [Fact]
-    public void TheYearsAreThoseWithGoalsPlusTheCurrentOneInOrder()
+    public void TheYearsAreThoseWithGoalsPlusTheCurrentAndNextOneInOrder()
     {
         var goals = new[]
         {
@@ -53,7 +53,7 @@ public class GoalYearTests
             Deleted(Created(new DateTimeOffset(2026, 1, 5, 8, 0, 0, TimeSpan.Zero), dueOn: new DateOnly(2030, 1, 1)))
         };
 
-        Assert.Equal(new[] { 2024, 2026, 2028 }, GoalYear.Years(goals, Warsaw, Today));
+        Assert.Equal(new[] { 2024, 2026, 2027, 2028 }, GoalYear.Years(goals, Warsaw, Today));
     }
 
     internal static Goal Created(DateTimeOffset at, DateOnly? dueOn = null, GoalStatus status = GoalStatus.InProgress)
