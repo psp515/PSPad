@@ -204,4 +204,13 @@
   <data name="AddGoalForYear" xml:space="preserve">
     <value>Add goal for {0}</value>
   </data>
+  <data name="YearTile" xml:space="preserve">
+    <value>{0}, {1} of {2} achieved</value>
+  </data>
+  <data name="YearTileOpen" xml:space="preserve">
+    <value>{0}, {1} of {2} achieved, goals in progress</value>
+  </data>
+  <data name="YearsLabel" xml:space="preserve">
+    <value>Years</value>
+  </data>
 </root>

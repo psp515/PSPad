@@ -1,6 +1,5 @@
 @page "/goals"
 @attribute [Authorize]
-@using System.Globalization
 @using PSPad.Abstractions
 @using PSPad.App.Components
 @using PSPad.App.State
@@ -26,17 +25,18 @@
 }
 else
 {
-    <GoalYearSwitcher Year="@_year" Years="@_years" OnYear="@GoToYear" />
+    <GoalYearStrip Year="@_year" CurrentYear="@CurrentYear" Years="@_years" Summaries="@_summaries" OnYear="@GoToYear" />
 
     @if (_summary.Total == 0)
     {
-        <EmptyState Icon="@Icons.Material.Outlined.Flag" Message="@T["NoGoalsYet"]" CreateText="@AddText"
-                    OnCreate="@AddGoal" />
+        <GoalAddAction Year="@_year" CurrentYear="@CurrentYear" OnAdd="@AddGoal" />
+        <EmptyState Icon="@Icons.Material.Outlined.Flag" Message="@T["NoGoalsYet"]" />
     }
     else
     {
         <GoalYearSummaryTile Year="@_year" Summary="@_summary" />
-        @Section(T["SectionInProgress"], _active, "pspad-goals-in-progress", false, true)
+        <GoalAddAction Year="@_year" CurrentYear="@CurrentYear" OnAdd="@AddGoal" />
+        @Section(T["SectionInProgress"], _active, "pspad-goals-in-progress")
         @Section(T["SectionAchieved"], _achieved, "pspad-goals-achieved")
         @Section(T["SectionNotAchieved"], _notAchieved, "pspad-goals-not-achieved")
     }
@@ -50,24 +50,21 @@ else
     IReadOnlyList<int> _years = [];
     int _year;
     GoalYearSummary _summary = new(0, 0, 0);
+    IReadOnlyDictionary<int, GoalYearSummary> _summaries = new Dictionary<int, GoalYearSummary>();
 
     int CurrentYear => State.Today.Year;
-
-    string AddText => _year == CurrentYear
-        ? T["AddGoal"]
-        : T["AddGoalForYear", _year.ToString(CultureInfo.InvariantCulture)];
 
     RenderFragment SectionHeader(string title, int count) =>
         @<SectionHeading Title="@title" Count="@count" />;
 
-    RenderFragment Section(string title, IReadOnlyList<Goal> goals, string css, bool spaced = true, bool adds = false) => __builder =>
+    RenderFragment Section(string title, IReadOnlyList<Goal> goals, string css) => __builder =>
     {
-        if (goals.Count == 0 && !adds)
+        if (goals.Count == 0)
         {
             return;
         }
 
-        <section class="@($"{css} {(spaced ? "mt-6" : "")}".Trim())" aria-label="@title">
+        <section class="@($"{css} mt-6")" aria-label="@title">
             @SectionHeader(title, goals.Count)
             <RowGroup Columns="true">
                 @foreach (var goal in goals)
@@ -75,12 +72,9 @@ else
                     <GoalListRow @key="goal.Id" Goal="@goal" Tasks="@TasksOf(goal.Id)" Today="@State.Today"
                                  OnOpen="@(() => OpenGoal(goal))"
                                  OnStatus="@(status => SetStatusAsync(goal, status))"
+                                 OnAchieve="@(() => SetStatusAsync(goal, GoalStatus.Achieved))"
                                  OnEdit="@(() => EditGoal(goal))"
                                  OnDelete="@(() => DeleteAsync(goal))" />
-                }
-                @if (adds)
-                {
-                    <GoalAddRow Year="@_year" CurrentYear="@CurrentYear" OnAdd="@AddGoal" />
                 }
             </RowGroup>
         </section>
@@ -130,7 +124,8 @@ else
             .OrderBy(goal => goal.DueOn ?? DateOnly.MaxValue)];
         _achieved = [.. inYear.Where(goal => goal.Status == GoalStatus.Achieved)];
         _notAchieved = [.. inYear.Where(goal => goal.Status == GoalStatus.NotAchieved)];
-        _summary = GoalYearSummary.For(kept, _year, zone, State.Today);
+        _summaries = _years.ToDictionary(year => year, year => GoalYearSummary.For(kept, year, zone, State.Today));
+        _summary = _summaries[_year];
 
         _tasks = await TaskStore.LoadAllAsync(State.UserId, CancellationToken.None);
 

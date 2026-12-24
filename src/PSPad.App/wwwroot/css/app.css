@@ -2507,7 +2507,6 @@ button.pspad-heatmap-cell:focus-visible {
 }
 
 .pspad-row-group .pspad-goal-list-row + .pspad-goal-list-row::before,
-.pspad-row-group .pspad-goal-list-row + .pspad-goals-add::before,
 .pspad-row-group-cols > .pspad-goal-list-row::after {
     left: 48px;
 }
@@ -2518,22 +2517,30 @@ button.pspad-heatmap-cell:focus-visible {
     padding: 0 8px;
 }
 
-.pspad-goals-year .mud-icon-button {
-    width: 44px;
-    height: 44px;
+.pspad-goal-achieve.mud-icon-button {
+    width: 36px;
+    height: 36px;
 }
 
-.pspad-goals-year-value {
-    min-width: 96px;
-    text-align: center;
-    font-size: 18px;
-    font-weight: 600;
+.pspad-goals-years { margin-bottom: 8px; }
+.pspad-goals-years .pspad-week-days { justify-content: center; }
+.pspad-goals-year-tile .pspad-week-circle {
+    width: auto;
+    min-width: 52px;
+    padding: 0 8px;
+    border-radius: 999px;
+}
+
+@media (min-width: 960px) {
+    .pspad-goals-years { justify-content: center; }
+    .pspad-goals-year-tile.mud-button-root { width: auto; min-width: 64px; }
+    .pspad-goals-year-tile .pspad-week-circle { min-width: 0; padding: 0; }
 }
 
 .pspad-goals-year-summary.mud-paper-outlined {
     padding: 12px 14px;
     border-radius: 12px;
-    margin: 8px 0 24px;
+    margin: 8px 0 12px;
     box-shadow: none;
 }
 
@@ -2566,22 +2573,6 @@ button.pspad-heatmap-cell:focus-visible {
 
 .pspad-goals-year-bar-missed {
     background-color: var(--mud-palette-error);
-}
-
-.pspad-goals-add {
-    width: 100%;
-    min-height: 48px;
-    border: 0;
-    background: none;
-    font-family: inherit;
-    font-size: 14px;
-    text-align: left;
-}
-
-.pspad-goals-add:focus-visible {
-    background-color: var(--pspad-hover);
-    outline: 2px solid var(--mud-palette-primary);
-    outline-offset: -2px;
 }
 
 .pspad-inbox-item,
@@ -3055,6 +3046,30 @@ button.pspad-heatmap-cell:focus-visible {
     }
 
     .pspad-day-action-label { font-size: 14px; overflow: visible; }
+}
+
+.pspad-goals-add.pspad-day-actions { margin-bottom: 0; }
+.pspad-goals-add .pspad-day-action.mud-button-root { flex-grow: 0; }
+
+@media (max-width: 599.98px) {
+    .pspad-goals-add.pspad-day-actions {
+        display: flex;
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+    }
+
+    .pspad-goals-add .pspad-day-action.mud-button-root {
+        height: 48px;
+        padding: 0 14px 0 8px;
+        border: 1px solid var(--pspad-line);
+        border-radius: 999px;
+        background-color: var(--pspad-raised);
+    }
+
+    .pspad-goals-add .pspad-day-action .mud-button-label { flex-direction: row; gap: 8px; }
+    .pspad-goals-add .pspad-day-action-icon { width: 32px; height: 32px; }
+    .pspad-goals-add .pspad-day-action-label { font-size: 14px; }
 }
 
 .pspad-day-tiles {

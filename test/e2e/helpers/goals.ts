@@ -9,7 +9,7 @@ export async function goToGoals(page: Page) {
   await goTo(page, 'Goals');
 }
 
-export function addGoalRow(page: Page) {
+export function addGoalAction(page: Page) {
   return page.getByRole('button', { name: /^Add goal( for \d{4})?$/ });
 }
 
@@ -19,7 +19,7 @@ export async function goToGoalsYear(page: Page, year: number) {
 
 export async function createGoal(page: Page, name: string) {
   await goToGoals(page);
-  await page.getByRole('button', { name: 'Add goal', exact: true }).first().click();
+  await addGoalAction(page).click();
   await panel(page).getByPlaceholder('Goal name').fill(name);
   await savePanel(page);
   await expect(goalCard(page, name)).toBeVisible();

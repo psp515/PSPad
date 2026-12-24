@@ -1,10 +1,12 @@
 @using System.Globalization
 @inject IStringLocalizer<GoalsStrings> T
 
-<button type="button" class="pspad-row pspad-row-add pspad-goals-add d-flex align-center gap-3 pl-3 pr-1" @onclick="@OnAdd">
-    <MudIcon Icon="@Icons.Material.Filled.Add" Color="Color.Primary" Class="flex-shrink-0" />
-    <span>@Text</span>
-</button>
+<div class="pspad-day-actions pspad-goals-add" role="group" aria-label="@T["AddGoal"].Value">
+    <MudButton Variant="Variant.Text" Class="pspad-day-action" OnClick="@OnAdd">
+        <span class="pspad-day-action-icon" aria-hidden="true"><MudIcon Icon="@Icons.Material.Filled.Add" Size="Size.Small" /></span>
+        <span class="pspad-day-action-label">@Text</span>
+    </MudButton>
+</div>
 
 @code {
     [Parameter, EditorRequired] public int Year { get; set; }

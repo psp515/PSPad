@@ -32,7 +32,12 @@
             <MudText Typo="Typo.caption" Class="pspad-goal-row-tasks pspad-muted">@TasksText</MudText>
         }
     </div>
-    <span class="flex-shrink-0 align-self-center" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+    <span class="d-flex align-center flex-shrink-0 align-self-center" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+        @if (InProgress)
+        {
+            <MudIconButton Icon="@Icons.Material.Outlined.EmojiEvents" Color="Color.Success" Size="Size.Small" Class="pspad-goal-achieve"
+                           aria-label="@T["MarkAchieved"].Value" OnClick="@OnAchieve" />
+        }
         <ThingMenu Class="pspad-goal-menu" OnEdit="@OnEdit" OnDelete="@OnDelete">
             <Extra>
                 @foreach (var status in Enum.GetValues<GoalStatus>().Where(status => status != Goal.Status))
@@ -56,6 +61,8 @@
     [Parameter] public EventCallback OnOpen { get; set; }
 
     [Parameter] public EventCallback<GoalStatus> OnStatus { get; set; }
+
+    [Parameter] public EventCallback OnAchieve { get; set; }
 
     [Parameter] public EventCallback OnEdit { get; set; }
 
