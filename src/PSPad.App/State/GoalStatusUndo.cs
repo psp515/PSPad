@@ -14,6 +14,8 @@ public sealed class GoalStatusUndo(
     IStringLocalizer<GoalsStrings> text,
     IStringLocalizer<SharedStrings> shared)
 {
+    const string SnackbarKey = "goal-status";
+
     public Task SetAsync(Goal goal, GoalStatus status) => SetAsync([goal], status);
 
     public async Task SetAsync(IReadOnlyList<Goal> goals, GoalStatus status)
@@ -32,11 +34,12 @@ public sealed class GoalStatusUndo(
             return;
         }
 
+        snackbar.RemoveByKey(SnackbarKey);
         snackbar.Add(Message(status, undo.Length), Severity.Normal, config =>
         {
             config.Action = shared["Undo"];
             config.OnClick = _ => sender.SendManyAsync(undo, null, CancellationToken.None);
-        });
+        }, SnackbarKey);
     }
 
     string Message(GoalStatus status, int count) => status switch
