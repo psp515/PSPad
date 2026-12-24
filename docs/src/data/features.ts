@@ -37,7 +37,7 @@ export const features: Feature[] = [
     how: 'Turn notifications on per device in Settings; every member of a shared list is told. Needs HTTPS, and on an iPhone the app on the Home Screen.' },
   { id: 'goals', title: 'Goals',
     does: 'One goal, with tasks from any area pointed at it.',
-    how: 'Every task row shows the goal it belongs to. A due date and a status: in progress, achieved or not achieved. Goals are private to you, even on shared lists. Goals show one year at a time — a goal belongs to the year it is due, or the year it was made when it has none — with how many of the year\'s goals you achieved; add a goal from the end of the year\'s list.' },
+    how: 'Every task row shows the goal it belongs to. A due date and a status: in progress, achieved or not achieved. Goals are private to you, even on shared lists. Goals show one year at a time — a goal belongs to the year it is due, or the year it was made when it has none — with how many of the year\'s goals you achieved. Plan next year ahead, tick a goal achieved straight from the list with an undo, and close out last year\'s open goals in one go.' },
   { id: 'references', title: 'Reference lists',
     does: 'Lists of things you look up rather than do: spools, documents, links.',
     how: 'Each item has labelled fields shown as links, copyable paths or quantities. They never land on My Day.' },
