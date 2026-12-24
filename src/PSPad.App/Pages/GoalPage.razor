@@ -32,7 +32,7 @@
 }
 else if (_goal is not null)
 {
-    <PageHeading Title="@_goal.Name" Subtitle="@GoalStatusText.Of(_goal.Status, T)" Icon="@Icons.Material.Outlined.Flag" BackHref="/goals"
+    <PageHeading Title="@_goal.Name" Subtitle="@GoalStatusText.Of(_goal.Status, T)" Icon="@Icons.Material.Outlined.Flag" BackHref="@GoalsHref"
                  BackLabel="@T["BackToGoals"]" BackClass="pspad-back-to-goals">
         <Overflow>
             <HeadingMenu>
@@ -92,7 +92,7 @@ else if (_goal is not null)
                         }
                     </MudPaper>
                 </MudItem>
-                @if (_pace is not null)
+                @if (_pace is not null && _goal.Status == GoalStatus.InProgress)
                 {
                     <MudItem xs="12" md="6">
                         <GoalPaceCard Pace="@_pace" />
@@ -144,7 +144,7 @@ else
 {
     <PageHeading Title="" />
     <MudText Typo="Typo.body1" Class="mb-3">@T["GoalGone"]</MudText>
-    <MudButton Variant="Variant.Outlined" Href="/goals" StartIcon="@Icons.Material.Outlined.ArrowBack"
+    <MudButton Variant="Variant.Outlined" Href="@GoalsHref" StartIcon="@Icons.Material.Outlined.ArrowBack"
                Class="pspad-goal-gone-back">@T["BackToGoals"]</MudButton>
 }
 
@@ -165,6 +165,10 @@ else
     Dictionary<string, object> ActivatorAttributes => new() { ["aria-label"] = Shared["Actions"].Value };
     Dictionary<string, object> EditGoalAttributes => new() { ["aria-label"] = T["EditGoal"].Value };
     Dictionary<string, object> DeleteGoalAttributes => new() { ["aria-label"] = T["DeleteGoal"].Value };
+
+    string GoalsHref => _goal is { } goal
+        ? GoalQuery.List(GoalYear.Of(goal, LocalToday.Zone(State.TimeZone), State.Today), State.Today.Year)
+        : GoalQuery.ListFrom(Navigation.Uri, State.Today.Year);
 
     bool IsOverdue => _goal is { Status: GoalStatus.InProgress } goal && goal.DueOn < State.Today;
 
@@ -286,8 +290,9 @@ else
             return;
         }
 
+        var back = GoalsHref;
         await Sender.SendAsync(new DeleteGoal(Guid.NewGuid(), State.UserId, GoalId));
-        Navigation.NavigateTo("/goals");
+        Navigation.NavigateTo(back);
     }
 
     Task SetStatusAsync(GoalStatus status) => _goal is null ? Task.CompletedTask : StatusUndo.SetAsync(_goal, status);

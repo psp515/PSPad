@@ -226,13 +226,13 @@
     <value>Oznacz „{0}” jako nieosiągnięty</value>
   </data>
   <data name="MarkedAchieved" xml:space="preserve">
-    <value>Oznaczono jako osiągnięty</value>
+    <value>Oznaczono „{0}” jako osiągnięty</value>
   </data>
   <data name="MarkedNotAchieved" xml:space="preserve">
-    <value>Oznaczono jako nieosiągnięty</value>
+    <value>Oznaczono „{0}” jako nieosiągnięty</value>
   </data>
   <data name="MarkedInProgress" xml:space="preserve">
-    <value>Otwarto ponownie</value>
+    <value>Otwarto ponownie „{0}”</value>
   </data>
   <data name="MarkedAllNotAchieved.One" xml:space="preserve">
     <value>Oznaczono {0} cel jako nieosiągnięty</value>

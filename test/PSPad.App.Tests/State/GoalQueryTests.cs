@@ -65,4 +65,30 @@ public class GoalQueryTests
         Assert.Equal("https://pspad.local/goals", GoalQuery.ForYear("https://pspad.local/goals?year=2025", 2026, 2026));
         Assert.Equal("https://pspad.local/goals?year=2024", GoalQuery.ForYear("https://pspad.local/goals", 2024, 2026));
     }
+
+    [Fact]
+    public void TheGoalsListOfTheCurrentYearIsPlainAndAnotherYearCarriesIt()
+    {
+        Assert.Equal("/goals", GoalQuery.List(2026, 2026));
+        Assert.Equal("/goals?year=2025", GoalQuery.List(2025, 2026));
+    }
+
+    [Fact]
+    public void AGoalLinkCarriesAYearOtherThanTheCurrentOne()
+    {
+        var goalId = Guid.NewGuid();
+
+        Assert.Equal($"/goals/{goalId}", GoalQuery.Page(goalId, 2026, 2026));
+        Assert.Equal($"/goals/{goalId}?year=2025", GoalQuery.Page(goalId, 2025, 2026));
+    }
+
+    [Theory]
+    [InlineData("https://pspad.local/goals/7?year=2025", "/goals?year=2025")]
+    [InlineData("https://pspad.local/goals/7?year=2026", "/goals")]
+    [InlineData("https://pspad.local/goals/7?year=soon", "/goals")]
+    [InlineData("https://pspad.local/goals/7", "/goals")]
+    public void TheWayBackKeepsTheYearInTheAddress(string uri, string expected)
+    {
+        Assert.Equal(expected, GoalQuery.ListFrom(uri, 2026));
+    }
 }

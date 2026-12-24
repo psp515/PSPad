@@ -226,13 +226,13 @@
     <value>Mark {0} not achieved</value>
   </data>
   <data name="MarkedAchieved" xml:space="preserve">
-    <value>Marked achieved</value>
+    <value>{0} marked achieved</value>
   </data>
   <data name="MarkedNotAchieved" xml:space="preserve">
-    <value>Marked not achieved</value>
+    <value>{0} marked not achieved</value>
   </data>
   <data name="MarkedInProgress" xml:space="preserve">
-    <value>Reopened</value>
+    <value>{0} reopened</value>
   </data>
   <data name="MarkedAllNotAchieved.One" xml:space="preserve">
     <value>{0} goal marked not achieved</value>

@@ -35,6 +35,18 @@ public static class GoalQuery
             ? QueryString.Without(uri)
             : $"{QueryString.Without(uri)}?year={year.ToString(CultureInfo.InvariantCulture)}";
 
+    public static string List(int year, int currentYear) => WithYear("/goals", year, currentYear);
+
+    public static string Page(Guid goalId, int year, int currentYear) => WithYear($"/goals/{goalId}", year, currentYear);
+
+    public static string ListFrom(string uri, int currentYear) =>
+        int.TryParse(QueryString.Value(uri, "year"), NumberStyles.None, CultureInfo.InvariantCulture, out var year)
+            ? List(year, currentYear)
+            : List(currentYear, currentYear);
+
+    static string WithYear(string path, int year, int currentYear) =>
+        year == currentYear ? path : $"{path}?year={year.ToString(CultureInfo.InvariantCulture)}";
+
     static string With(string uri, string query)
     {
         var kept = QueryString.Keep(uri, "year");

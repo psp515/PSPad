@@ -94,7 +94,7 @@ else
             <RowGroup Columns="true">
                 @foreach (var goal in goals)
                 {
-                    <GoalListRow @key="goal.Id" Goal="@goal" Tasks="@TasksOf(goal.Id)" Today="@State.Today" PastYear="@PastYear"
+                    <GoalListRow @key="goal.Id" Goal="@goal" Href="@GoalQuery.Page(goal.Id, _year, CurrentYear)" Tasks="@TasksOf(goal.Id)" Today="@State.Today" PastYear="@PastYear"
                                  OnStatus="@(status => Status.SetAsync(goal, status))"
                                  OnAchieve="@(() => Status.SetAsync(goal, GoalStatus.Achieved))"
                                  OnEdit="@(() => EditGoal(goal))"

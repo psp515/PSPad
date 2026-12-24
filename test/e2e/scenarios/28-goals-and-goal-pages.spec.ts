@@ -5,6 +5,7 @@ import { addDays, dayMonth, inThisYear, shortDate, utcToday } from '../helpers/d
 import { addGoalAction, createGoalOn, editGoal, goalLink, goalRow, goToGoals, goToGoalsYear, linkTasksOn, openGoalMenu } from '../helpers/goals';
 import { createList } from '../helpers/lists';
 import { awaitNoDrawer, chooseProperty, clearProperty, closePanel, confirm, openFabAction, panel, propertyRow } from '../helpers/panels';
+import { desktopViewport, phoneViewport } from '../helpers/shell';
 import { signIn } from '../helpers/sign-in';
 import { createTasksOn, taskRow } from '../helpers/tasks';
 import { foldToggle } from '../helpers/sections';
@@ -157,18 +158,21 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     const card = page.getByRole('region', { name: 'Progress', exact: true });
     await expect(card.getByText('In progress', { exact: true })).toHaveCount(0);
     await expect(card.getByRole('button', { name: 'Mark achieved', exact: true })).toBeVisible();
+    await expect(page.getByText('Pace', { exact: true })).toBeVisible();
     await card.getByRole('button', { name: 'Mark not achieved', exact: true }).click();
-    await expect(page.getByText('Marked not achieved', { exact: true })).toBeVisible();
+    await expect(page.getByText(`${bake} marked not achieved`, { exact: true })).toBeVisible();
     await expect(card.getByText(`Not achieved on ${dayMonth(utcToday())}`, { exact: true })).toBeVisible();
+    await expect(page.getByText('Pace', { exact: true })).toHaveCount(0);
     await expect(card.getByText('Not achieved', { exact: true })).toHaveCount(0);
     await expect(card.getByRole('button', { name: 'Mark achieved', exact: true })).toHaveCount(0);
     await page.getByRole('button', { name: 'Undo', exact: true }).click();
     await expect(card.getByRole('button', { name: 'Mark achieved', exact: true })).toBeVisible();
     await expect(card.getByText(/^Not achieved on /)).toHaveCount(0);
+    await expect(page.getByText('Pace', { exact: true })).toBeVisible();
 
     await card.getByRole('button', { name: 'Mark not achieved', exact: true }).click();
     await card.getByRole('button', { name: 'Reopen', exact: true }).click();
-    await expect(page.getByText('Reopened', { exact: true })).toBeVisible();
+    await expect(page.getByText(`${bake} reopened`, { exact: true })).toBeVisible();
     await expect(page.getByText('In progress', { exact: true }).filter({ visible: true }).first()).toBeVisible();
     await expect(card.getByRole('button', { name: 'Reopen', exact: true })).toHaveCount(0);
     await expect(card.getByRole('button', { name: 'Mark achieved', exact: true })).toBeVisible();
@@ -219,7 +223,7 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     const years = page.getByRole('group', { name: 'Years' });
     const yearTile = (tileYear: number) => years.getByRole('button', { name: new RegExp(`^${tileYear}, `) });
     const summary = (summaryYear: number) => page.getByRole('region', { name: `Year ${summaryYear}`, exact: true });
-    await createGoalOn(device, lastYearGoal, new Date(Date.UTC(year - 1, 5, 15)));
+    const lastYearId = await createGoalOn(device, lastYearGoal, new Date(Date.UTC(year - 1, 5, 15)));
     await createGoalOn(device, someday);
     await goToGoalsYear(page, year - 5);
     await expect(summary(year)).toBeVisible();
@@ -253,10 +257,12 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await expect(summary(year - 1)).toContainText('1 in progress');
     await expect(addGoalAction(page)).toHaveCount(0);
     await expect(goalRow(page, lastYearGoal).getByRole('button', { name: `Mark ${lastYearGoal} not achieved`, exact: true })).toBeVisible();
+    await expect(goalRow(page, lastYearGoal)).toContainText('Due 15 Jun');
+    await expect(goalRow(page, lastYearGoal)).not.toContainText('Overdue');
 
     await expect(page.getByText(`1 goal from ${year - 1} is still open`, { exact: true })).toBeVisible();
     await page.getByRole('button', { name: 'Mark all not achieved', exact: true }).click();
-    await expect(page.getByText('Marked not achieved', { exact: true })).toBeVisible();
+    await expect(page.getByText(`${lastYearGoal} marked not achieved`, { exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Not achieved 1', exact: true })).toBeVisible();
     await expect(page.getByText(`1 goal from ${year - 1} is still open`, { exact: true })).toHaveCount(0);
     await expect(summary(year - 1)).toContainText('1 not achieved');
@@ -264,6 +270,27 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await expect(page.getByRole('region', { name: 'In progress', exact: true }).getByRole('link', { name: lastYearGoal, exact: true })).toBeVisible();
     await expect(page.getByText(`1 goal from ${year - 1} is still open`, { exact: true })).toBeVisible();
     await expect(summary(year - 1)).toContainText('1 in progress');
+
+    await goalLink(page, lastYearGoal).click();
+    await expect(page).toHaveURL(new RegExp(`/goals/${lastYearId}\\?year=${year - 1}$`));
+    await page.getByRole('link', { name: 'Back to goals', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/goals\\?year=${year - 1}$`));
+    await page.goto(`/goals/${lastYearId}`);
+    await page.getByRole('link', { name: 'Back to goals', exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`/goals\\?year=${year - 1}$`));
+
+    await page.setViewportSize(phoneViewport);
+    const phoneRow = goalRow(page, lastYearGoal);
+    await expect(phoneRow.getByRole('button', { name: `Mark ${lastYearGoal} not achieved`, exact: true })).toBeHidden();
+    await expect(phoneRow.getByRole('button', { name: `Mark ${lastYearGoal} achieved`, exact: true })).toBeVisible();
+    await expect(async () => {
+      const row = (await phoneRow.boundingBox())!;
+      const name = (await goalLink(page, lastYearGoal).boundingBox())!;
+      const lineHeight = await goalLink(page, lastYearGoal).evaluate(link => parseFloat(getComputedStyle(link).lineHeight));
+      expect(name.width).toBeGreaterThanOrEqual(row.width * 0.4);
+      expect(name.height).toBeLessThanOrEqual(lineHeight * 3.5);
+    }).toPass();
+    await page.setViewportSize(desktopViewport);
 
     await yearTile(year - 1).press('ArrowRight');
     await expect(page).toHaveURL(/\/goals$/);
@@ -300,7 +327,7 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await expect(goalRow(page, learn).getByRole('button', { name: `Mark ${learn} achieved`, exact: true })).toHaveCount(0);
     await goalRow(page, someday).getByRole('button', { name: `Mark ${someday} achieved`, exact: true }).click();
     await expect(page).toHaveURL(/\/goals$/);
-    await expect(page.getByText('Marked achieved', { exact: true })).toBeVisible();
+    await expect(page.getByText(`${someday} marked achieved`, { exact: true })).toBeVisible();
     await expect(page.getByRole('region', { name: 'Achieved', exact: true }).getByRole('link', { name: someday, exact: true })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Achieved 2', exact: true })).toBeVisible();
     await expect(summary).toHaveText(/^\s*2\s*of 4 achieved/);

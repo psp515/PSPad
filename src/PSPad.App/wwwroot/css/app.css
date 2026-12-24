@@ -2508,9 +2508,16 @@ button.pspad-heatmap-cell:focus-visible {
     padding-block: 10px;
 }
 
+.pspad-goal-row-body {
+    min-width: 40%;
+}
+
 .pspad-goal-link.mud-link {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+}
+
+.pspad-goal-row-bar {
+    min-width: 96px;
 }
 
 .pspad-goal-link.mud-link::after {
@@ -2544,6 +2551,12 @@ button.pspad-heatmap-cell:focus-visible {
 .pspad-row-group .pspad-goal-list-row + .pspad-goal-list-row::before,
 .pspad-row-group-cols > .pspad-goal-list-row::after {
     left: 48px;
+}
+
+@media (max-width: 599.98px) {
+    .pspad-goal-row-actions .mud-tooltip-root.pspad-goal-miss-tip {
+        display: none;
+    }
 }
 
 .pspad-goal-no-due {
