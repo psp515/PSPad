@@ -41,7 +41,8 @@ due next year belongs to next year even while it is worked on now. Moving
 its due date moves it to another year.
 
 `GoalYear.Years(goals, zone, today)`: the distinct years of the goals that
-are not deleted, plus `today.Year`, ascending.
+are not deleted, plus `today.Year` and `today.Year + 1` (so next year can be
+planned before it starts), ascending.
 
 `GoalYearSummary.For(goals, year, zone, today)`: of the goals that are not
 deleted and belong to `year`, the counts `Achieved`, `NotAchieved`,
@@ -59,6 +60,14 @@ backfill as for tasks, reference items and lists (ADR-0019): a goal document
 without `createdAt` takes its `GoalCreated` event's `at` and a new `seq`, so
 an already-synced replica receives it. A goal with no `GoalCreated` event is
 left alone and falls under rule 3.
+
+## 3a. `Goal.ClosedAt`
+
+`DateTimeOffset? ClosedAt`, `[JsonInclude]`: set from the event's `At` by
+`GoalAchieved` and by `GoalStatusSet` to Achieved or NotAchieved; cleared by
+`GoalReopened` and `GoalStatusSet` to InProgress. No backfill: goals closed
+before this field show no closing date. The goal page shows it ("Achieved on
+12 Dec" / "Not achieved on 12 Dec", year added when not the current year).
 
 ## 4. The Goals page
 
@@ -123,6 +132,49 @@ today drop the whole query (`QueryString.Without`); on `/goals` they keep
 closing a panel (`AppShell.ClosePanel`) keeps `day` and `year`.
 
 `today` and the zone are `AppState.Today` and `AppState.TimeZone`.
+
+## 4b. Critique amendments (2026-12-24, `/impeccable critique`, 22/40)
+
+Applied on top of §4 and §4a; where they conflict, this section wins.
+
+- **Strip** (F2, F9, F13, F20): caption "2 of 5" (`YearCount`), not "2/5";
+  each tile has a `title` equal to its accessible name; on a past year the
+  dot uses the warning colour; from 960px the strip sits inline in the
+  `PageHeading` row like My Day's week strip (`pspad-day-week-inline`
+  pattern); Left/Right arrow keys inside the group step years.
+- **Summary tile** (F11): no "YEAR 2025" label; its region keeps the
+  accessible name "Year 2025".
+- **Add action** (F8): only for the current and future years; a past year
+  shows none (and its empty state has no create button).
+- **Close a past year** (F10): on a past year with goals in progress, a
+  Raised outlined banner `pspad-goals-close-year` above the sections:
+  "2 goals from 2025 are still open" (`CloseYearOpen`, plural), with a
+  button "Mark all not achieved" (`CloseYearAll`); on a past year each
+  in-progress row also shows a "Mark not achieved" icon button next to the
+  achieve button. Every status change shows a snackbar with Undo (below).
+- **Status action on rows** (F3, F6, F7): the action icon is the outlined
+  check-circle (`Icons.Material.Outlined.TaskAlt`) in the default text
+  colour, not the green trophy (green stays the achieved state); 44px
+  targets with an 8px gap; accessible name "Mark {goal} achieved"
+  (`MarkGoalAchieved`), likewise `MarkGoalNotAchieved`; tooltip = the same
+  text.
+- **Feedback and undo** (F4): every status change from the list, the banner
+  or the goal page shows a MudSnackbar "Marked achieved" / "Marked not
+  achieved" / "2 goals marked not achieved" with an Undo action that sends
+  `ReopenGoal` for each goal changed.
+- **Rows** (F5, F16, F17): achieved names at full text colour (only not
+  achieved stay muted); the goal name is a real `<a href="/goals/{id}">`
+  stretched over the row, buttons are siblings, not inside a `role=link`;
+  due captions include the year when it differs from the current year.
+- **Goal page** (F12, F14, F15, F18, F19, F6): the status chip goes; the
+  summary card shows the closing date from `ClosedAt` when closed; the
+  status buttons move inside the summary card under the progress bar, the
+  achieve button uses the same outlined check-circle icon with the accent
+  as a filled button (one colour story: accent = action, green = state);
+  the phone FAB menu uses a "more" icon (`MoreVert`) instead of "+"; the
+  Pace card shows an overdue goal as text ("5 days overdue") with no
+  time-elapsed ring; "That goal is not there anymore." gets a "Back to
+  goals" button.
 
 ## 4a. The goal page
 

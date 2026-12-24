@@ -28,6 +28,11 @@ so the year view works offline.
 from their `GoalCreated` event with a new `seq`, the same boot-time backfill
 ADR-0019 set up for `TodoTask.CreatedAt`.
 
+The list of years always holds the current and the next year, so next
+year can be planned in advance. `Goal.ClosedAt` records when a goal was last
+achieved or marked not achieved (from the event's `At`, cleared on reopen);
+it is display-only and never decides the year.
+
 The status does not decide the year. A goal still in progress after its year
 ends stays in that year, shown overdue, until it is closed or its due date
 moves; it is not carried into the new year and not closed automatically.
