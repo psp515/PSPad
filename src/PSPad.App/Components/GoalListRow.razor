@@ -18,8 +18,10 @@
             }
             @if (InProgress && Goal.DueOn is null)
             {
-                <MudTooltip Text="@T["NoDueDateYear", Year.ToString(CultureInfo.InvariantCulture)]" RootClass="pspad-goal-no-due-tip flex-shrink-0">
-                    <MudText Typo="Typo.caption" Class="pspad-goal-no-due pspad-muted" tabindex="0">@T["NoDueDate"]</MudText>
+                var noDueHint = T["NoDueDateYear", Year.ToString(CultureInfo.InvariantCulture)].Value;
+                <MudTooltip Text="@noDueHint" RootClass="pspad-goal-no-due-tip flex-shrink-0">
+                    <MudText Typo="Typo.caption" Class="pspad-goal-no-due pspad-muted" tabindex="0" role="note"
+                             aria-label="@($"{T["NoDueDate"].Value}. {noDueHint}")">@T["NoDueDate"]</MudText>
                 </MudTooltip>
             }
             @if (InProgress && Total > 0)

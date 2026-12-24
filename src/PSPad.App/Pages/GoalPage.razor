@@ -67,7 +67,7 @@ else if (_goal is not null)
 
     @if (Charted || ShowsPace)
     {
-        <section class="pspad-goal-charts mb-4">
+        <section class="@($"pspad-goal-charts mb-4 {(ShowsPace ? "" : "pspad-goal-charts-chart-only")}")">
             <MudGrid Spacing="4">
                 @if (Charted)
                 {

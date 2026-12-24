@@ -2998,6 +2998,10 @@ button.pspad-heatmap-cell:focus-visible {
     .pspad-goal-chart-item.mud-grid-item {
         display: none;
     }
+
+    .pspad-goal-charts-chart-only {
+        display: none;
+    }
 }
 
 .pspad-panel-tile.mud-paper-outlined {
