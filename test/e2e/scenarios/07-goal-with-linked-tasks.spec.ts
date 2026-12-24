@@ -6,6 +6,7 @@ import { chooseProperty, clearProperty, dismissMenu, menuOptions, propertyRow } 
 import { signIn } from '../helpers/sign-in';
 import { addTask, closeTask, completeTaskRow, openTask, taskRow } from '../helpers/tasks';
 import { daySection, goToMyDay } from '../helpers/today';
+import { dayMonth, utcToday } from '../helpers/dates';
 import { foldToggle } from '../helpers/sections';
 
 test('a goal tracks its linked tasks and a star never plans a task', async ({ page, account }) => {
@@ -57,7 +58,7 @@ test('a goal tracks its linked tasks and a star never plans a task', async ({ pa
   await achieved.getByRole('link', { name: goal }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(goal);
   await expect(pageHeading(page)).toHaveAccessibleDescription('Achieved');
-  await expect(page.getByRole('region', { name: 'Progress', exact: true }).getByText('Achieved', { exact: true })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Progress', exact: true }).getByText(`Achieved on ${dayMonth(utcToday())}`, { exact: true })).toBeVisible();
   await test.step('an achieved goal still lists its tasks', async () => {
     await expect(page.getByText(open, { exact: true })).toBeVisible();
   });
