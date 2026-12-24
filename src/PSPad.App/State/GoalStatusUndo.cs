@@ -39,6 +39,7 @@ public sealed class GoalStatusUndo(
         snackbar.RemoveByKey(SnackbarKey);
         snackbar.Add(GoalStatusMessage.Of(names, status, text), Severity.Normal, config =>
         {
+            config.Icon = Icons.Material.Outlined.TaskAlt;
             config.Action = shared["Undo"];
             config.OnClick = _ => sender.SendManyAsync(undo, null, CancellationToken.None);
         }, SnackbarKey);

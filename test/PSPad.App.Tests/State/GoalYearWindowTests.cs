@@ -23,4 +23,12 @@ public class GoalYearWindowTests
     [Fact]
     public void AMiddleYearSitsInTheMiddle() =>
         Assert.Equal([2021, 2022, 2023, 2024, 2025], GoalYearWindow.Around(EightYears, 2023));
+
+    [Fact]
+    public void ThisYearIsOfferedWhenTheWindowLeavesItOut() =>
+        Assert.True(GoalYearWindow.LeavesOut(EightYears, 2019, 2026));
+
+    [Fact]
+    public void ThisYearIsNotOfferedWhenItIsInTheWindow() =>
+        Assert.False(GoalYearWindow.LeavesOut(EightYears, 2023, 2025));
 }

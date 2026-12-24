@@ -261,4 +261,22 @@
   <data name="NotAchievedOn" xml:space="preserve">
     <value>Not achieved on {0}</value>
   </data>
+  <data name="YearTileEmpty" xml:space="preserve">
+    <value>{0}, no goals yet</value>
+  </data>
+  <data name="ThisYear" xml:space="preserve">
+    <value>This year</value>
+  </data>
+  <data name="NoDueDateYear" xml:space="preserve">
+    <value>Counts toward {0}, the year it was added</value>
+  </data>
+  <data name="CloseYearUndated.One" xml:space="preserve">
+    <value>{0} of them has no due date</value>
+  </data>
+  <data name="CloseYearUndated.Few" xml:space="preserve">
+    <value>{0} of them have no due date</value>
+  </data>
+  <data name="CloseYearUndated.Many" xml:space="preserve">
+    <value>{0} of them have no due date</value>
+  </data>
 </root>

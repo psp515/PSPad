@@ -1,3 +1,4 @@
+@using System.Globalization
 @using PSPad.App.State
 @using PSPad.Module.Tasks.Goals
 @using PSPad.Module.Tasks.Tasks
@@ -17,7 +18,9 @@
             }
             @if (InProgress && Goal.DueOn is null)
             {
-                <MudText Typo="Typo.caption" Class="pspad-goal-no-due pspad-muted flex-shrink-0">@T["NoDueDate"]</MudText>
+                <MudTooltip Text="@T["NoDueDateYear", Year.ToString(CultureInfo.InvariantCulture)]" RootClass="pspad-goal-no-due-tip flex-shrink-0">
+                    <MudText Typo="Typo.caption" Class="pspad-goal-no-due pspad-muted" tabindex="0">@T["NoDueDate"]</MudText>
+                </MudTooltip>
             }
             @if (InProgress && Total > 0)
             {
@@ -49,9 +52,9 @@
         }
         <ThingMenu Class="pspad-goal-menu" OnEdit="@OnEdit" OnDelete="@OnDelete">
             <Extra>
-                @foreach (var status in Enum.GetValues<GoalStatus>().Where(status => status != Goal.Status))
+                @foreach (var status in MenuStatuses)
                 {
-                    <MudMenuItem Class="pspad-goal-status-option" OnClick="@(() => OnStatus.InvokeAsync(status))">
+                    <MudMenuItem Class="@MenuItemClass(status)" OnClick="@(() => OnStatus.InvokeAsync(status))">
                         @MarkText(status)
                     </MudMenuItem>
                 }
@@ -70,6 +73,8 @@
     [Parameter] public DateOnly Today { get; set; }
 
     [Parameter] public bool PastYear { get; set; }
+
+    [Parameter] public int Year { get; set; }
 
     [Parameter] public EventCallback<GoalStatus> OnStatus { get; set; }
 
@@ -121,6 +126,19 @@
         (true, _) => T["OverdueOn", due.ToString(due.Year == Today.Year ? "d MMM" : "d MMM yyyy")],
         (_, true) => T["DueOn", due.ToString("d MMM")],
         _ => T["DueOn", DueDayText.Describe(due, Today, Shared)]
+    };
+
+    IReadOnlyList<GoalStatus> PhoneStatuses => GoalRowMenu.Statuses(Goal.Status, PastYear, phone: true);
+
+    IReadOnlyList<GoalStatus> DesktopStatuses => GoalRowMenu.Statuses(Goal.Status, PastYear, phone: false);
+
+    IEnumerable<GoalStatus> MenuStatuses => PhoneStatuses.Union(DesktopStatuses);
+
+    string MenuItemClass(GoalStatus status) => (PhoneStatuses.Contains(status), DesktopStatuses.Contains(status)) switch
+    {
+        (true, false) => "pspad-goal-status-option pspad-goal-status-phone",
+        (false, true) => "pspad-goal-status-option pspad-goal-status-desktop",
+        _ => "pspad-goal-status-option"
     };
 
     string MarkText(GoalStatus status) => status switch

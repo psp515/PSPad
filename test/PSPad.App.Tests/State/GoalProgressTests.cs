@@ -17,6 +17,16 @@ public class GoalProgressTests
         Assert.Empty(GoalProgress.Of([], "Etc/UTC", Today));
     }
 
+    [Theory]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    public void TheChartNeedsThreeWeeks(int weeks, bool charted)
+    {
+        var points = Enumerable.Range(0, weeks).Select(week => new GoalProgressWeek(Today.AddDays(7 * week), 1, 0)).ToArray();
+
+        Assert.Equal(charted, GoalProgress.Charted(points));
+    }
+
     [Fact]
     public void WeeksRunFromTheFirstTasksMondayToThisWeek()
     {

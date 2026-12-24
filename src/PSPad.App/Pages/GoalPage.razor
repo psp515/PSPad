@@ -32,7 +32,7 @@
 }
 else if (_goal is not null)
 {
-    <PageHeading Title="@_goal.Name" Subtitle="@GoalStatusText.Of(_goal.Status, T)" Icon="@Icons.Material.Outlined.Flag" BackHref="@GoalsHref"
+    <PageHeading Title="@_goal.Name" Subtitle="@Subtitle" Icon="@Icons.Material.Outlined.Flag" BackHref="@GoalsHref"
                  BackLabel="@T["BackToGoals"]" BackClass="pspad-back-to-goals">
         <Overflow>
             <HeadingMenu>
@@ -43,62 +43,58 @@ else if (_goal is not null)
     </PageHeading>
     <MudPaper Outlined="true" Elevation="0" Class="pspad-goal-summary-card pa-3 mb-4 d-flex flex-column gap-2"
               role="region" aria-label="@T["Progress"].Value">
-        @if (ClosedText is not null || _goal.DueOn is not null)
+        @if (ClosedText is { } closed)
         {
-            <div class="d-flex align-center flex-wrap gap-2">
-                @if (ClosedText is { } closed)
-                {
-                    <MudText Typo="Typo.body2" Class="pspad-goal-closed"
-                             Color="@(_goal.Status == GoalStatus.Achieved ? Color.Success : Color.Inherit)">@closed</MudText>
-                }
-                @if (_goal.DueOn is { } due)
-                {
-                    <MudText Typo="Typo.caption" Class="@($"pspad-goal-due ml-auto {(IsOverdue ? "" : "pspad-muted")}")"
-                             Color="@(IsOverdue ? Color.Error : Color.Inherit)">@DueText(due)</MudText>
-                }
-            </div>
+            <MudText Typo="Typo.body2" Class="pspad-goal-closed"
+                     Color="@(_goal.Status == GoalStatus.Achieved ? Color.Success : Color.Inherit)">@closed</MudText>
         }
+        <div class="pspad-goal-summary-row d-flex align-center gap-3">
+            @if (_goal.DueOn is { } due)
+            {
+                <MudText Typo="Typo.caption" Class="@($"pspad-goal-due {(IsOverdue ? "" : "pspad-muted")}")"
+                         Color="@(IsOverdue ? Color.Error : Color.Inherit)">@DueText(due)</MudText>
+            }
+            <MudText Typo="Typo.caption" Class="pspad-goal-progress-text pspad-muted ml-auto">
+                @(Total > 0 ? T["ProgressDone", _done.Count, Total] : T["NoTasksLinked"])
+            </MudText>
+        </div>
         @if (Total > 0)
         {
-            <div class="d-flex align-center gap-2">
-                <MudProgressLinear Value="@_done.Count" Max="@Total" Color="Color.Primary" Rounded="true" Class="flex-grow-1" />
-                <MudText Typo="Typo.caption" Class="pspad-goal-progress-text pspad-muted">@T["ProgressDone", _done.Count, Total]</MudText>
-            </div>
-        }
-        else
-        {
-            <MudText Typo="Typo.caption" Class="pspad-goal-progress-text pspad-muted">@T["NoTasksLinked"]</MudText>
+            <MudProgressLinear Value="@_done.Count" Max="@Total" Color="Color.Primary" Rounded="true" />
         }
         <GoalStatusActions Status="@_goal.Status" OnStatus="@SetStatusAsync" />
     </MudPaper>
 
-    @if (_progress.Count > 0)
+    @if (Charted || ShowsPace)
     {
         <section class="pspad-goal-charts mb-4">
             <MudGrid Spacing="4">
-                <MudItem xs="12" md="6">
-                    <MudPaper Outlined="true" Class="pspad-goal-progress pa-3">
-                        <div class="d-flex align-center flex-wrap gap-3">
-                            <SectionHeading Title="@T["Progress"]" />
-                            <ChartLegend Class="ml-auto" Items="@ProgressLegend" />
-                        </div>
-                        <div class="pspad-goal-chart-plot">
-                            <MudChart ChartType="ChartType.Line" ChartSeries="@ProgressSeries" ChartLabels="@ProgressLabels"
-                                      ChartOptions="@ProgressOptions" Width="100%" Height="100%" MatchBoundsToSize="true" />
-                        </div>
-                        @if (_hasRecurring)
-                        {
-                            <MudText Typo="Typo.caption" Class="pspad-muted">@T["RecurringNotCounted"]</MudText>
-                        }
-                    </MudPaper>
-                </MudItem>
-                @if (_pace is not null && _goal.Status == GoalStatus.InProgress)
+                @if (Charted)
                 {
-                    <MudItem xs="12" md="6">
-                        <GoalPaceCard Pace="@_pace" />
+                    <MudItem xs="12" md="6" Class="pspad-goal-chart-item">
+                        <MudPaper Outlined="true" Class="pspad-goal-progress pa-3">
+                            <div class="d-flex align-center flex-wrap gap-3">
+                                <SectionHeading Title="@T["Progress"]" />
+                                <ChartLegend Class="ml-auto" Items="@ProgressLegend" />
+                            </div>
+                            <div class="pspad-goal-chart-plot">
+                                <MudChart ChartType="ChartType.Line" ChartSeries="@ProgressSeries" ChartLabels="@ProgressLabels"
+                                          ChartOptions="@ProgressOptions" Width="100%" Height="100%" MatchBoundsToSize="true" />
+                            </div>
+                        </MudPaper>
+                    </MudItem>
+                }
+                @if (ShowsPace)
+                {
+                    <MudItem xs="12" md="@(Charted ? 6 : 12)">
+                        <GoalPaceCard Pace="@(_pace!)" />
                     </MudItem>
                 }
             </MudGrid>
+            @if (_hasRecurring)
+            {
+                <MudText Typo="Typo.caption" Class="pspad-muted d-block mt-2">@T["RecurringNotCounted"]</MudText>
+            }
         </section>
     }
 
@@ -170,6 +166,8 @@ else
         ? GoalQuery.List(GoalYear.Of(goal, LocalToday.Zone(State.TimeZone), State.Today), State.Today.Year)
         : GoalQuery.ListFrom(Navigation.Uri, State.Today.Year);
 
+    string? Subtitle => _goal is { } goal && ClosedText is null ? GoalStatusText.Of(goal.Status, T) : null;
+
     bool IsOverdue => _goal is { Status: GoalStatus.InProgress } goal && goal.DueOn < State.Today;
 
     RenderFragment Card(TodoTask task) =>
@@ -178,6 +176,10 @@ else
                   OnToggle="@ToggleAsync" OnStar="@StarAsync" OnOpen="@Open" />;
 
     int Total => _open.Count + _done.Count;
+
+    bool Charted => GoalProgress.Charted(_progress);
+
+    bool ShowsPace => _pace is not null && _goal?.Status == GoalStatus.InProgress;
 
     string? ClosedText => _goal is { ClosedAt: { } at, Status: not GoalStatus.InProgress } goal
         ? T[goal.Status == GoalStatus.Achieved ? "AchievedOn" : "NotAchievedOn",

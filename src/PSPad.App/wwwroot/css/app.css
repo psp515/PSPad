@@ -2554,10 +2554,25 @@ button.pspad-heatmap-cell:focus-visible {
 }
 
 @media (max-width: 599.98px) {
-    .pspad-goal-row-actions .mud-tooltip-root.pspad-goal-miss-tip {
+    .pspad-goal-row-actions .mud-tooltip-root.pspad-goal-miss-tip,
+    .pspad-goal-status-option.pspad-goal-status-desktop {
         display: none;
     }
 }
+
+@media (min-width: 600px) {
+    .pspad-goal-status-option.pspad-goal-status-phone {
+        display: none;
+    }
+}
+
+.pspad-goal-no-due-tip {
+    position: relative;
+    z-index: 2;
+}
+
+.pspad-goal-summary-row .pspad-goal-due { min-width: 0; }
+.pspad-goal-summary-row .pspad-goal-progress-text { flex-shrink: 0; white-space: nowrap; }
 
 .pspad-goal-no-due {
     border: 1px solid var(--pspad-line-strong);
@@ -2565,7 +2580,18 @@ button.pspad-heatmap-cell:focus-visible {
     padding: 0 8px;
 }
 
-.pspad-goals-year-dot-past.pspad-week-dot { background-color: var(--mud-palette-warning); }
+.pspad-goal-no-due:focus-visible {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: 2px;
+}
+
+.pspad-goals-year-dot-past.pspad-week-dot {
+    width: 6px;
+    height: 6px;
+    background-color: transparent;
+    border: 1.5px solid var(--mud-palette-warning);
+}
+.pspad-goals-this-year.mud-button-root { flex-shrink: 0; white-space: nowrap; }
 .pspad-goals-year-tile .pspad-week-initial { white-space: nowrap; }
 .pspad-day-week-inline .pspad-goals-years { margin-bottom: 0; }
 
@@ -2588,7 +2614,10 @@ button.pspad-heatmap-cell:focus-visible {
 @media (min-width: 960px) {
     .pspad-goals-years { justify-content: center; }
     .pspad-goals-year-tile.mud-button-root { width: auto; min-width: 64px; padding-inline: 8px; }
-    .pspad-week-day-picked .pspad-goals-year-dot-past.pspad-week-dot { background-color: var(--mud-palette-primary-text); }
+    .pspad-week-day-picked .pspad-goals-year-dot-past.pspad-week-dot {
+        background-color: transparent;
+        border-color: var(--mud-palette-primary-text);
+    }
     .pspad-goals-year-tile .pspad-week-circle { min-width: 0; padding: 0; }
 }
 
@@ -2962,6 +2991,12 @@ button.pspad-heatmap-cell:focus-visible {
     .pspad-goal-chart-plot,
     .pspad-chart-plot {
         height: 160px;
+    }
+}
+
+@media (max-width: 599.98px) {
+    .pspad-goal-chart-item.mud-grid-item {
+        display: none;
     }
 }
 

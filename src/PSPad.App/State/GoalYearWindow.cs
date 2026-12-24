@@ -13,4 +13,6 @@ public static class GoalYearWindow
         var start = Math.Clamp(index - 2, 0, Math.Max(0, years.Count - size));
         return [.. years.Skip(start).Take(size)];
     }
+
+    public static bool LeavesOut(IReadOnlyList<int> years, int chosen, int year) => !Around(years, chosen).Contains(year);
 }
