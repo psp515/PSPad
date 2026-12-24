@@ -4,12 +4,12 @@
 @inject IStringLocalizer<SharedStrings> Shared
 @inject IStringLocalizer<GoalsStrings> T
 
-<div class="pspad-row pspad-goal-list-row d-flex align-start gap-3 pl-3 pr-1" role="link" tabindex="0"
-     aria-label="@Goal.Name" @onclick="@OnOpen" @onkeydown="@OpenOnKeyAsync">
+<div class="pspad-row pspad-goal-list-row d-flex align-start gap-3 pl-3 pr-1" role="article" aria-label="@Goal.Name">
     <MudIcon Icon="@StatusIcon" Color="@StatusColor" Class="flex-shrink-0 mt-1" />
     <div class="d-flex flex-column flex-grow-1 gap-1" style="min-width:0">
         <div class="d-flex align-baseline gap-2">
-            <MudText Typo="Typo.body2" Class="@($"pspad-goal-name flex-grow-1 {(InProgress ? "pspad-goal-name-active" : "pspad-muted")}")">@Goal.Name</MudText>
+            <MudLink Href="@($"/goals/{Goal.Id}")" Typo="Typo.body2" Color="Color.Inherit" Underline="Underline.None"
+                     Class="@($"pspad-goal-name pspad-goal-link flex-grow-1 {NameClass}")">@Goal.Name</MudLink>
             @if (InProgress && Goal.DueOn is { } due)
             {
                 <MudText Typo="Typo.caption" Class="@($"pspad-goal-due flex-shrink-0 {(Overdue ? "" : "pspad-muted")}")"
@@ -32,11 +32,20 @@
             <MudText Typo="Typo.caption" Class="pspad-goal-row-tasks pspad-muted">@TasksText</MudText>
         }
     </div>
-    <span class="d-flex align-center flex-shrink-0 align-self-center" @onclick:stopPropagation="true" @onkeydown:stopPropagation="true">
+    <span class="pspad-goal-row-actions d-flex align-center flex-shrink-0 align-self-center">
         @if (InProgress)
         {
-            <MudIconButton Icon="@Icons.Material.Outlined.EmojiEvents" Color="Color.Success" Size="Size.Small" Class="pspad-goal-achieve"
-                           aria-label="@T["MarkAchieved"].Value" OnClick="@OnAchieve" />
+            <MudTooltip Text="@AchieveLabel">
+                <MudIconButton Icon="@Icons.Material.Outlined.TaskAlt" Class="pspad-goal-achieve" aria-label="@AchieveLabel"
+                               OnClick="@OnAchieve" />
+            </MudTooltip>
+            @if (PastYear)
+            {
+                <MudTooltip Text="@MissLabel">
+                    <MudIconButton Icon="@Icons.Material.Outlined.HighlightOff" Class="pspad-goal-miss" aria-label="@MissLabel"
+                                   OnClick="@(() => OnStatus.InvokeAsync(GoalStatus.NotAchieved))" />
+                </MudTooltip>
+            }
         }
         <ThingMenu Class="pspad-goal-menu" OnEdit="@OnEdit" OnDelete="@OnDelete">
             <Extra>
@@ -58,7 +67,7 @@
 
     [Parameter] public DateOnly Today { get; set; }
 
-    [Parameter] public EventCallback OnOpen { get; set; }
+    [Parameter] public bool PastYear { get; set; }
 
     [Parameter] public EventCallback<GoalStatus> OnStatus { get; set; }
 
@@ -69,6 +78,17 @@
     [Parameter] public EventCallback OnDelete { get; set; }
 
     bool InProgress => Goal.Status == GoalStatus.InProgress;
+
+    string NameClass => Goal.Status switch
+    {
+        GoalStatus.InProgress => "pspad-goal-name-active",
+        GoalStatus.NotAchieved => "pspad-muted",
+        _ => ""
+    };
+
+    string AchieveLabel => T["MarkGoalAchieved", Goal.Name];
+
+    string MissLabel => T["MarkGoalNotAchieved", Goal.Name];
 
     bool Overdue => InProgress && Goal.DueOn < Today;
 
@@ -95,7 +115,7 @@
     string TasksText => Total == 0 ? T["NoTasksLinked"] : T.Plural(Total, "TasksDone", Done);
 
     string DueText(DateOnly due) => Overdue
-        ? T["OverdueOn", due.ToString("d MMM")]
+        ? T["OverdueOn", due.ToString(due.Year == Today.Year ? "d MMM" : "d MMM yyyy")]
         : T["DueOn", DueDayText.Describe(due, Today, Shared)];
 
     string MarkText(GoalStatus status) => status switch
@@ -104,12 +124,4 @@
         GoalStatus.NotAchieved => T["MarkNotAchieved"],
         _ => T["MarkInProgress"]
     };
-
-    async Task OpenOnKeyAsync(KeyboardEventArgs args)
-    {
-        if (args.Key is "Enter" or " ")
-        {
-            await OnOpen.InvokeAsync();
-        }
-    }
 }

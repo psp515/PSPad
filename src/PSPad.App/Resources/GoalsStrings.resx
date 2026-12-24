@@ -216,4 +216,43 @@
   <data name="Reopen" xml:space="preserve">
     <value>Reopen</value>
   </data>
+  <data name="YearCount" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="MarkGoalAchieved" xml:space="preserve">
+    <value>Mark {0} achieved</value>
+  </data>
+  <data name="MarkGoalNotAchieved" xml:space="preserve">
+    <value>Mark {0} not achieved</value>
+  </data>
+  <data name="MarkedAchieved" xml:space="preserve">
+    <value>Marked achieved</value>
+  </data>
+  <data name="MarkedNotAchieved" xml:space="preserve">
+    <value>Marked not achieved</value>
+  </data>
+  <data name="MarkedInProgress" xml:space="preserve">
+    <value>Reopened</value>
+  </data>
+  <data name="MarkedAllNotAchieved.One" xml:space="preserve">
+    <value>{0} goal marked not achieved</value>
+  </data>
+  <data name="MarkedAllNotAchieved.Few" xml:space="preserve">
+    <value>{0} goals marked not achieved</value>
+  </data>
+  <data name="MarkedAllNotAchieved.Many" xml:space="preserve">
+    <value>{0} goals marked not achieved</value>
+  </data>
+  <data name="CloseYearOpen.One" xml:space="preserve">
+    <value>{0} goal from {1} is still open</value>
+  </data>
+  <data name="CloseYearOpen.Few" xml:space="preserve">
+    <value>{0} goals from {1} are still open</value>
+  </data>
+  <data name="CloseYearOpen.Many" xml:space="preserve">
+    <value>{0} goals from {1} are still open</value>
+  </data>
+  <data name="CloseYearAll" xml:space="preserve">
+    <value>Mark all not achieved</value>
+  </data>
 </root>

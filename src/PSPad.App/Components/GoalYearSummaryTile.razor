@@ -3,7 +3,6 @@
 @inject IStringLocalizer<GoalsStrings> T
 
 <MudPaper Outlined="true" Class="pspad-goals-year-summary" role="region" aria-label="@Label">
-    <div class="pspad-goals-year-label">@Label</div>
     <div class="d-flex align-baseline gap-2">
         <span class="pspad-goals-year-count">@Summary.Achieved</span>
         <span class="pspad-muted">@T.Plural(Summary.Total, "YearAchieved")</span>

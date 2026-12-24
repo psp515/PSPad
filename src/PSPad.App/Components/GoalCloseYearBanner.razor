@@ -1,0 +1,15 @@
+@using System.Globalization
+@inject IStringLocalizer<GoalsStrings> T
+
+<MudPaper Outlined="true" Class="pspad-goals-close-year d-flex align-center flex-wrap gap-3">
+    <MudText Typo="Typo.body2" Class="flex-grow-1">@T.Plural(Open, "CloseYearOpen", Year.ToString(CultureInfo.InvariantCulture))</MudText>
+    <MudButton Variant="Variant.Outlined" Color="Color.Primary" OnClick="@OnCloseAll">@T["CloseYearAll"]</MudButton>
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public int Year { get; set; }
+
+    [Parameter, EditorRequired] public int Open { get; set; }
+
+    [Parameter] public EventCallback OnCloseAll { get; set; }
+}

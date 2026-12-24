@@ -30,7 +30,7 @@ export function goalCard(page: Page, name: string) {
 }
 
 export async function openGoal(page: Page, name: string) {
-  await goalCard(page, name).getByText(name, { exact: true }).click();
+  await goalLink(page, name).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(name);
 }
 
@@ -48,6 +48,10 @@ export async function deleteGoal(page: Page, name: string) {
 }
 
 export function goalRow(page: Page, name: string) {
+  return page.getByRole('article', { name, exact: true });
+}
+
+export function goalLink(page: Page, name: string) {
   return page.getByRole('link', { name, exact: true });
 }
 

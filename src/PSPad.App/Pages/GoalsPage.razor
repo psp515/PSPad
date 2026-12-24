@@ -15,9 +15,17 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<GoalsStrings> T
 @inject IStringLocalizer<SharedStrings> Shared
+@inject GoalStatusUndo Status
 @implements IDisposable
 
-<PageHeading Title="@Shared["Goals"]" />
+<PageHeading Title="@Shared["Goals"]">
+    <Center>
+        @if (_loaded)
+        {
+            <div class="pspad-day-week-inline d-none d-md-flex">@Strip</div>
+        }
+    </Center>
+</PageHeading>
 
 @if (!_loaded)
 {
@@ -25,17 +33,21 @@
 }
 else
 {
-    <GoalYearStrip Year="@_year" CurrentYear="@CurrentYear" Years="@_years" Summaries="@_summaries" OnYear="@GoToYear" />
+    <div class="d-md-none">@Strip</div>
 
     @if (_summary.Total == 0)
     {
-        <GoalAddAction Year="@_year" CurrentYear="@CurrentYear" OnAdd="@AddGoal" />
+        @AddAction
         <EmptyState Icon="@Icons.Material.Outlined.Flag" Message="@T["NoGoalsYet"]" />
     }
     else
     {
         <GoalYearSummaryTile Year="@_year" Summary="@_summary" />
-        <GoalAddAction Year="@_year" CurrentYear="@CurrentYear" OnAdd="@AddGoal" />
+        @AddAction
+        @if (PastYear && _active.Count > 0)
+        {
+            <GoalCloseYearBanner Year="@_year" Open="@_active.Count" OnCloseAll="@(() => Status.SetAsync(_active, GoalStatus.NotAchieved))" />
+        }
         @Section(T["SectionInProgress"], _active, "pspad-goals-in-progress")
         @Section(T["SectionAchieved"], _achieved, "pspad-goals-achieved")
         @Section(T["SectionNotAchieved"], _notAchieved, "pspad-goals-not-achieved")
@@ -54,6 +66,19 @@ else
 
     int CurrentYear => State.Today.Year;
 
+    bool PastYear => _year < CurrentYear;
+
+    RenderFragment Strip =>
+        @<GoalYearStrip Year="@_year" CurrentYear="@CurrentYear" Years="@_years" Summaries="@_summaries" OnYear="@GoToYear" />;
+
+    RenderFragment AddAction => __builder =>
+    {
+        if (!PastYear)
+        {
+            <GoalAddAction Year="@_year" CurrentYear="@CurrentYear" OnAdd="@AddGoal" />
+        }
+    };
+
     RenderFragment SectionHeader(string title, int count) =>
         @<SectionHeading Title="@title" Count="@count" />;
 
@@ -69,10 +94,9 @@ else
             <RowGroup Columns="true">
                 @foreach (var goal in goals)
                 {
-                    <GoalListRow @key="goal.Id" Goal="@goal" Tasks="@TasksOf(goal.Id)" Today="@State.Today"
-                                 OnOpen="@(() => OpenGoal(goal))"
-                                 OnStatus="@(status => SetStatusAsync(goal, status))"
-                                 OnAchieve="@(() => SetStatusAsync(goal, GoalStatus.Achieved))"
+                    <GoalListRow @key="goal.Id" Goal="@goal" Tasks="@TasksOf(goal.Id)" Today="@State.Today" PastYear="@PastYear"
+                                 OnStatus="@(status => Status.SetAsync(goal, status))"
+                                 OnAchieve="@(() => Status.SetAsync(goal, GoalStatus.Achieved))"
                                  OnEdit="@(() => EditGoal(goal))"
                                  OnDelete="@(() => DeleteAsync(goal))" />
                 }
@@ -142,12 +166,7 @@ else
     void AddGoal() => Navigation.NavigateTo(GoalQuery.ForNew(Navigation.Uri,
         _year == CurrentYear ? null : new DateOnly(_year, 12, 31)));
 
-    void OpenGoal(Goal goal) => Navigation.NavigateTo($"/goals/{goal.Id}");
-
     void EditGoal(Goal goal) => Navigation.NavigateTo(GoalQuery.For(Navigation.Uri, goal.Id));
-
-    async Task SetStatusAsync(Goal goal, GoalStatus status) =>
-        await Sender.SendAsync(new SetGoalStatus(Guid.NewGuid(), State.UserId, goal.Id, status));
 
     async Task DeleteAsync(Goal goal)
     {

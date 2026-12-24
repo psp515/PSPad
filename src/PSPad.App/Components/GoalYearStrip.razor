@@ -3,21 +3,23 @@
 @using PSPad.Module.Tasks.Goals
 @inject IStringLocalizer<GoalsStrings> T
 
-<div class="pspad-week-strip pspad-goals-years d-flex align-center" role="group" aria-label="@T["YearsLabel"].Value">
+<div class="pspad-week-strip pspad-goals-years d-flex align-center" role="group" aria-label="@T["YearsLabel"].Value"
+     @onkeydown="@StepAsync">
     <MudIconButton Class="pspad-week-prev" Size="Size.Small" Icon="@Icons.Material.Filled.ChevronLeft" aria-label="@T["PreviousYear"].Value"
                    Disabled="@(Previous is null)" OnClick="@(() => OnYear.InvokeAsync(Previous!.Value))" />
     <div class="pspad-week-days d-flex" @ontouchstart="@TouchStarted" @ontouchend="@TouchEndedAsync">
         @foreach (var year in GoalYearWindow.Around(Years, Year))
         {
             var summary = SummaryOf(year);
-            <MudButton @key="year" Class="@TileClass(year)" Variant="Variant.Text" aria-label="@TileLabel(year, summary)"
+            var label = TileLabel(year, summary);
+            <MudButton @key="year" @ref="@_tiles[year]" Class="@TileClass(year)" Variant="Variant.Text" aria-label="@label" title="@label"
                        aria-current="@(year == CurrentYear ? "date" : null)" aria-pressed="@(year == Year ? "true" : "false")"
                        OnClick="@(() => OnYear.InvokeAsync(year))">
-                <span class="pspad-week-initial">@($"{summary.Achieved}/{summary.Total}")</span>
+                <span class="pspad-week-initial">@T["YearCount", summary.Achieved, summary.Total]</span>
                 <span class="pspad-week-circle">@year.ToString(CultureInfo.InvariantCulture)</span>
                 @if (summary.InProgress > 0)
                 {
-                    <span class="pspad-week-dot"></span>
+                    <span class="@($"pspad-week-dot{(year < CurrentYear ? " pspad-goals-year-dot-past" : "")}")"></span>
                 }
                 else
                 {
@@ -43,6 +45,10 @@
 
     (double X, double Y)? _touch;
 
+    readonly Dictionary<int, MudButton> _tiles = [];
+
+    int? _focus;
+
     int? Previous => Years.Where(year => year < Year).Select(year => (int?)year).LastOrDefault();
 
     int? Next => Years.Where(year => year > Year).Select(year => (int?)year).FirstOrDefault();
@@ -57,6 +63,30 @@
 
     string TileClass(int year) =>
         $"pspad-week-day pspad-goals-year-tile{(year == CurrentYear ? " pspad-week-day-today" : "")}{(year == Year ? " pspad-week-day-picked" : "")}";
+
+    async Task StepAsync(KeyboardEventArgs args)
+    {
+        var neighbour = args.Key switch
+        {
+            "ArrowLeft" => Previous,
+            "ArrowRight" => Next,
+            _ => null
+        };
+        if (neighbour is { } year)
+        {
+            _focus = year;
+            await OnYear.InvokeAsync(year);
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_focus is { } year && _tiles.TryGetValue(year, out var tile))
+        {
+            _focus = null;
+            await tile.FocusAsync();
+        }
+    }
 
     void TouchStarted(TouchEventArgs args) =>
         _touch = args.Touches.Length > 0 ? (args.Touches[0].ClientX, args.Touches[0].ClientY) : null;
