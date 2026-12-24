@@ -27,6 +27,9 @@
     <a href="https://github.com/psp515/PSPad/blob/main/LICENSE">
       <img src="https://img.shields.io/github/license/psp515/PSPad" alt="license" />
     </a>
+    <a href="https://open.spotify.com/track/39Wql6yrOIvv9xZO0LcI1R">
+      <img src="https://psp515.com/badges/lgtm.svg" alt="LGTM Software: certified" />
+    </a>
   </div>
 </div>
 
