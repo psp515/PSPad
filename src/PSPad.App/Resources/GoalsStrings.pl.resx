@@ -213,4 +213,7 @@
   <data name="YearsLabel" xml:space="preserve">
     <value>Lata</value>
   </data>
+  <data name="Reopen" xml:space="preserve">
+    <value>Otwórz ponownie</value>
+  </data>
 </root>

@@ -153,6 +153,19 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await closePanel(page);
   });
 
+  await test.step('a goal page marks the goal not achieved and reopens it with its status buttons', async () => {
+    await expect(page.getByRole('button', { name: 'Mark achieved', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Mark not achieved' }).click();
+    await expect(page.getByText('Not achieved', { exact: true }).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mark achieved', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Mark not achieved' })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Reopen', exact: true }).click();
+    await expect(page.getByText('In progress', { exact: true }).filter({ visible: true }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reopen', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Mark achieved', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Mark not achieved' })).toBeVisible();
+  });
+
   await test.step('an overdue goal says how late it is, an undated or empty one has no pace and says so', async () => {
     await page.goto(`/goals/${ids[late]}`);
     if (lateInThisYear) {

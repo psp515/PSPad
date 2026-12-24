@@ -1,0 +1,25 @@
+@using PSPad.Module.Tasks.Goals
+@inject IStringLocalizer<GoalsStrings> T
+
+<div class="pspad-goal-status-actions d-flex flex-wrap gap-2 mb-4">
+    @if (Status == GoalStatus.InProgress)
+    {
+        <MudButton Variant="Variant.Filled" Color="Color.Primary" StartIcon="@Icons.Material.Outlined.EmojiEvents"
+                   OnClick="@(() => OnStatus.InvokeAsync(GoalStatus.Achieved))">@T["MarkAchieved"]</MudButton>
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.HighlightOff" IconColor="Color.Error"
+                   OnClick="@(() => OnStatus.InvokeAsync(GoalStatus.NotAchieved))">@T["MarkNotAchieved"]</MudButton>
+    }
+    else
+    {
+        <MudButton Variant="Variant.Outlined" StartIcon="@Icons.Material.Outlined.Replay"
+                   OnClick="@OnReopen">@T["Reopen"]</MudButton>
+    }
+</div>
+
+@code {
+    [Parameter] public GoalStatus Status { get; set; }
+
+    [Parameter] public EventCallback<GoalStatus> OnStatus { get; set; }
+
+    [Parameter] public EventCallback OnReopen { get; set; }
+}

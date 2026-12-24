@@ -40,6 +40,7 @@ else if (_goal is not null)
             </HeadingMenu>
         </Overflow>
     </PageHeading>
+    <GoalStatusActions Status="@_goal.Status" OnStatus="@SetStatusAsync" OnReopen="@ReopenAsync" />
     <MudPaper Outlined="true" Elevation="0" Class="pspad-goal-summary-card pa-3 mb-4 d-flex flex-column gap-2"
               role="region" aria-label="@T["Progress"].Value">
         <div class="d-flex align-center gap-2">
@@ -274,6 +275,12 @@ else
         await Sender.SendAsync(new DeleteGoal(Guid.NewGuid(), State.UserId, GoalId));
         Navigation.NavigateTo("/goals");
     }
+
+    Task SetStatusAsync(GoalStatus status) =>
+        Sender.SendAsync(new SetGoalStatus(Guid.NewGuid(), State.UserId, GoalId, status));
+
+    Task ReopenAsync() =>
+        Sender.SendAsync(new ReopenGoal(Guid.NewGuid(), State.UserId, GoalId));
 
     async Task ToggleAsync(TodoTask task)
     {
