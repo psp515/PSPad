@@ -176,6 +176,28 @@ Applied on top of §4 and §4a; where they conflict, this section wins.
   time-elapsed ring; "That goal is not there anymore." gets a "Back to
   goals" button.
 
+## 4c. Second critique fixes (2026-12-24, 27/40)
+
+- **Row layout** (F1): the due caption never takes the name's width; on a
+  row it sits on the line under the name (with the progress count) at
+  every width, and the name wraps by words with a minimum width. Below
+  600px the past-year "Mark not achieved" icon moves into the row's "…"
+  menu (the banner keeps the bulk action); the achieve icon stays. An e2e
+  layout assertion checks at 390px that a past-year in-progress row's name
+  box is at least 40% of the row width.
+- **Pace on closed goals** (F2): the Pace card shows only for goals in
+  progress.
+- **Back keeps the year** (F3): the goal link on `/goals` carries
+  `?year=` when a year other than the current one is chosen, and the goal
+  page's back arrow and "Back to goals" return to `/goals?year=` of the
+  goal's own year (`GoalYear.Of`), plain `/goals` for the current year.
+- **Snackbar names the goal** (F6): one goal → "{goal} marked achieved" /
+  "{goal} marked not achieved" / "{goal} reopened"; several keep the
+  counted message.
+- **Past-year due captions** (F7): on a past year, in-progress rows show a
+  muted "Due 30 Nov" (no year, no red); red "Overdue" stays for the
+  current year.
+
 ## 4a. The goal page
 
 Under the `PageHeading` of `/goals/{id}`, before the summary card, a row of
