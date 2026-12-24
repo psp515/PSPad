@@ -13,6 +13,14 @@ export function addDays(day: Date, days: number): Date {
   return new Date(day.getTime() + days * 86_400_000);
 }
 
+export function inThisYear(today: Date, days: number): Date {
+  const day = addDays(today, days);
+  const year = today.getUTCFullYear();
+  if (day.getUTCFullYear() < year) return new Date(Date.UTC(year, 0, 1));
+  if (day.getUTCFullYear() > year) return new Date(Date.UTC(year, 11, 31));
+  return day;
+}
+
 export function shortDate(day: Date): string {
   return `${weekdays[day.getUTCDay()]}, ${day.getUTCDate()} ${months[day.getUTCMonth()]}`;
 }

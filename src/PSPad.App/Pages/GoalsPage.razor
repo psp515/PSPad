@@ -15,13 +15,16 @@
 @inject NavigationManager Navigation
 @inject IStringLocalizer<GoalsStrings> T
 @inject IStringLocalizer<SharedStrings> Shared
+@inject GoalStatusUndo Status
 @implements IDisposable
 
 <PageHeading Title="@Shared["Goals"]">
-    <Actions>
-        <MudButton Class="d-none d-md-inline-flex pspad-heading-action" Variant="Variant.Filled" Color="Color.Primary"
-                   StartIcon="@Icons.Material.Filled.Add" OnClick="@AddGoal">@T["AddGoal"]</MudButton>
-    </Actions>
+    <Center>
+        @if (_loaded)
+        {
+            <div class="pspad-day-week-inline d-none d-md-flex">@Strip</div>
+        }
+    </Center>
 </PageHeading>
 
 @if (!_loaded)
@@ -30,44 +33,70 @@
 }
 else
 {
-    @if (_active.Count == 0 && _achieved.Count == 0 && _notAchieved.Count == 0)
+    <div class="d-md-none">@Strip</div>
+
+    @if (_summary.Total == 0)
     {
-        <EmptyState Icon="@Icons.Material.Outlined.Flag" Message="@T["NoGoalsYet"]" CreateText="@T["AddGoal"]"
-                    OnCreate="@AddGoal" />
+        @AddAction
+        <EmptyState Icon="@Icons.Material.Outlined.Flag" Message="@T["NoGoalsYet"]" />
     }
-
-    @Section(T["SectionInProgress"], _active, "pspad-goals-in-progress", false)
-
-    @Section(T["SectionAchieved"], _achieved, "pspad-goals-achieved")
-    @Section(T["SectionNotAchieved"], _notAchieved, "pspad-goals-not-achieved")
+    else
+    {
+        <GoalYearSummaryTile Year="@_year" Summary="@_summary" />
+        @AddAction
+        @if (PastYear && _active.Count > 0)
+        {
+            <GoalCloseYearBanner Year="@_year" Open="@_active.Count" OnCloseAll="@(() => Status.SetAsync(_active, GoalStatus.NotAchieved))" />
+        }
+        @Section(T["SectionInProgress"], _active, "pspad-goals-in-progress")
+        @Section(T["SectionAchieved"], _achieved, "pspad-goals-achieved")
+        @Section(T["SectionNotAchieved"], _notAchieved, "pspad-goals-not-achieved")
+    }
 }
-
-<MudFab Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab d-md-none" OnClick="@AddGoal" UserAttributes="@FabAttributes" />
 
 @code {
     bool _loaded;
     IReadOnlyList<Goal> _active = [];
     IReadOnlyList<Goal> _achieved = [];
     IReadOnlyList<Goal> _notAchieved = [];
+    IReadOnlyList<int> _years = [];
+    int _year;
+    GoalYearSummary _summary = new(0, 0, 0);
+    IReadOnlyDictionary<int, GoalYearSummary> _summaries = new Dictionary<int, GoalYearSummary>();
+
+    int CurrentYear => State.Today.Year;
+
+    bool PastYear => _year < CurrentYear;
+
+    RenderFragment Strip =>
+        @<GoalYearStrip Year="@_year" CurrentYear="@CurrentYear" Years="@_years" Summaries="@_summaries" OnYear="@GoToYear" />;
+
+    RenderFragment AddAction => __builder =>
+    {
+        if (!PastYear)
+        {
+            <GoalAddAction Year="@_year" CurrentYear="@CurrentYear" OnAdd="@AddGoal" />
+        }
+    };
 
     RenderFragment SectionHeader(string title, int count) =>
         @<SectionHeading Title="@title" Count="@count" />;
 
-    RenderFragment Section(string title, IReadOnlyList<Goal> goals, string css, bool spaced = true) => __builder =>
+    RenderFragment Section(string title, IReadOnlyList<Goal> goals, string css) => __builder =>
     {
         if (goals.Count == 0)
         {
             return;
         }
 
-        <section class="@($"{css} {(spaced ? "mt-6" : "")}".Trim())" aria-label="@title">
+        <section class="@($"{css} mt-6")" aria-label="@title">
             @SectionHeader(title, goals.Count)
             <RowGroup Columns="true">
                 @foreach (var goal in goals)
                 {
-                    <GoalListRow @key="goal.Id" Goal="@goal" Tasks="@TasksOf(goal.Id)" Today="@State.Today"
-                                 OnOpen="@(() => OpenGoal(goal))"
-                                 OnStatus="@(status => SetStatusAsync(goal, status))"
+                    <GoalListRow @key="goal.Id" Goal="@goal" Href="@GoalQuery.Page(goal.Id, _year, CurrentYear)" Tasks="@TasksOf(goal.Id)" Today="@State.Today" PastYear="@PastYear"
+                                 OnStatus="@(status => Status.SetAsync(goal, status))"
+                                 OnAchieve="@(() => Status.SetAsync(goal, GoalStatus.Achieved))"
                                  OnEdit="@(() => EditGoal(goal))"
                                  OnDelete="@(() => DeleteAsync(goal))" />
                 }
@@ -80,11 +109,17 @@ else
 
     int _rendered = -1;
 
-    Dictionary<string, object> FabAttributes => new() { ["aria-label"] = T["AddGoal"].Value };
+    protected override void OnInitialized()
+    {
+        Sender.Sent += OnCommandSent;
+        Navigation.LocationChanged += OnLocationChanged;
+    }
 
-    protected override void OnInitialized() => Sender.Sent += OnCommandSent;
+    void OnCommandSent() => ReloadAndRender();
 
-    void OnCommandSent() => InvokeAsync(async () =>
+    void OnLocationChanged(object? sender, LocationChangedEventArgs args) => ReloadAndRender();
+
+    void ReloadAndRender() => InvokeAsync(async () =>
     {
         await ReloadAsync();
         StateHasChanged();
@@ -104,11 +139,17 @@ else
     async Task ReloadAsync()
     {
         var goals = await GoalStore.LoadAllAsync(State.UserId, CancellationToken.None);
+        var zone = LocalToday.Zone(State.TimeZone);
         var kept = goals.Where(goal => !goal.Deleted).OrderBy(goal => goal.Name).ToArray();
-        _active = [.. kept.Where(goal => goal.Status == GoalStatus.InProgress)
+        _years = GoalYear.Years(kept, zone, State.Today);
+        _year = GoalQuery.Year(Navigation.Uri, _years, CurrentYear);
+        var inYear = kept.Where(goal => GoalYear.Of(goal, zone, State.Today) == _year).ToArray();
+        _active = [.. inYear.Where(goal => goal.Status == GoalStatus.InProgress)
             .OrderBy(goal => goal.DueOn ?? DateOnly.MaxValue)];
-        _achieved = [.. kept.Where(goal => goal.Status == GoalStatus.Achieved)];
-        _notAchieved = [.. kept.Where(goal => goal.Status == GoalStatus.NotAchieved)];
+        _achieved = [.. inYear.Where(goal => goal.Status == GoalStatus.Achieved)];
+        _notAchieved = [.. inYear.Where(goal => goal.Status == GoalStatus.NotAchieved)];
+        _summaries = _years.ToDictionary(year => year, year => GoalYearSummary.For(kept, year, zone, State.Today));
+        _summary = _summaries[_year];
 
         _tasks = await TaskStore.LoadAllAsync(State.UserId, CancellationToken.None);
 
@@ -120,14 +161,12 @@ else
             ? [.. _tasks.Where(task => goal.TaskIds.Contains(task.Id))]
             : [];
 
-    void AddGoal() => Navigation.NavigateTo(GoalQuery.ForNew(Navigation.Uri));
+    void GoToYear(int year) => Navigation.NavigateTo(GoalQuery.ForYear(Navigation.Uri, year, CurrentYear));
 
-    void OpenGoal(Goal goal) => Navigation.NavigateTo($"/goals/{goal.Id}");
+    void AddGoal() => Navigation.NavigateTo(GoalQuery.ForNew(Navigation.Uri,
+        _year == CurrentYear ? null : new DateOnly(_year, 12, 31)));
 
     void EditGoal(Goal goal) => Navigation.NavigateTo(GoalQuery.For(Navigation.Uri, goal.Id));
-
-    async Task SetStatusAsync(Goal goal, GoalStatus status) =>
-        await Sender.SendAsync(new SetGoalStatus(Guid.NewGuid(), State.UserId, goal.Id, status));
 
     async Task DeleteAsync(Goal goal)
     {
@@ -146,5 +185,9 @@ else
         await Sender.SendAsync(new DeleteGoal(Guid.NewGuid(), State.UserId, goal.Id));
     }
 
-    public void Dispose() => Sender.Sent -= OnCommandSent;
+    public void Dispose()
+    {
+        Sender.Sent -= OnCommandSent;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
 }

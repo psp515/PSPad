@@ -4,6 +4,15 @@ static class QueryString
 {
     public static string Without(string uri) => uri.Split('?')[0];
 
+    public static string Keep(string uri, params string[] keys)
+    {
+        var kept = keys
+            .Select(key => Value(uri, key) is { } value ? $"{key}={value}" : null)
+            .OfType<string>()
+            .ToArray();
+        return kept.Length == 0 ? Without(uri) : $"{Without(uri)}?{string.Join('&', kept)}";
+    }
+
     public static string? Value(string uri, string key)
     {
         var mark = uri.IndexOf('?');

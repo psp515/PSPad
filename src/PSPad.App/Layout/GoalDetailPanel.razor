@@ -52,6 +52,7 @@
     Goal? _goal;
     string _draftName = "";
     DateOnly? _draftDueOn;
+    bool _wasNew;
 
     DateOnly? DueOn => _goal is null ? _draftDueOn : _goal.DueOn;
 
@@ -66,6 +67,12 @@
             _draftName = "";
             _draftDueOn = null;
         }
+        else if (!_wasNew)
+        {
+            _draftDueOn = GoalQuery.NewGoalDueFrom(Navigation.Uri);
+        }
+
+        _wasNew = IsNew;
 
         await ReloadAsync();
     }
@@ -153,7 +160,7 @@
 
         _draftName = "";
         _draftDueOn = null;
-        Navigation.NavigateTo(QueryString.Without(Navigation.Uri));
+        Navigation.NavigateTo(PanelQuery.Without(Navigation.Uri));
     }
 
     async Task DeleteAsync()
@@ -176,6 +183,6 @@
         }
 
         await Sender.SendAsync(new DeleteGoal(Guid.NewGuid(), State.UserId, _goal.Id));
-        Navigation.NavigateTo(QueryString.Without(Navigation.Uri));
+        Navigation.NavigateTo(PanelQuery.Without(Navigation.Uri));
     }
 }

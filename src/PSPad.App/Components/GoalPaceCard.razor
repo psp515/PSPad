@@ -4,13 +4,20 @@
 <MudPaper Outlined="true" Class="pspad-goal-pace pa-3 d-flex flex-column" Style="height:100%">
     <MudText Typo="Typo.subtitle2" Class="mb-3">@T["Pace"]</MudText>
     <div class="d-flex justify-space-around align-center flex-grow-1 gap-4">
-        <div class="d-flex flex-column align-center gap-2">
-            <MudProgressCircular Value="@Pace.TimePercent" Color="@(Overdue ? Color.Error : Color.Primary)"
-                                 StrokeWidth="6" Rounded="true" Style="@RingSize">
-                <MudText Typo="Typo.h6" Color="@(Overdue ? Color.Error : Color.Default)">@TimeText</MudText>
-            </MudProgressCircular>
-            <MudText Typo="Typo.caption" Class="pspad-muted">@TimeCaption</MudText>
-        </div>
+        @if (Overdue)
+        {
+            <MudText Typo="Typo.h6" Color="Color.Error" Class="pspad-goal-pace-overdue">@T.Plural(-Pace.DaysLeft, "PaceOverdue")</MudText>
+        }
+        else
+        {
+            <div class="d-flex flex-column align-center gap-2">
+                <MudProgressCircular Value="@Pace.TimePercent" Color="Color.Primary"
+                                     StrokeWidth="6" Rounded="true" Style="@RingSize">
+                    <MudText Typo="Typo.h6">@TimeText</MudText>
+                </MudProgressCircular>
+                <MudText Typo="Typo.caption" Class="pspad-muted">@TimeCaption</MudText>
+            </div>
+        }
         <div class="d-flex flex-column align-center gap-2">
             <MudProgressCircular Value="@Pace.WorkPercent" Color="@(Pace.Behind ? Color.Warning : Color.Success)"
                                  StrokeWidth="6" Rounded="true" Style="@RingSize">
@@ -30,8 +37,5 @@
 
     string TimeText => $"{Pace.TimePercent}%";
 
-    string TimeCaption =>
-        Overdue ? T.Plural(-Pace.DaysLeft, "PaceOverdue")
-        : Pace.DaysLeft == 0 ? T["PaceDueToday"]
-        : T.Plural(Pace.DaysLeft, "PaceDaysLeft");
+    string TimeCaption => Pace.DaysLeft == 0 ? T["PaceDueToday"] : T.Plural(Pace.DaysLeft, "PaceDaysLeft");
 }

@@ -9,9 +9,17 @@ export async function goToGoals(page: Page) {
   await goTo(page, 'Goals');
 }
 
+export function addGoalAction(page: Page) {
+  return page.getByRole('button', { name: /^Add goal( for \d{4})?$/ });
+}
+
+export async function goToGoalsYear(page: Page, year: number) {
+  await page.goto(`/goals?year=${year}`);
+}
+
 export async function createGoal(page: Page, name: string) {
   await goToGoals(page);
-  await page.getByRole('button', { name: 'Add goal' }).first().click();
+  await addGoalAction(page).click();
   await panel(page).getByPlaceholder('Goal name').fill(name);
   await savePanel(page);
   await expect(goalCard(page, name)).toBeVisible();
@@ -22,7 +30,7 @@ export function goalCard(page: Page, name: string) {
 }
 
 export async function openGoal(page: Page, name: string) {
-  await goalCard(page, name).getByText(name, { exact: true }).click();
+  await goalLink(page, name).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText(name);
 }
 
@@ -40,6 +48,10 @@ export async function deleteGoal(page: Page, name: string) {
 }
 
 export function goalRow(page: Page, name: string) {
+  return page.getByRole('article', { name, exact: true });
+}
+
+export function goalLink(page: Page, name: string) {
   return page.getByRole('link', { name, exact: true });
 }
 

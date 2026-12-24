@@ -541,7 +541,12 @@ tests would be visible, not silent.
     late it is; an empty one says "No tasks linked" and "No open tasks."
     with no chart. Deleting the goal asks first and returns to Goals; its
     address then says it is gone. Deleting a list takes its tasks off the
-    goal; the FAB opens a new goal.
+    goal; the Add goal action opens a new goal. Goals show one year at a
+    time: the year strip shows each year with goals as a tile with its
+    achieved/total count, picking one moves there, the summary counts the
+    year's achieved goals, the add action on a past year drafts a due date
+    of 31 December that year, the trophy on a row marks a goal achieved,
+    and a goal's page marks it not achieved and reopens it.
 29. **Areas index and chips.** At phone width every area is a chip in
     order with the open one marked current, and New area opens the panel.
     `/areas` opens the remembered area, falls back to the first once it is

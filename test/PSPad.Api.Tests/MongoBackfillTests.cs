@@ -1,6 +1,7 @@
 using MongoDB.Bson;
 using MongoDB.Driver;
 using PSPad.Infrastructure.Mongo;
+using PSPad.Module.Tasks.Goals;
 using PSPad.Module.Tasks.Lists;
 using PSPad.Module.Tasks.References;
 using PSPad.Module.Tasks.Tasks;
@@ -111,6 +112,77 @@ public class MongoBackfillTests(MongoFixture fixture)
             .SingleAsync(ct);
         Assert.Equal(at, stored.CreatedAt);
     }
+
+    [Fact]
+    public async Task ItFillsAGoalsCreatedAtFromItsCreatedEventAndBumpsItsSeq()
+    {
+        var ct = global::Xunit.TestContext.Current.CancellationToken;
+        var context = Persistence.TestContext.For(fixture);
+        var userId = Guid.NewGuid();
+        var goalId = Guid.NewGuid();
+        var at = new DateTimeOffset(2025, 4, 1, 8, 0, 0, TimeSpan.Zero);
+
+        var goal = new Goal();
+        goal.ApplyAll(Goal.Decide(null, new CreateGoal(Guid.NewGuid(), userId, goalId, "Goal"), DateTimeOffset.UtcNow));
+        var document = goal.ToBsonDocument();
+        document.Remove("createdAt");
+        await context.Collection<BsonDocument>("goals").InsertOneAsync(document, cancellationToken: ct);
+        await context.Collection<StoredEvent>("events").InsertOneAsync(new StoredEvent
+        {
+            Seq = 1,
+            UserId = userId,
+            AggregateType = nameof(Goal),
+            AggregateId = goalId,
+            Type = nameof(GoalCreated),
+            Payload = "{}",
+            At = at
+        }, cancellationToken: ct);
+        var since = await RaiseCounterFloorAsync(context, 2_000_000, ct);
+
+        await MongoBackfill.EnsureCreatedAtAsync(context, ct);
+
+        var stored = await context.Collection<Goal>()
+            .Find(Builders<Goal>.Filter.Eq(entry => entry.Id, goalId))
+            .SingleAsync(ct);
+        Assert.Equal(at, stored.CreatedAt);
+        Assert.True(stored.Seq > since);
+    }
+
+    [Fact]
+    public async Task ItLeavesAnExistingGoalCreatedAtAlone()
+    {
+        var ct = global::Xunit.TestContext.Current.CancellationToken;
+        var context = Persistence.TestContext.For(fixture);
+        var userId = Guid.NewGuid();
+        var goalId = Guid.NewGuid();
+        var stored = new DateTimeOffset(2026, 1, 1, 8, 0, 0, TimeSpan.Zero);
+
+        var goal = new Goal();
+        goal.ApplyAll(Goal.Decide(null, new CreateGoal(Guid.NewGuid(), userId, goalId, "Goal"), stored));
+        await context.Collection<Goal>().InsertOneAsync(goal, cancellationToken: ct);
+        await context.Collection<StoredEvent>("events").InsertOneAsync(new StoredEvent
+        {
+            Seq = 1,
+            UserId = userId,
+            AggregateType = nameof(Goal),
+            AggregateId = goalId,
+            Type = nameof(GoalCreated),
+            Payload = "{}",
+            At = new DateTimeOffset(2026, 2, 1, 8, 0, 0, TimeSpan.Zero)
+        }, cancellationToken: ct);
+        var before = await LoadGoal(context, goalId, ct);
+
+        await MongoBackfill.EnsureCreatedAtAsync(context, ct);
+
+        var after = await LoadGoal(context, goalId, ct);
+        Assert.Equal(stored, after.CreatedAt);
+        Assert.Equal(before.Seq, after.Seq);
+    }
+
+    static Task<Goal> LoadGoal(MongoContext context, Guid goalId, CancellationToken ct) =>
+        context.Collection<Goal>()
+            .Find(Builders<Goal>.Filter.Eq(entry => entry.Id, goalId))
+            .SingleAsync(ct);
 
     [Fact]
     public async Task ItFillsAListsCreatedAtFromItsCreatedEvent()

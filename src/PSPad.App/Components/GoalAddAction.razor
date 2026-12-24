@@ -1,0 +1,21 @@
+@using System.Globalization
+@inject IStringLocalizer<GoalsStrings> T
+
+<div class="pspad-day-actions pspad-goals-add" role="group" aria-label="@T["AddGoal"].Value">
+    <MudButton Variant="Variant.Text" Class="pspad-day-action" OnClick="@OnAdd">
+        <span class="pspad-day-action-icon" aria-hidden="true"><MudIcon Icon="@Icons.Material.Filled.Add" Size="Size.Small" /></span>
+        <span class="pspad-day-action-label">@Text</span>
+    </MudButton>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public int Year { get; set; }
+
+    [Parameter, EditorRequired] public int CurrentYear { get; set; }
+
+    [Parameter] public EventCallback OnAdd { get; set; }
+
+    string Text => Year == CurrentYear
+        ? T["AddGoal"]
+        : T["AddGoalForYear", Year.ToString(CultureInfo.InvariantCulture)];
+}

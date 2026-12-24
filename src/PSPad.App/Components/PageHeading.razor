@@ -35,6 +35,7 @@ else if (Title.Length > 0)
                 <MudText Typo="Typo.body2" Class="pspad-page-subtitle pspad-muted" id="@_subtitleId">@Subtitle</MudText>
             }
         </div>
+        @Center
         <MudSpacer />
         <div class="d-flex align-center pspad-page-heading-trail" role="group" aria-label="@Shared["PageActions"].Value">
             @Actions
@@ -67,6 +68,8 @@ else if (Title.Length > 0)
     [Parameter] public bool TitleHidden { get; set; }
 
     [Parameter] public RenderFragment? Lead { get; set; }
+
+    [Parameter] public RenderFragment? Center { get; set; }
 
     readonly string _subtitleId = $"page-subtitle-{Guid.NewGuid():N}";
 

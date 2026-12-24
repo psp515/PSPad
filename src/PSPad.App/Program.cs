@@ -87,6 +87,7 @@ builder.Services.AddScoped<IQuoteStore, QuoteStore>();
 builder.Services.AddScoped<IInvestmentQuotes, QuoteBook>();
 builder.Services.AddScoped<InvestmentQuery>();
 builder.Services.AddScoped<PointsQuery>();
+builder.Services.AddScoped<GoalStatusUndo>();
 builder.Services.AddScoped<ReplicaOwnership>();
 builder.Services.AddTransient<IViewport, BrowserViewport>();
 builder.Services.AddTransient<IBreakpoints, BrowserBreakpoints>();

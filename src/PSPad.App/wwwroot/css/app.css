@@ -1710,13 +1710,15 @@ button.pspad-heatmap-cell:focus-visible {
     .pspad-week-prev.mud-icon-button,
     .pspad-week-next.mud-icon-button { display: inline-flex; }
     .pspad-week-days { flex-grow: 0; justify-content: flex-start; }
-    .pspad-page-heading.d-flex:has(> .pspad-day-week-inline) {
+    .pspad-page-heading.d-flex:has(> .pspad-day-week-inline),
+    .pspad-page-heading.d-md-flex:has(> .pspad-day-week-inline) {
         display: grid !important;
         grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr);
         column-gap: 24px;
     }
     .pspad-page-heading:has(> .pspad-day-week-inline) > .mud-spacer { display: none; }
     .pspad-page-heading:has(> .pspad-day-week-inline) > .pspad-day-title { grid-area: 1 / 1; }
+    .pspad-page-heading:has(> .pspad-day-week-inline) > .pspad-page-heading-text { grid-area: 1 / 1; }
     .pspad-page-heading:has(> .pspad-day-week-inline) > .pspad-page-heading-trail { grid-area: 1 / 3; justify-self: end; }
     .pspad-day-week-inline { grid-area: 1 / 2; flex: none; justify-self: center; }
     .pspad-week-strip { gap: 4px; }
@@ -2502,13 +2504,122 @@ button.pspad-heatmap-cell:focus-visible {
 }
 
 .pspad-goal-list-row {
-    cursor: pointer;
+    position: relative;
     padding-block: 10px;
+}
+
+.pspad-goal-row-body {
+    min-width: 40%;
+}
+
+.pspad-goal-link.mud-link {
+    overflow-wrap: break-word;
+}
+
+.pspad-goal-row-bar {
+    min-width: 96px;
+}
+
+.pspad-goal-link.mud-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+}
+
+.pspad-goal-link.mud-link:focus-visible {
+    outline: none;
+}
+
+.pspad-goal-link.mud-link:focus-visible::after {
+    outline: 2px solid var(--mud-palette-primary);
+    outline-offset: -2px;
+}
+
+.pspad-goal-row-actions {
+    position: relative;
+    z-index: 2;
+    gap: 8px;
+}
+
+.pspad-goal-row-actions .mud-icon-button {
+    width: 44px;
+    height: 44px;
 }
 
 .pspad-row-group .pspad-goal-list-row + .pspad-goal-list-row::before,
 .pspad-row-group-cols > .pspad-goal-list-row::after {
     left: 48px;
+}
+
+@media (max-width: 599.98px) {
+    .pspad-goal-row-actions .mud-tooltip-root.pspad-goal-miss-tip {
+        display: none;
+    }
+}
+
+.pspad-goal-no-due {
+    border: 1px solid var(--pspad-line-strong);
+    border-radius: 999px;
+    padding: 0 8px;
+}
+
+.pspad-goals-year-dot-past.pspad-week-dot { background-color: var(--mud-palette-warning); }
+.pspad-goals-year-tile .pspad-week-initial { white-space: nowrap; }
+.pspad-day-week-inline .pspad-goals-years { margin-bottom: 0; }
+
+.pspad-goals-close-year.mud-paper-outlined {
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin: 0 0 12px;
+    box-shadow: none;
+}
+
+.pspad-goals-years { margin-bottom: 8px; }
+.pspad-goals-years .pspad-week-days { justify-content: center; }
+.pspad-goals-year-tile .pspad-week-circle {
+    width: auto;
+    min-width: 52px;
+    padding: 0 8px;
+    border-radius: 999px;
+}
+
+@media (min-width: 960px) {
+    .pspad-goals-years { justify-content: center; }
+    .pspad-goals-year-tile.mud-button-root { width: auto; min-width: 64px; padding-inline: 8px; }
+    .pspad-week-day-picked .pspad-goals-year-dot-past.pspad-week-dot { background-color: var(--mud-palette-primary-text); }
+    .pspad-goals-year-tile .pspad-week-circle { min-width: 0; padding: 0; }
+}
+
+.pspad-goals-year-summary.mud-paper-outlined {
+    padding: 12px 14px;
+    border-radius: 12px;
+    margin: 8px 0 12px;
+    box-shadow: none;
+}
+
+.pspad-goals-year-count {
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+.pspad-goals-year-bar {
+    display: flex;
+    height: 6px;
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 10px 0 8px;
+    background-color: var(--pspad-line-strong);
+}
+
+.pspad-goals-year-bar-achieved {
+    background-color: var(--mud-palette-success);
+}
+
+.pspad-goals-year-bar-missed {
+    background-color: var(--mud-palette-error);
 }
 
 .pspad-inbox-item,
@@ -2982,6 +3093,30 @@ button.pspad-heatmap-cell:focus-visible {
     }
 
     .pspad-day-action-label { font-size: 14px; overflow: visible; }
+}
+
+.pspad-goals-add.pspad-day-actions { margin-bottom: 0; }
+.pspad-goals-add .pspad-day-action.mud-button-root { flex-grow: 0; }
+
+@media (max-width: 599.98px) {
+    .pspad-goals-add.pspad-day-actions {
+        display: flex;
+        padding: 0;
+        border: 0;
+        background-color: transparent;
+    }
+
+    .pspad-goals-add .pspad-day-action.mud-button-root {
+        height: 48px;
+        padding: 0 14px 0 8px;
+        border: 1px solid var(--pspad-line);
+        border-radius: 999px;
+        background-color: var(--pspad-raised);
+    }
+
+    .pspad-goals-add .pspad-day-action .mud-button-label { flex-direction: row; gap: 8px; }
+    .pspad-goals-add .pspad-day-action-icon { width: 32px; height: 32px; }
+    .pspad-goals-add .pspad-day-action-label { font-size: 14px; }
 }
 
 .pspad-day-tiles {

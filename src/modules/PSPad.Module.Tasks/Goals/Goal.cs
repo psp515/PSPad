@@ -19,6 +19,12 @@ public sealed class Goal : Aggregate
     public DateOnly? DueOn { get; private set; }
 
     [JsonInclude]
+    public DateTimeOffset? CreatedAt { get; private set; }
+
+    [JsonInclude]
+    public DateTimeOffset? ClosedAt { get; private set; }
+
+    [JsonInclude]
     HashSet<Guid> _taskIds = [];
 
     public IReadOnlySet<Guid> TaskIds => _taskIds;
@@ -107,21 +113,25 @@ public sealed class Goal : Aggregate
                 Id = created.AggregateId;
                 UserId = created.UserId;
                 Name = created.Name;
+                CreatedAt = created.At;
                 break;
             case GoalRenamed renamed:
                 Name = renamed.Name;
                 break;
-            case GoalAchieved:
+            case GoalAchieved achievedEvent:
                 Achieved = true;
                 NotAchieved = false;
+                ClosedAt = achievedEvent.At;
                 break;
             case GoalReopened:
                 Achieved = false;
                 NotAchieved = false;
+                ClosedAt = null;
                 break;
             case GoalStatusSet statusSet:
                 Achieved = statusSet.Status == GoalStatus.Achieved;
                 NotAchieved = statusSet.Status == GoalStatus.NotAchieved;
+                ClosedAt = statusSet.Status == GoalStatus.InProgress ? null : statusSet.At;
                 break;
             case GoalDueDateSet dueDateSet:
                 DueOn = dueDateSet.DueOn;

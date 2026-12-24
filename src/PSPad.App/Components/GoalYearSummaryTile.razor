@@ -1,0 +1,35 @@
+@using System.Globalization
+@using PSPad.Module.Tasks.Goals
+@inject IStringLocalizer<GoalsStrings> T
+
+<MudPaper Outlined="true" Class="pspad-goals-year-summary" role="region" aria-label="@Label">
+    <div class="d-flex align-baseline gap-2">
+        <span class="pspad-goals-year-count">@Summary.Achieved</span>
+        <span class="pspad-muted">@T.Plural(Summary.Total, "YearAchieved")</span>
+    </div>
+    <div class="pspad-goals-year-bar" aria-hidden="true">
+        <i class="pspad-goals-year-bar-achieved" style="@Width(Summary.Achieved)"></i>
+        <i class="pspad-goals-year-bar-missed" style="@Width(Summary.NotAchieved)"></i>
+    </div>
+    @if (Caption.Length > 0)
+    {
+        <MudText Typo="Typo.caption" Class="pspad-muted">@Caption</MudText>
+    }
+</MudPaper>
+
+@code {
+    [Parameter, EditorRequired] public int Year { get; set; }
+
+    [Parameter, EditorRequired] public GoalYearSummary Summary { get; set; } = null!;
+
+    string Label => T["YearLabel", Year.ToString(CultureInfo.InvariantCulture)];
+
+    string Caption => string.Join(" · ", new[]
+    {
+        Summary.NotAchieved > 0 ? T.Plural(Summary.NotAchieved, "YearNotAchieved") : null,
+        Summary.InProgress > 0 ? T.Plural(Summary.InProgress, "YearInProgress") : null
+    }.OfType<string>());
+
+    string Width(int count) =>
+        $"width:{(Summary.Total == 0 ? 0 : count * 100.0 / Summary.Total).ToString("0.##", CultureInfo.InvariantCulture)}%";
+}

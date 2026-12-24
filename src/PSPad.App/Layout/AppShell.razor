@@ -407,7 +407,7 @@
         _newInvestmentAccount = InvestmentLinks.IsNewAccount(Navigation.Uri);
     }
 
-    void ClosePanel() => Navigation.NavigateTo(TaskQuery.Without(Navigation.Uri));
+    void ClosePanel() => Navigation.NavigateTo(PanelQuery.Without(Navigation.Uri));
 
     void NewArea() => Navigation.NavigateTo(AreaQuery.ForNew(Navigation.Uri));
 

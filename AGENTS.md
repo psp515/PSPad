@@ -62,6 +62,7 @@ Later: annual plans, integrations, print domain (`adr/README.md`).
 | Amber look: palette, drawer, icon rail, phone bar, open rows, My Day v2 | `specs/amber-redesign-design.md` |
 | Shared page anatomy, figures, tabs, charts; Settings, Statistics, Portfolio, budget, Habits | `specs/screens-unify-design.md` |
 | Step deadlines and the step trigger | `specs/step-deadlines-design.md` |
+| Goals by year, year summary | `specs/goal-years-design.md` |
 | Why a decision was made | `adr/README.md` index → the `Active` record |
 
 Spec vs ADR disagree: ADR wins. Spec vs code disagree: say so, follow neither silently.
@@ -75,7 +76,7 @@ Spec vs ADR disagree: ADR wins. Spec vs code disagree: say so, follow neither si
 | 3–4 | Commands shared; Tasks compiles to WASM | 0003, 0004 |
 | 5–6 | LWW conflicts offline, version-checked saves on the server, final rejections dropped, a pull never replaces a newer local copy; delta sync by monotonic `seq`, paged, documents only | 0005, 0006, 0061, 0063, 0067, 0079 |
 | 7 | Recurrence template + occurrences; done and skipped days stored | 0007, 0043, 0053, 0093, 0095 |
-| 8 | Aggregates: User, Area, TaskList, TodoTask, Goal, Inbox, ReferenceItem, Habit, PointsBoard, PointEntry, PointsDay; a goal holds its task links | 0008, 0047, 0065, 0094 |
+| 8 | Aggregates: User, Area, TaskList, TodoTask, Goal, Inbox, ReferenceItem, Habit, PointsBoard, PointEntry, PointsDay; a goal holds its task links | 0008, 0047, 0065, 0094, 0100 |
 | 9 | Integration tests own a Testcontainers MongoDB 8 replica set; tests assert behaviour, never shape or wiring | 0009, 0080 |
 | 10 | Events dispatch after commit, replayed from a marker | 0036, 0037 |
 | 11 | Per-user views live in Presentation | 0051, 0090 |
