@@ -153,17 +153,26 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await closePanel(page);
   });
 
-  await test.step('a goal page marks the goal not achieved and reopens it with its status buttons', async () => {
-    await expect(page.getByRole('button', { name: 'Mark achieved', exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Mark not achieved' }).click();
-    await expect(page.getByText('Not achieved', { exact: true }).filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Mark achieved', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Mark not achieved' })).toHaveCount(0);
-    await page.getByRole('button', { name: 'Reopen', exact: true }).click();
+  await test.step('a goal page marks the goal not achieved from its summary, shows when, and undoes or reopens it', async () => {
+    const card = page.getByRole('region', { name: 'Progress', exact: true });
+    await expect(card.getByText('In progress', { exact: true })).toHaveCount(0);
+    await expect(card.getByRole('button', { name: 'Mark achieved', exact: true })).toBeVisible();
+    await card.getByRole('button', { name: 'Mark not achieved', exact: true }).click();
+    await expect(page.getByText('Marked not achieved', { exact: true })).toBeVisible();
+    await expect(card.getByText(`Not achieved on ${dayMonth(utcToday())}`, { exact: true })).toBeVisible();
+    await expect(card.getByText('Not achieved', { exact: true })).toHaveCount(0);
+    await expect(card.getByRole('button', { name: 'Mark achieved', exact: true })).toHaveCount(0);
+    await page.getByRole('button', { name: 'Undo', exact: true }).click();
+    await expect(card.getByRole('button', { name: 'Mark achieved', exact: true })).toBeVisible();
+    await expect(card.getByText(/^Not achieved on /)).toHaveCount(0);
+
+    await card.getByRole('button', { name: 'Mark not achieved', exact: true }).click();
+    await card.getByRole('button', { name: 'Reopen', exact: true }).click();
+    await expect(page.getByText('Reopened', { exact: true })).toBeVisible();
     await expect(page.getByText('In progress', { exact: true }).filter({ visible: true }).first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Reopen', exact: true })).toHaveCount(0);
-    await expect(page.getByRole('button', { name: 'Mark achieved', exact: true })).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Mark not achieved' })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Reopen', exact: true })).toHaveCount(0);
+    await expect(card.getByRole('button', { name: 'Mark achieved', exact: true })).toBeVisible();
+    await expect(card.getByRole('button', { name: 'Mark not achieved', exact: true })).toBeVisible();
   });
 
   await test.step('an overdue goal says how late it is, an undated or empty one has no pace and says so', async () => {
@@ -189,6 +198,8 @@ test('goals are listed by status and due date, the goal panel edits a goal, and 
     await expect(goalRow(page, late)).toHaveCount(0);
     await page.goto(`/goals/${ids[late]}`);
     await expect(page.getByText('This goal is not there anymore.')).toBeVisible();
+    await page.getByRole('link', { name: 'Back to goals', exact: true }).click();
+    await expect(page).toHaveURL(/\/goals$/);
   });
 
   await test.step('deleting a list takes its tasks off the goal but keeps the goal', async () => {

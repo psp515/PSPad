@@ -11,6 +11,7 @@
 @using PSPad.Module.Tasks.Lists
 @using PSPad.Module.Tasks.Tasks
 @inject IDocumentStore<Goal> GoalStore
+@inject GoalStatusUndo StatusUndo
 @inject IDocumentStore<TodoTask> TaskStore
 @inject IDocumentStore<TaskList> ListStore
 @inject AppState State
@@ -40,18 +41,23 @@ else if (_goal is not null)
             </HeadingMenu>
         </Overflow>
     </PageHeading>
-    <GoalStatusActions Status="@_goal.Status" OnStatus="@SetStatusAsync" OnReopen="@ReopenAsync" />
     <MudPaper Outlined="true" Elevation="0" Class="pspad-goal-summary-card pa-3 mb-4 d-flex flex-column gap-2"
               role="region" aria-label="@T["Progress"].Value">
-        <div class="d-flex align-center gap-2">
-            <MudChip T="string" Class="pspad-goal-status ma-0" Size="Size.Small" Variant="Variant.Outlined"
-                     Color="@(_goal.Status == GoalStatus.Achieved ? Color.Success : Color.Default)">@GoalStatusText.Of(_goal.Status, T)</MudChip>
-            @if (_goal.DueOn is { } due)
-            {
-                <MudText Typo="Typo.caption" Class="@($"pspad-goal-due ml-auto {(IsOverdue ? "" : "pspad-muted")}")"
-                         Color="@(IsOverdue ? Color.Error : Color.Inherit)">@DueText(due)</MudText>
-            }
-        </div>
+        @if (ClosedText is not null || _goal.DueOn is not null)
+        {
+            <div class="d-flex align-center flex-wrap gap-2">
+                @if (ClosedText is { } closed)
+                {
+                    <MudText Typo="Typo.body2" Class="pspad-goal-closed"
+                             Color="@(_goal.Status == GoalStatus.Achieved ? Color.Success : Color.Inherit)">@closed</MudText>
+                }
+                @if (_goal.DueOn is { } due)
+                {
+                    <MudText Typo="Typo.caption" Class="@($"pspad-goal-due ml-auto {(IsOverdue ? "" : "pspad-muted")}")"
+                             Color="@(IsOverdue ? Color.Error : Color.Inherit)">@DueText(due)</MudText>
+                }
+            </div>
+        }
         @if (Total > 0)
         {
             <div class="d-flex align-center gap-2">
@@ -63,6 +69,7 @@ else if (_goal is not null)
         {
             <MudText Typo="Typo.caption" Class="pspad-goal-progress-text pspad-muted">@T["NoTasksLinked"]</MudText>
         }
+        <GoalStatusActions Status="@_goal.Status" OnStatus="@SetStatusAsync" />
     </MudPaper>
 
     @if (_progress.Count > 0)
@@ -122,7 +129,7 @@ else if (_goal is not null)
         </FoldSection>
     }
 
-    <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.Add" Class="pspad-fab d-md-none" UserAttributes="@ActivatorAttributes">
+    <MudFabMenu Color="Color.Primary" StartIcon="@Icons.Material.Filled.MoreVert" Class="pspad-fab d-md-none" UserAttributes="@ActivatorAttributes">
         <MudTooltip Text="@T["EditGoal"]">
             <MudFabMenuItem OnClick="@EditGoal" StartIcon="@Icons.Material.Filled.Edit" Color="Color.Primary"
                             Size="Size.Small" UserAttributes="@EditGoalAttributes" />
@@ -136,7 +143,9 @@ else if (_goal is not null)
 else
 {
     <PageHeading Title="" />
-    <MudText Typo="Typo.body1">@T["GoalGone"]</MudText>
+    <MudText Typo="Typo.body1" Class="mb-3">@T["GoalGone"]</MudText>
+    <MudButton Variant="Variant.Outlined" Href="/goals" StartIcon="@Icons.Material.Outlined.ArrowBack"
+               Class="pspad-goal-gone-back">@T["BackToGoals"]</MudButton>
 }
 
 @code {
@@ -165,6 +174,11 @@ else
                   OnToggle="@ToggleAsync" OnStar="@StarAsync" OnOpen="@Open" />;
 
     int Total => _open.Count + _done.Count;
+
+    string? ClosedText => _goal is { ClosedAt: { } at, Status: not GoalStatus.InProgress } goal
+        ? T[goal.Status == GoalStatus.Achieved ? "AchievedOn" : "NotAchievedOn",
+            GoalClosedDay.Text(GoalClosedDay.Of(at, LocalToday.Zone(State.TimeZone)), State.Today)].Value
+        : null;
 
     string DueText(DateOnly due)
     {
@@ -276,11 +290,7 @@ else
         Navigation.NavigateTo("/goals");
     }
 
-    Task SetStatusAsync(GoalStatus status) =>
-        Sender.SendAsync(new SetGoalStatus(Guid.NewGuid(), State.UserId, GoalId, status));
-
-    Task ReopenAsync() =>
-        Sender.SendAsync(new ReopenGoal(Guid.NewGuid(), State.UserId, GoalId));
+    Task SetStatusAsync(GoalStatus status) => _goal is null ? Task.CompletedTask : StatusUndo.SetAsync(_goal, status);
 
     async Task ToggleAsync(TodoTask task)
     {

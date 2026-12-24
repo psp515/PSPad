@@ -255,4 +255,10 @@
   <data name="CloseYearAll" xml:space="preserve">
     <value>Mark all not achieved</value>
   </data>
+  <data name="AchievedOn" xml:space="preserve">
+    <value>Achieved on {0}</value>
+  </data>
+  <data name="NotAchievedOn" xml:space="preserve">
+    <value>Not achieved on {0}</value>
+  </data>
 </root>
