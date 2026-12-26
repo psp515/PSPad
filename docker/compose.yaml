@@ -43,7 +43,7 @@ services:
     networks: [pspad]
 
   mongo:
-    image: mongo:8.3.17
+    image: mongo:8.3.18
     entrypoint: ["bash", "/mongo-entrypoint.sh"]
     environment:
       MONGO_INITDB_ROOT_USERNAME: pspad
@@ -61,7 +61,7 @@ services:
     networks: [pspad]
 
   keycloak:
-    image: quay.io/keycloak/keycloak:26.8.2-2
+    image: quay.io/keycloak/keycloak:26.8.4-2
     command: ["start-dev", "--import-realm"]
     environment:
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER}
